@@ -35,12 +35,28 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
 .lab{width:4.5em;color:var(--chalk2);font-size:14px}
 .seg{min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk)}
 .seg[aria-pressed=true]{background:var(--chalk);color:#1d3a2f;border-color:var(--chalk);font-weight:700}
-.rev{margin-left:auto;font-size:14px;color:var(--chalk2)}
-.rev button{min-height:44px;padding:6px 12px;border-radius:8px;border:0;background:var(--chip);color:var(--chalk);margin-left:6px}
-@media(max-width:600px){.lab{width:100%}.rev{margin-left:0}}
+.set>summary{display:none}
+.rev{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;margin:0 0 8px;font-size:14px;color:var(--chalk2)}
+.rev button{min-height:44px;padding:6px 12px;border-radius:8px;border:0;background:var(--chip);color:var(--chalk)}
+.rev button:first-of-type{margin-left:6px}
+@media(max-width:600px){
+  .sub{margin-bottom:14px;font-size:14px}
+  .set{margin-bottom:6px}
+  .set>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:1.5px dashed var(--chalk2);list-style:none;cursor:pointer}
+  .set>summary::-webkit-details-marker{display:none}
+  .set>summary::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--chalk);border-bottom:2px solid var(--chalk);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+  .set[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+  .set .sk{flex:none;font-size:13px;color:var(--chalk2)}
+  #sum{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .set .ctl{margin:14px 0 8px}
+  .lab{width:100%}
+  .rev:empty{display:none}
+}
 </style>
 <h1>世界史 年号ゴロ道場</h1>
 <p class="sub">大学入試によく出る314の出来事を、ゴロ合わせで覚えよう。</p>
+<details class="set" id="set">
+<summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
 <div class="ctl">
   <div class="row"><span class="lab">モード</span>
     <button class="seg" id="m-card" data-mode="card" aria-pressed="true">暗記カード</button>
@@ -54,17 +70,24 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
     <button class="seg" id="c-10" data-count="10" aria-pressed="true">10問</button>
     <button class="seg" id="c-20" data-count="20" aria-pressed="false">20問</button>
     <button class="seg" id="c-0" data-count="0" aria-pressed="false">全部</button>
-    <span class="rev" id="rev"></span>
   </div>
 </div>
+</details>
+<p class="rev" id="rev"></p>
 
 <style>
-.prog{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--chalk2);margin:0 0 8px}
-.bar{height:6px;border-radius:3px;background:var(--chip);margin-bottom:22px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--chalk);transition:width .3s}
-.card{position:relative;background:var(--paper);color:var(--ink);border-radius:14px;padding:clamp(28px,5vw,48px) clamp(20px,5vw,52px) clamp(24px,4vw,40px);box-shadow:0 2px 0 rgba(0,0,0,.25),0 14px 30px rgba(0,0,0,.25);background-image:repeating-linear-gradient(transparent 0 38px,var(--rule) 38px 39px);background-position:0 34px;min-height:380px}
+.prog{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin:6px 0 0;min-height:44px}
+#pt{font:600 20px/1.2 "Klee One",serif;color:var(--chalk)}
+.score{display:flex;align-items:flex-end;gap:10px;margin-left:auto}
+#ps{font-size:14px;color:var(--chalk2);white-space:nowrap}
+.tally{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;max-width:min(100%,420px)}
+.tally svg{width:40px;height:40px;overflow:visible}
+.tally path{fill:none;stroke:var(--chalk);stroke-width:3.4;stroke-linecap:round;filter:url(#chalk)}
+.tally path.new{stroke-dasharray:1;stroke-dashoffset:1;animation:stroke .35s ease-out forwards}
+@keyframes stroke{to{stroke-dashoffset:0}}
+.card{position:relative;background:var(--paper);color:var(--ink);border-radius:14px;padding:clamp(28px,5vw,48px) clamp(20px,5vw,52px) clamp(24px,4vw,40px);box-shadow:0 2px 0 rgba(0,0,0,.25),0 14px 30px rgba(0,0,0,.25);margin-top:46px;min-height:380px}
 .hole{position:absolute;left:28px;top:18px;width:16px;height:16px;border-radius:50%;background:var(--board);box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
-.ring{position:absolute;left:14px;top:-30px;width:44px;height:68px;pointer-events:none}
+.ring{position:absolute;left:14px;top:-35px;width:44px;height:68px;pointer-events:none}
 .ask{margin:0 0 6px 34px;font-size:15px;color:color-mix(in srgb,var(--ink) 60%,transparent)}
 .big{font:600 clamp(26px,4.6vw,40px)/1.25 "Klee One",serif;margin:0 0 26px;text-wrap:balance}
 .big.yr{font-size:clamp(48px,9vw,80px);line-height:1.05;white-space:nowrap}
@@ -80,6 +103,8 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
 .opt svg{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);pointer-events:none}
 .opt svg ellipse{fill:none;stroke:var(--blue);stroke-width:3;stroke-dasharray:600;stroke-dashoffset:600;animation:draw .5s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
+.back .yr2,.big.yr.w{animation:write .55s cubic-bezier(.3,.6,.4,1) both}
+@keyframes write{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -2% -10% 0)}}
 .fb{margin-top:22px;padding-top:18px;border-top:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
 .verdict{margin:0;font:600 24px/1.2 "Klee One",serif}
 .verdict.ok{color:var(--blue)}.verdict.ng{color:var(--red)}
@@ -101,8 +126,8 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
 .miss .y{font-weight:700;white-space:nowrap;margin-right:8px}
 @media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.card{min-height:0}.ask{margin-left:30px}}
 </style>
-<div class="prog"><span id="pt"></span><span id="ps"></span></div>
-<div class="bar"><i id="pb" style="width:0"></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalk" filterUnits="userSpaceOnUse" x="-5" y="-5" width="50" height="50"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
+<div class="prog"><span id="pt"></span><span class="score"><span class="tally" id="tally" aria-hidden="true"></span><span id="ps"></span></span></div>
 <div class="card" id="card" aria-live="polite">
   <span class="hole"></span>
   <p class="ask">読み込み中…</p>
@@ -543,7 +568,27 @@ function makeOpts(d){
   for(const x of os){if(seen.has(x.y))continue;seen.add(x.y);nr.push(x);if(nr.length>=8)break}
   return shuffle([d,...shuffle(nr).slice(0,3)]);
 }
+const TALLY=['M6 7H34','M20 7V34','M20 20H31','M10 18V34','M4 34H36'];
+let shown=0;
+function drawTally(s){
+  const box=$('#tally'),full=Math.floor(s/5),rest=s%5,grow=s>shown;
+  let h='';
+  for(let i=0;i<full+(rest?1:0);i++){
+    const m=i<full?5:rest,last=i===full+(rest?1:0)-1;
+    h+='<svg viewBox="0 0 40 40">'+TALLY.slice(0,m).map((d,j)=>`<path d="${d}" pathLength="1"${grow&&last&&j===m-1?' class="new"':''}/>`).join('')+'</svg>';
+  }
+  box.innerHTML=h;shown=s;
+}
+const MODE={card:'暗記カード',year:'出来事→年号',event:'年号→出来事',sort:'並べ替え',same:'同時代はどれ？'};
+function syncSum(){
+  const e=st.eras.size===ERAS.length?'全時代':st.eras.size?ERAS.filter(x=>st.eras.has(x)).join('・'):'時代なし';
+  $('#sum').textContent=`${MODE[st.mode]}・${e}・${st.count?st.count+'問':'全問'}`;
+}
+const wide=matchMedia('(min-width:601px)');
+const fitSet=()=>{if(wide.matches)$('#set').open=true};
+fitSet();wide.addEventListener('change',fitSet);
 function syncCtl(){
+  syncSum();
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===st.mode));
   document.querySelectorAll('[data-count]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.count===st.count));
   document.querySelectorAll('[data-era]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.era==='all'?st.eras.size===ERAS.length:st.eras.has(b.dataset.era)));
@@ -573,8 +618,8 @@ function render(){
   syncCtl();
   const n=st.q.length,c=$('#card');
   $('#pt').textContent=st.done||!n?(st.review?'復習モード':''):`${st.i+1} / ${n}問`+(st.review?'（復習）':'');
-  $('#ps').textContent=n?`正解 ${st.score}`:'';
-  $('#pb').style.width=n?Math.round((st.done?n:st.i)/n*100)+'%':'0';
+  $('#ps').textContent=n?(st.mode==='card'?`覚えた ${st.score}`:`正解 ${st.score}`):'';
+  drawTally(n?st.score:0);
   if(!n){c.innerHTML=ring+'<p class="ask">出題できる問題がありません</p><h2 class="big">時代を1つ以上選んでください。</h2>';return}
   if(st.done){
     const pct=Math.round(st.score/n*100);
@@ -607,7 +652,7 @@ function render(){
   const lab=o=>isY?esc(yr(o)):isS?tag(o)+esc(o.ev)+(done?`<span class="oy">${esc(yr(o))}</span>`:''):esc(o.ev);
   const head=isY?`<p class="ask">この出来事は何年？</p><h2 class="big">${tag(d)}${esc(d.ev)}</h2>`
     :isS?`<p class="ask">同じ頃（前後15年以内）に起きた出来事はどれ？</p><h2 class="big">${tag(d)}${esc(d.ev)}</h2>`
-    :`<p class="ask">この年に起きた出来事は？</p><h2 class="big yr">${esc(yr(d))}</h2>`;
+    :`<p class="ask">この年に起きた出来事は？</p><h2 class="big yr ${done?'':'w'}">${esc(yr(d))}</h2>`;
   const right=st.opts[st.pick]===tgt;
   c.innerHTML=ring+head+
     `<div class="opts">${st.opts.map((o,k)=>`<button class="opt ${isY?'yr':''} ${cls(o)}" data-k="${k}" ${done?'aria-disabled="true"':''}><span class="n">${k+1}</span><span>${lab(o)}</span>${done&&o===tgt?circle():''}</button>`).join('')}</div>`+
