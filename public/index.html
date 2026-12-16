@@ -14,7 +14,7 @@
    COLOUR chalkboard green ground, chalk white, card paper, red pen for mistakes, blue pen for correct
    TYPE Klee One (textbook hand) for questions and titles + Zen Kaku Gothic New for UI
    LAYOUT title and controls in chalk on the board, the card centred below; phone: stacked, card full width */
-:root{color-scheme:light dark;--board:light-dark(#2b5243,#14271f);--chalk:#f3f0e6;--chalk2:color-mix(in srgb,#f3f0e6 70%,transparent);--paper:light-dark(#fffdf6,#27251f);--ink:light-dark(#1d1b16,#f1ecdf);--rule:light-dark(#e6dfcc,#3b382f);--red:light-dark(#d23a28,#ff6b57);--blue:light-dark(#2453c9,#7ea2ff);--chip:color-mix(in srgb,#f3f0e6 14%,transparent)}
+:root{color-scheme:light dark;--board:light-dark(#2b5243,#14271f);--chalk:#f3f0e6;--chalk2:color-mix(in srgb,#f3f0e6 70%,transparent);--paper:light-dark(#fffdf6,#27251f);--ink:light-dark(#1d1b16,#f1ecdf);--rule:light-dark(#e6dfcc,#3b382f);--red:light-dark(#d23a28,#ff6b57);--blue:light-dark(#2453c9,#7ea2ff);--chip:color-mix(in srgb,#f3f0e6 14%,transparent);--btn:light-dark(#1d3a2f,#f3f0e6);--btn-ink:light-dark(#f3f0e6,#1d3a2f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--board);color:var(--chalk);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
@@ -29,6 +29,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 
 <style>
 h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 .sub{margin:0 0 20px;color:var(--chalk2)}
 .ctl{display:grid;gap:12px;margin-bottom:28px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -40,7 +41,9 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
 .rev button{min-height:44px;padding:6px 12px;border-radius:8px;border:0;background:var(--chip);color:var(--chalk)}
 .rev button:first-of-type{margin-left:6px}
 @media(max-width:600px){
-  .sub{margin-bottom:14px;font-size:14px}
+  .wrap{padding-top:16px}
+  h1{font-size:28px;margin-bottom:2px}
+  .sub{margin-bottom:10px;font-size:13px}
   .set{margin-bottom:6px}
   .set>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:1.5px dashed var(--chalk2);list-style:none;cursor:pointer}
   .set>summary::-webkit-details-marker{display:none}
@@ -50,7 +53,7 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
   #sum{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .set .ctl{margin:14px 0 8px}
   .lab{width:100%}
-  .rev:empty{display:none}
+  .rev:empty,.rev.idle{display:none}
 }
 </style>
 <h1>世界史 年号ゴロ道場</h1>
@@ -93,7 +96,7 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
 .big.yr{font-size:clamp(48px,9vw,80px);line-height:1.05;white-space:nowrap}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .opt{position:relative;display:flex;align-items:center;gap:12px;text-align:left;min-height:60px;padding:10px 14px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--paper);color:var(--ink);font-size:17px;line-height:1.35;transition:transform .1s}
-.opt:hover{border-color:var(--ink)}
+@media(hover:hover){.opt:hover{border-color:var(--ink)}}
 .opt:active{transform:translateY(1px)}
 .opt .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .opt.yr{font:600 24px/1.2 "Klee One",serif;white-space:nowrap}
@@ -109,14 +112,14 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
 @keyframes sweep{from{--sweep:0deg}to{--sweep:360deg}}
 .back .yr2,.big.yr.w{animation:write .55s cubic-bezier(.3,.6,.4,1) both}
 @keyframes write{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -2% -10% 0)}}
-.fb{margin-top:22px;padding-top:18px;border-top:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
+.fb{scroll-margin-bottom:16px;margin-top:22px;padding-top:18px;border-top:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
 .verdict{margin:0;font:600 24px/1.2 "Klee One",serif}
 .verdict.ok{color:var(--blue)}.verdict.ng{color:var(--red)}
 .ans{margin:6px 0 4px;font-weight:700}
 .goro{margin:0 0 16px;font-size:18px}
 .goro b{color:var(--red);font-weight:700}
 .act{display:flex;flex-wrap:wrap;gap:10px}
-.btn{min-height:48px;padding:10px 22px;border-radius:24px;border:0;background:#1d3a2f;color:#f3f0e6;font-weight:700}
+.btn{min-height:48px;padding:10px 22px;border-radius:24px;border:0;background:var(--btn);color:var(--btn-ink);font-weight:700}
 .btn.alt{background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 40%,transparent)}
 .btn.red{background:var(--red);color:#fff}
 .key{font-size:13px;color:color-mix(in srgb,var(--ink) 55%,transparent);margin:14px 0 0}
@@ -125,10 +128,11 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
 .cev{font:600 clamp(20px,3.4vw,28px)/1.35 "Klee One",serif;margin:0 0 18px}
 .goro.cg{font:600 clamp(24px,4.4vw,36px)/1.45 "Klee One",serif;margin:0;padding:16px 18px;border-radius:10px;background:color-mix(in srgb,var(--red) 8%,var(--paper))}
 .btn:disabled{opacity:.35;cursor:default}
-.miss{list-style:none;padding:0;margin:0 0 20px}
+.miss{list-style:none;padding:0;margin:0 0 4px}
+.res-act{margin:4px 0 24px}
 .miss li{padding:10px 0;border-bottom:1px solid var(--rule)}
 .miss .y{font-weight:700;white-space:nowrap;margin-right:8px}
-@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.card{min-height:0}.ask{margin-left:30px}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr);gap:8px}.opt{min-height:54px}.card{min-height:0;margin-top:40px;padding-top:24px}.ask{margin-left:30px}.big{margin-bottom:18px}.prog{margin-top:0}.fb .act .btn,.res-act .btn{flex:1 1 auto}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalk" filterUnits="userSpaceOnUse" x="-5" y="-5" width="50" height="50"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
 <div class="prog"><span id="pt"></span><span class="score"><span class="tally" id="tally" aria-hidden="true"></span><span id="ps"></span></span></div>
@@ -139,7 +143,10 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
 
 <style>
 .list{margin-top:40px}
-.list summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:600 22px/1.2 "Klee One",serif}
+.list summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:14px;list-style:none;font:600 22px/1.2 "Klee One",serif}
+.list summary::-webkit-details-marker{display:none}
+.list summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--chalk);border-bottom:2px solid var(--chalk);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.list[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .find{width:100%;max-width:420px;min-height:44px;font-size:16px;padding:8px 12px;border-radius:8px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk);margin:12px 0}
 .find::placeholder{color:var(--chalk2)}
 .scroll{overflow-x:auto}
@@ -149,11 +156,11 @@ td{padding:8px;border-bottom:1px solid var(--chip);vertical-align:top}
 td.y{white-space:nowrap;font-weight:700}
 td b{color:#ffd84a}
 .note{margin-top:28px;font-size:13px;color:var(--chalk2)}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--chip)}.stack td{border:0;padding:2px 0}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:baseline;padding-block:10px;border-bottom:1px solid var(--chip)}.stack td{border:0;padding:2px 0}.stack td:first-child{grid-column:2;grid-row:1;color:var(--chalk2);font-size:13px}.stack td.y{grid-column:1;grid-row:1;font-size:15px}.stack td:nth-child(n+3),.stack td[colspan]{grid-column:1/-1}}
 </style>
 <style>
 .rg{display:inline-block;font:700 12px/1 "Zen Kaku Gothic New",sans-serif;padding:4px 7px;border-radius:10px;margin-right:6px;vertical-align:3px;color:#fff;white-space:nowrap}
-.r0{background:#c4372b}.r1{background:#2f8a52}.r2{background:#d9821a}.r3{background:#16838a}.r4{background:#8b5a2b}.r5{background:#2f57c4}.r6{background:#7d3fa3}.r7{background:#5a5f66}.r8{background:#a8770c}
+.r0{background:#c4372b}.r1{background:#2a7c4a}.r2{background:#b0610a}.r3{background:#137a80}.r4{background:#8b5a2b}.r5{background:#2f57c4}.r6{background:#7d3fa3}.r7{background:#5a5f66}.r8{background:#8a6208}
 .near{margin-top:22px;padding-top:16px;border-top:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
 .nh{margin:0 0 6px;font-weight:700;font-size:15px}
 .none{margin:0;font-size:15px;color:color-mix(in srgb,var(--ink) 60%,transparent)}
@@ -167,20 +174,25 @@ td b{color:#ffd84a}
 .si{display:flex;align-items:center;gap:12px;text-align:left;min-height:58px;padding:10px 14px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--paper);color:var(--ink);font-size:17px;line-height:1.4}
 .si.on{border-color:var(--ink)}
 .si .sn{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed color-mix(in srgb,var(--ink) 40%,transparent);font:600 18px "Klee One",serif}
-.si.on .sn{background:#1d3a2f;color:#f3f0e6;border-color:transparent}
+.si.on .sn{background:var(--btn);color:var(--btn-ink);border-color:transparent}
+.si.good .sn{background:var(--blue);color:#fff}.si.bad .sn{background:var(--red);color:#fff}
+.si .sy{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3}
+.si .sy small{font-size:13px;font-weight:700;color:var(--red)}
 .si.good{border-color:var(--blue);border-width:2.5px}
 .si.bad{border-color:var(--red);border-width:2.5px}
 .si .stx{flex:1}
-.si .sy{white-space:nowrap;font-weight:700}
+.si .sy{flex:none;white-space:nowrap;font-weight:700}
 .oy{white-space:nowrap;font-weight:700;margin-left:8px}
 .ans .rg,.cev .rg,.big .rg{vertical-align:4px}
-.tlw{margin-top:12px}
+.tlw{margin-top:12px;max-height:min(78vh,820px);overflow:auto;border-top:1.5px solid var(--chalk2)}
+.tl thead th{position:sticky;top:0;z-index:2;background:var(--board)}
+.tl thead th.c{z-index:3}
 .tl{border-collapse:collapse;min-width:1340px;font-size:14px}
-.tl th{font-weight:400;padding:6px;text-align:left;border-bottom:1.5px solid var(--chalk2)}
+.tl th{font-weight:400;padding:8px 6px;text-align:left;border-bottom:1.5px solid var(--chalk2)}
 .tl th.c{position:sticky;left:0;z-index:1;background:var(--board);white-space:nowrap;vertical-align:top;font:600 16px/1.3 "Klee One",serif;padding-right:10px}
 .tl td{vertical-align:top;padding:6px;border-bottom:1px solid var(--chip);border-left:1px solid var(--chip);width:11%}
 .tev{display:block;width:100%;text-align:left;background:var(--chip);border:0;border-radius:6px;color:var(--chalk);padding:6px 8px;margin-bottom:6px;font-size:13.5px;line-height:1.4;min-height:44px}
-.tev:hover{background:color-mix(in srgb,#f3f0e6 22%,transparent)}
+@media(hover:hover){.tev:hover{background:color-mix(in srgb,#f3f0e6 22%,transparent)}}
 .tev .ty{display:block;font-weight:700}
 .tev{border-left:4px solid transparent}
 .b0 .tev{border-left-color:#e0574a}.b1 .tev{border-left-color:#3fae6a}.b2 .tev{border-left-color:#f0a040}.b3 .tev{border-left-color:#2fb0b8}.b4 .tev{border-left-color:#b07a45}.b5 .tev{border-left-color:#6f8fef}.b6 .tev{border-left-color:#a86ad0}.b7 .tev{border-left-color:#9aa0a8}.b8 .tev{border-left-color:#e0a83a}
@@ -194,10 +206,11 @@ td b{color:#ffd84a}
 .tx .ty{display:block;font-weight:700}
 .lg{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 0;font-size:14px}
 .lg .tev,.lg .tx{display:inline-block;width:auto;min-height:0;margin:0;cursor:default}
+@media(max-width:600px){.tl{min-width:0;width:max-content}.tl td{width:150px;min-width:150px}.tl th.c{font-size:14px;padding:6px 6px 6px 0;width:auto}.tlw{max-height:72vh}}
 </style>
-<details class="list" open>
+<details class="list" id="tlbox">
   <summary>地域別年表</summary>
-  <p class="tlnote">世紀ごとに地域を横に並べています。ゴロのある出来事をタップするとゴロが出ます。横にスクロールできます。</p>
+  <p class="tlnote">世紀ごとに地域を横に並べています。ゴロのある出来事をタップするとゴロが出ます。枠の中を縦横にスクロールできます。</p>
   <div class="lg b5"><span class="tev" aria-hidden="true"><span class="ty">年号<span class="gm">ゴロ</span></span></span>ゴロあり（タップで表示）<span class="tx">年代</span>ゴロなし（流れをつかむための出来事）</div>
   <div class="scroll tlw"><table class="tl"><thead id="tlh"></thead><tbody id="tlb"></tbody></table></div>
 </details>
@@ -589,7 +602,7 @@ function syncSum(){
   $('#sum').textContent=`${MODE[st.mode]}・${e}・${st.count?st.count+'問':'全問'}`;
 }
 const wide=matchMedia('(min-width:601px)');
-const fitSet=()=>{if(wide.matches)$('#set').open=true};
+const fitSet=()=>{if(wide.matches){$('#set').open=true;$('#tlbox').open=true}};
 fitSet();wide.addEventListener('change',fitSet);
 function syncCtl(){
   syncSum();
@@ -597,6 +610,7 @@ function syncCtl(){
   document.querySelectorAll('[data-count]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.count===st.count));
   document.querySelectorAll('[data-era]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.era==='all'?st.eras.size===ERAS.length:st.eras.has(b.dataset.era)));
   const n=DATA.filter(d=>wrong.has(d.k)).length;
+  $('#rev').classList.toggle('idle',!n);
   $('#rev').innerHTML=n?`復習リスト ${n}問<button id="go-rev">復習する</button><button id="clr-rev">消す</button>`:'間違えた問題はここにたまります';
 }
 function start(review){
@@ -616,9 +630,17 @@ function load(){
 }
 const miss=d=>{wrong.add(d.k);if(!st.missed.includes(d))st.missed.push(d)};
 const circle=()=>'<svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 40"><path d="M70 2.5C88 3 99 9 99 19S82 38 50 38 1 31 1 20 20 2 48 2C64 2 80 4 90 9" pathLength="1"/></svg>';
+const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+let scrollTo_=null;
+function settle(){
+  const want=scrollTo_;scrollTo_=null;
+  if(want==='fb'){const f=$('#card .fb');if(f)f.scrollIntoView({block:'nearest',behavior:smooth()})}
+  else if(want==='top'){const t=$('.prog').getBoundingClientRect().top;if(t<0||t>innerHeight*.4)$('.prog').scrollIntoView({block:'start',behavior:smooth()})}
+}
 const nextLabel=()=>st.i+1<st.q.length?'次へ':'結果を見る';
 const sortOk=()=>{const o=st.items.slice().sort((a,b)=>a.v-b.v);return st.sel.every((k,i)=>o[i]===st.items[k])};
-function render(){
+function render(){draw();settle()}
+function draw(){
   syncCtl();
   const n=st.q.length,c=$('#card');
   $('#pt').textContent=st.done||!n?(st.review?'復習モード':''):`${st.i+1} / ${n}問`+(st.review?'（復習）':'');
@@ -628,8 +650,8 @@ function render(){
   if(st.done){
     const pct=Math.round(st.score/n*100);
     c.innerHTML=ring+`<p class="ask">結果</p><h2 class="big yr">${st.score} / ${n}</h2><p class="ans">正答率 ${pct}%</p>`+
-      (st.missed.length?`<p class="ask" style="margin-left:0">間違えた問題</p><ul class="miss">${st.missed.map(d=>`<li><span class="y">${esc(yr(d))}</span>${tag(d)}${esc(d.ev)}<br><span class="goro">${fmtG(d.g)}</span></li>`).join('')}</ul>`:'<p class="goro">全問正解。お見事！</p>')+
-      `<div class="act"><button class="btn" id="again">もう一度</button>${st.missed.length?'<button class="btn red" id="go-rev2">間違えた問題を復習</button>':''}</div>`;
+      `<div class="act res-act"><button class="btn" id="again">もう一度</button>${st.missed.length?`<button class="btn red" id="go-rev2">間違えた${st.missed.length}問を復習</button>`:''}</div>`+
+      (st.missed.length?`<p class="ask" style="margin-left:0">間違えた問題</p><ul class="miss">${st.missed.map(d=>`<li><span class="y">${esc(yr(d))}</span>${tag(d)}${esc(d.ev)}<br><span class="goro">${fmtG(d.g)}</span></li>`).join('')}</ul>`:'<p class="goro">全問正解。お見事！</p>');
     return;
   }
   const d=st.q[st.i];
@@ -645,7 +667,7 @@ function render(){
   if(st.mode==='sort'){
     const o=st.items.slice().sort((a,b)=>a.v-b.v),ok=st.checked&&sortOk();
     c.innerHTML=ring+`<p class="ask">年代整序：古い順にタップしよう</p><h2 class="big sm">いちばん古いものから順に選んでください</h2>`+
-      `<div class="sl">${st.items.map((x,k)=>{const pos=st.sel.indexOf(k);const good=st.checked&&o[pos]===x;return `<button class="si ${pos>=0?'on':''} ${st.checked?(good?'good':'bad'):''}" data-s="${k}" ${st.checked?'aria-disabled="true"':''}><span class="sn">${pos>=0?pos+1:''}</span><span class="stx">${tag(x)}${esc(x.ev)}</span>${st.checked?`<span class="sy">${esc(yr(x))}</span>`:''}</button>`}).join('')}</div>`+
+      `<div class="sl">${st.items.map((x,k)=>{const pos=st.sel.indexOf(k);const good=st.checked&&o[pos]===x;return `<button class="si ${pos>=0?'on':''} ${st.checked?(good?'good':'bad'):''}" data-s="${k}" ${st.checked?'aria-disabled="true"':''}><span class="sn">${pos>=0?pos+1:''}</span><span class="stx">${tag(x)}${esc(x.ev)}</span>${st.checked?`<span class="sy">${esc(yr(x))}${good?'':`<small>正しくは${o.indexOf(x)+1}番目</small>`}</span>`:''}</button>`}).join('')}</div>`+
       (st.checked?`<div class="fb"><p class="verdict ${ok?'ok':'ng'}">${ok?'正解！':'ざんねん'}</p><p class="ask" style="margin-left:0">正しい順番</p><ol class="nl ord">${o.map(x=>`<li><span class="ny">${esc(yr(x))}</span>${tag(x)}<span>${esc(x.ev)}</span><span class="ngo">${fmtG(x.g)}</span></li>`).join('')}</ol><div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`
         :`<div class="act" style="margin-top:18px"><button class="btn alt" id="sreset" ${st.sel.length?'':'disabled'}>やり直す</button><button class="btn" id="scheck" ${st.sel.length===st.items.length?'':'disabled'}>判定する</button></div><p class="key">タップした順に番号が付きます。もう一度タップすると外せます。</p>`);
     const nx=$('#nx');if(nx)nx.focus({preventScroll:true});
@@ -670,7 +692,7 @@ function answer(k){
   if(st.pick!==null||st.done||!['year','event','same'].includes(st.mode))return;
   const d=st.q[st.i],tgt=st.mode==='same'?st.ans:d;st.pick=k;
   if(st.opts[k]===tgt){st.score++;wrong.delete(d.k)}else{miss(d);if(st.mode==='same')miss(tgt)}
-  saveWrong();render();
+  saveWrong();scrollTo_='fb';render();
 }
 function check(){
   if(st.checked||st.sel.length!==st.items.length)return;
@@ -678,21 +700,21 @@ function check(){
   const o=st.items.slice().sort((a,b)=>a.v-b.v);
   if(sortOk()){st.score++;st.items.forEach(x=>wrong.delete(x.k))}
   else st.sel.forEach((k,i)=>{if(o[i]!==st.items[k])miss(st.items[k])});
-  saveWrong();render();
+  saveWrong();scrollTo_='fb';render();
 }
 function judge(ok){
   const d=st.q[st.i];st.res[st.i]=ok;
   if(ok)wrong.delete(d.k);else wrong.add(d.k);
   st.score=st.res.filter(Boolean).length;
   st.missed=st.q.filter((x,i)=>st.res[i]===false);
-  saveWrong();st.i++;load();
+  saveWrong();st.i++;scrollTo_='top';load();
 }
-function advance(){st.i++;load()}
+function advance(){st.i++;scrollTo_='top';load()}
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.classList.contains('tev')){t.classList.toggle('open');t.setAttribute('aria-expanded',t.classList.contains('open'));return}
-  if(t.dataset.mode){st.mode=t.dataset.mode;start(false);return}
+  if(t.dataset.mode){st.mode=t.dataset.mode;if(!wide.matches)$('#set').open=false;start(false);return}
   if(t.dataset.count!==undefined){st.count=+t.dataset.count;start(false);return}
   if(t.dataset.era){
     if(t.dataset.era==='all')st.eras=new Set(st.eras.size===ERAS.length?[]:ERAS);
@@ -708,8 +730,8 @@ document.addEventListener('click',e=>{
     case 'still':judge(false);break;
     case 'scheck':check();break;
     case 'sreset':st.sel=[];render();break;
-    case 'again':start(st.review);break;
-    case 'go-rev':case 'go-rev2':start(true);break;
+    case 'again':scrollTo_='top';start(st.review);break;
+    case 'go-rev':case 'go-rev2':scrollTo_='top';start(true);break;
     case 'clr-rev':wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
   }
 });
