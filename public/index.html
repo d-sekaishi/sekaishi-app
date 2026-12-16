@@ -97,12 +97,16 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
 .opt:active{transform:translateY(1px)}
 .opt .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .opt.yr{font:600 24px/1.2 "Klee One",serif;white-space:nowrap}
-.opt.ok{border-color:var(--blue);border-width:2.5px}
-.opt.ng{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt.ok{border-color:color-mix(in srgb,var(--blue) 30%,transparent)}
+.opt.ng{border-color:var(--red);color:var(--red)}
+.opt.ng>span:not(.n){text-decoration:line-through 2px;text-decoration-color:var(--red)}
+.opt.ng .n{background:color-mix(in srgb,var(--red) 14%,transparent)}
 .opt.dim{opacity:.45}
-.opt svg{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);pointer-events:none}
-.opt svg ellipse{fill:none;stroke:var(--blue);stroke-width:3;stroke-dasharray:600;stroke-dashoffset:600;animation:draw .5s ease-out forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
+.opt svg{position:absolute;left:-4px;top:-5px;width:calc(100% + 8px);height:calc(100% + 10px);overflow:visible;pointer-events:none}
+.opt svg path{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
+@property --sweep{syntax:"<angle>";inherits:false;initial-value:360deg}
+.opt svg{--sweep:360deg;-webkit-mask:conic-gradient(from 20deg,#000 var(--sweep),transparent 0);mask:conic-gradient(from 20deg,#000 var(--sweep),transparent 0);animation:sweep .5s ease-out both}
+@keyframes sweep{from{--sweep:0deg}to{--sweep:360deg}}
 .back .yr2,.big.yr.w{animation:write .55s cubic-bezier(.3,.6,.4,1) both}
 @keyframes write{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -2% -10% 0)}}
 .fb{margin-top:22px;padding-top:18px;border-top:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
@@ -611,7 +615,7 @@ function load(){
   render();
 }
 const miss=d=>{wrong.add(d.k);if(!st.missed.includes(d))st.missed.push(d)};
-const circle=()=>'<svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 40"><ellipse cx="50" cy="20" rx="48" ry="18" pathLength="600"/></svg>';
+const circle=()=>'<svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 40"><path d="M70 2.5C88 3 99 9 99 19S82 38 50 38 1 31 1 20 20 2 48 2C64 2 80 4 90 9" pathLength="1"/></svg>';
 const nextLabel=()=>st.i+1<st.q.length?'次へ':'結果を見る';
 const sortOk=()=>{const o=st.items.slice().sort((a,b)=>a.v-b.v);return st.sel.every((k,i)=>o[i]===st.items[k])};
 function render(){
