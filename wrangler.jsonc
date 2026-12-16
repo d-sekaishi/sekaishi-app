@@ -1,0 +1,8 @@
+{
+  // 世界史 年号ゴロ道場：public フォルダの静的ファイルをそのまま公開する設定
+  "name": "sekaishi-goro",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  }
+}
