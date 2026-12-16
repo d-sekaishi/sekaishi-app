@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>世界史 年号ゴロ道場</title>
+<meta name="claude:search" content="東南アジア・アフリカ・ラテンアメリカを含む世界史の年号314個をゴロ合わせで覚える暗記クイズアプリ。年号とゴロを眺めて覚える暗記カード（同じ頃の他地域の出来事つき）、4択クイズ、年代整序の並べ替え、同時代の出来事を選ぶクイズがあり、地域別の横並び年表も見られる。時代を絞って出題できる。黒板の上に単語カードを置いたような見た目で、間違えた問題だけを復習できる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for high-school students
+   IDEA a ring-bound vocabulary card (単語カード) laid on a classroom chalkboard
+   PICTURE the large paper card with its ring, holding the question and 4 answer choices
+   COLOUR chalkboard green ground, chalk white, card paper, red pen for mistakes, blue pen for correct
+   TYPE Klee One (textbook hand) for questions and titles + Zen Kaku Gothic New for UI
+   LAYOUT title and controls in chalk on the board, the card centred below; phone: stacked, card full width */
+:root{color-scheme:light dark;--board:light-dark(#2b5243,#14271f);--chalk:#f3f0e6;--chalk2:color-mix(in srgb,#f3f0e6 70%,transparent);--paper:light-dark(#fffdf6,#27251f);--ink:light-dark(#1d1b16,#f1ecdf);--rule:light-dark(#e6dfcc,#3b382f);--red:light-dark(#d23a28,#ff6b57);--blue:light-dark(#2453c9,#7ea2ff);--chip:color-mix(in srgb,#f3f0e6 14%,transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--board);color:var(--chalk);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 20px;color:var(--chalk2)}
+.ctl{display:grid;gap:12px;margin-bottom:28px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{width:4.5em;color:var(--chalk2);font-size:14px}
+.seg{min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk)}
+.seg[aria-pressed=true]{background:var(--chalk);color:#1d3a2f;border-color:var(--chalk);font-weight:700}
+.rev{margin-left:auto;font-size:14px;color:var(--chalk2)}
+.rev button{min-height:44px;padding:6px 12px;border-radius:8px;border:0;background:var(--chip);color:var(--chalk);margin-left:6px}
+@media(max-width:600px){.lab{width:100%}.rev{margin-left:0}}
+</style>
+<h1>世界史 年号ゴロ道場</h1>
+<p class="sub">大学入試によく出る314の出来事を、ゴロ合わせで覚えよう。</p>
+<div class="ctl">
+  <div class="row"><span class="lab">モード</span>
+    <button class="seg" id="m-card" data-mode="card" aria-pressed="true">暗記カード</button>
+    <button class="seg" id="m-year" data-mode="year" aria-pressed="false">出来事→年号</button>
+    <button class="seg" id="m-event" data-mode="event" aria-pressed="false">年号→出来事</button>
+    <button class="seg" id="m-sort" data-mode="sort" aria-pressed="false">並べ替え</button>
+    <button class="seg" id="m-same" data-mode="same" aria-pressed="false">同時代はどれ？</button>
+  </div>
+  <div class="row" id="eras"><span class="lab">時代</span></div>
+  <div class="row"><span class="lab">問題数</span>
+    <button class="seg" id="c-10" data-count="10" aria-pressed="true">10問</button>
+    <button class="seg" id="c-20" data-count="20" aria-pressed="false">20問</button>
+    <button class="seg" id="c-0" data-count="0" aria-pressed="false">全部</button>
+    <span class="rev" id="rev"></span>
+  </div>
+</div>
+
+<style>
+.prog{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--chalk2);margin:0 0 8px}
+.bar{height:6px;border-radius:3px;background:var(--chip);margin-bottom:22px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--chalk);transition:width .3s}
+.card{position:relative;background:var(--paper);color:var(--ink);border-radius:14px;padding:clamp(28px,5vw,48px) clamp(20px,5vw,52px) clamp(24px,4vw,40px);box-shadow:0 2px 0 rgba(0,0,0,.25),0 14px 30px rgba(0,0,0,.25);background-image:repeating-linear-gradient(transparent 0 38px,var(--rule) 38px 39px);background-position:0 34px;min-height:380px}
+.hole{position:absolute;left:28px;top:18px;width:16px;height:16px;border-radius:50%;background:var(--board);box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+.ring{position:absolute;left:14px;top:-30px;width:44px;height:68px;pointer-events:none}
+.ask{margin:0 0 6px 34px;font-size:15px;color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.big{font:600 clamp(26px,4.6vw,40px)/1.25 "Klee One",serif;margin:0 0 26px;text-wrap:balance}
+.big.yr{font-size:clamp(48px,9vw,80px);line-height:1.05;white-space:nowrap}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{position:relative;display:flex;align-items:center;gap:12px;text-align:left;min-height:60px;padding:10px 14px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--paper);color:var(--ink);font-size:17px;line-height:1.35;transition:transform .1s}
+.opt:hover{border-color:var(--ink)}
+.opt:active{transform:translateY(1px)}
+.opt .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.opt.yr{font:600 24px/1.2 "Klee One",serif;white-space:nowrap}
+.opt.ok{border-color:var(--blue);border-width:2.5px}
+.opt.ng{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt.dim{opacity:.45}
+.opt svg{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);pointer-events:none}
+.opt svg ellipse{fill:none;stroke:var(--blue);stroke-width:3;stroke-dasharray:600;stroke-dashoffset:600;animation:draw .5s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fb{margin-top:22px;padding-top:18px;border-top:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
+.verdict{margin:0;font:600 24px/1.2 "Klee One",serif}
+.verdict.ok{color:var(--blue)}.verdict.ng{color:var(--red)}
+.ans{margin:6px 0 4px;font-weight:700}
+.goro{margin:0 0 16px;font-size:18px}
+.goro b{color:var(--red);font-weight:700}
+.act{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:48px;padding:10px 22px;border-radius:24px;border:0;background:#1d3a2f;color:#f3f0e6;font-weight:700}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 40%,transparent)}
+.btn.red{background:var(--red);color:#fff}
+.key{font-size:13px;color:color-mix(in srgb,var(--ink) 55%,transparent);margin:14px 0 0}
+.back{margin:0 0 22px}
+.back .yr2{font:600 clamp(48px,9vw,80px)/1.05 "Klee One",serif;color:var(--red);margin:0 0 6px 34px;white-space:nowrap}
+.cev{font:600 clamp(20px,3.4vw,28px)/1.35 "Klee One",serif;margin:0 0 18px}
+.goro.cg{font:600 clamp(24px,4.4vw,36px)/1.45 "Klee One",serif;margin:0;padding:16px 18px;border-radius:10px;background:color-mix(in srgb,var(--red) 8%,var(--paper))}
+.btn:disabled{opacity:.35;cursor:default}
+.miss{list-style:none;padding:0;margin:0 0 20px}
+.miss li{padding:10px 0;border-bottom:1px solid var(--rule)}
+.miss .y{font-weight:700;white-space:nowrap;margin-right:8px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.card{min-height:0}.ask{margin-left:30px}}
+</style>
+<div class="prog"><span id="pt"></span><span id="ps"></span></div>
+<div class="bar"><i id="pb" style="width:0"></i></div>
+<div class="card" id="card" aria-live="polite">
+  <span class="hole"></span>
+  <p class="ask">読み込み中…</p>
+</div>
+
+<style>
+.list{margin-top:40px}
+.list summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:600 22px/1.2 "Klee One",serif}
+.find{width:100%;max-width:420px;min-height:44px;font-size:16px;padding:8px 12px;border-radius:8px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk);margin:12px 0}
+.find::placeholder{color:var(--chalk2)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:400;color:var(--chalk2);padding:6px 8px;border-bottom:1.5px solid var(--chalk2)}
+td{padding:8px;border-bottom:1px solid var(--chip);vertical-align:top}
+td.y{white-space:nowrap;font-weight:700}
+td b{color:#ffd84a}
+.note{margin-top:28px;font-size:13px;color:var(--chalk2)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--chip)}.stack td{border:0;padding:2px 0}}
+</style>
+<style>
+.rg{display:inline-block;font:700 12px/1 "Zen Kaku Gothic New",sans-serif;padding:4px 7px;border-radius:10px;margin-right:6px;vertical-align:3px;color:#fff;white-space:nowrap}
+.r0{background:#c4372b}.r1{background:#2f8a52}.r2{background:#d9821a}.r3{background:#16838a}.r4{background:#8b5a2b}.r5{background:#2f57c4}.r6{background:#7d3fa3}.r7{background:#5a5f66}.r8{background:#a8770c}
+.near{margin-top:22px;padding-top:16px;border-top:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
+.nh{margin:0 0 6px;font-weight:700;font-size:15px}
+.none{margin:0;font-size:15px;color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.nl{list-style:none;padding:0;margin:0 0 6px}
+.nl li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 6px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule)}
+.ny{font-weight:700;white-space:nowrap}
+.ngo{grid-column:1/-1;font-size:15px}
+.ngo b{color:var(--red)}
+.big.sm{font-size:clamp(20px,3.4vw,28px);margin-bottom:16px}
+.sl{display:grid;gap:10px}
+.si{display:flex;align-items:center;gap:12px;text-align:left;min-height:58px;padding:10px 14px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--paper);color:var(--ink);font-size:17px;line-height:1.4}
+.si.on{border-color:var(--ink)}
+.si .sn{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed color-mix(in srgb,var(--ink) 40%,transparent);font:600 18px "Klee One",serif}
+.si.on .sn{background:#1d3a2f;color:#f3f0e6;border-color:transparent}
+.si.good{border-color:var(--blue);border-width:2.5px}
+.si.bad{border-color:var(--red);border-width:2.5px}
+.si .stx{flex:1}
+.si .sy{white-space:nowrap;font-weight:700}
+.oy{white-space:nowrap;font-weight:700;margin-left:8px}
+.ans .rg,.cev .rg,.big .rg{vertical-align:4px}
+.tlw{margin-top:12px}
+.tl{border-collapse:collapse;min-width:1340px;font-size:14px}
+.tl th{font-weight:400;padding:6px;text-align:left;border-bottom:1.5px solid var(--chalk2)}
+.tl th.c{position:sticky;left:0;z-index:1;background:var(--board);white-space:nowrap;vertical-align:top;font:600 16px/1.3 "Klee One",serif;padding-right:10px}
+.tl td{vertical-align:top;padding:6px;border-bottom:1px solid var(--chip);border-left:1px solid var(--chip);width:11%}
+.tev{display:block;width:100%;text-align:left;background:var(--chip);border:0;border-radius:6px;color:var(--chalk);padding:6px 8px;margin-bottom:6px;font-size:13.5px;line-height:1.4;min-height:44px}
+.tev:hover{background:color-mix(in srgb,#f3f0e6 22%,transparent)}
+.tev .ty{display:block;font-weight:700}
+.tev{border-left:4px solid transparent}
+.b0 .tev{border-left-color:#e0574a}.b1 .tev{border-left-color:#3fae6a}.b2 .tev{border-left-color:#f0a040}.b3 .tev{border-left-color:#2fb0b8}.b4 .tev{border-left-color:#b07a45}.b5 .tev{border-left-color:#6f8fef}.b6 .tev{border-left-color:#a86ad0}.b7 .tev{border-left-color:#9aa0a8}.b8 .tev{border-left-color:#e0a83a}
+.tev .tg{display:none;margin-top:4px;color:#ffd84a}
+.tev .tg b{text-decoration:underline}
+.tev.open{background:color-mix(in srgb,#f3f0e6 24%,transparent)}
+.tev.open .tg{display:block}
+.tlnote{font-size:14px;color:var(--chalk2);margin:8px 0 0}
+.gm{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#ffd84a;color:#1d3a2f;font-size:11px;font-weight:700;vertical-align:1px}
+.tx{border:1.5px dashed color-mix(in srgb,#f3f0e6 35%,transparent);border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:13px;line-height:1.4;color:color-mix(in srgb,#f3f0e6 72%,transparent)}
+.tx .ty{display:block;font-weight:700}
+.lg{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 0;font-size:14px}
+.lg .tev,.lg .tx{display:inline-block;width:auto;min-height:0;margin:0;cursor:default}
+</style>
+<details class="list" open>
+  <summary>地域別年表</summary>
+  <p class="tlnote">世紀ごとに地域を横に並べています。ゴロのある出来事をタップするとゴロが出ます。横にスクロールできます。</p>
+  <div class="lg b5"><span class="tev" aria-hidden="true"><span class="ty">年号<span class="gm">ゴロ</span></span></span>ゴロあり（タップで表示）<span class="tx">年代</span>ゴロなし（流れをつかむための出来事）</div>
+  <div class="scroll tlw"><table class="tl"><thead id="tlh"></thead><tbody id="tlb"></tbody></table></div>
+</details>
+<details class="list">
+  <summary>ゴロ一覧（314個）</summary>
+  <input class="find" id="find" type="search" placeholder="出来事・年号・ゴロで検索">
+  <div class="scroll"><table class="stack"><thead><tr><th>時代</th><th>年号</th><th>出来事</th><th>ゴロ</th></tr></thead><tbody id="tb"></tbody></table></div>
+</details>
+<p class="note">年号やゴロは、使っている教科書と照らし合わせて確認してください。間違えた問題の記録はこの端末のブラウザにだけ保存されます。</p>
+</div>
+
+<script>
+{
+const RAW=`古代|前770|周の東遷（春秋時代の始まり）|**なな、お**（な・な・お）っと都を東へ移す周|東アジア
+古代|前753|ローマ建国（伝承）|**泣こさ**（な・こ・さ）ずに建てたローマ|ヨーロッパ
+古代|前525|アケメネス朝がオリエント統一|**ご・に・こ**っと笑ってペルシアが統一|西アジア
+古代|前509|ローマ共和政の開始|**ゴー・オ・ク**（ご・お・く）！王を追放して共和政|ヨーロッパ
+古代|前500|ペルシア戦争の開始（イオニアの反乱）|**ご・おお**（ご・お・お）っと始まるペルシア戦争|ヨーロッパ
+古代|前490|マラトンの戦い|**死苦を**（し・く・お）越えて走ったマラトン|ヨーロッパ
+古代|前480|サラミスの海戦|**世は、お**（よ・は・お）さまるサラミス海戦|ヨーロッパ
+古代|前431|ペロポネソス戦争の開始|**仔細**（し・さ・い）不明のまま始まるペロポネソス戦争|ヨーロッパ
+古代|前403|中国の戦国時代の始まり|**世を去**（よ・お・さ）る周の権威、戦国時代へ|東アジア
+古代|前334|アレクサンドロスの東方遠征|**さあ、差し**（さ・さ・し）向けよ東方遠征|ヨーロッパ
+古代|前264|ポエニ戦争の開始|**風呂敷**（ふ・ろ・し）広げてポエニ戦争|ヨーロッパ
+古代|前221|秦の始皇帝が中国統一|**夫婦一**（ふ・ふ・いち）緒に天下統一|東アジア
+古代|前202|漢の建国|劉邦、**二王に**（に・おう・に）勝ち漢を建国|東アジア
+古代|前141|漢の武帝が即位|**ひょい**（ひ・よ・い）と即位した武帝|東アジア
+古代|前73|スパルタクスの反乱|**なさ**（な・さ）けない奴隷扱いに反乱|ヨーロッパ
+古代|前60|第1回三頭政治|**労を**（ろう・お）分け合う三頭政治|ヨーロッパ
+古代|前44|カエサル暗殺|**死し**（し・し）てしまったカエサル|ヨーロッパ
+古代|前31|アクティウムの海戦|**さい**（さ・い）ごの海戦アクティウム|ヨーロッパ
+古代|前27|オクタウィアヌスがアウグストゥスの称号を得る（帝政開始）|帝政を**にな**（に・な）うアウグストゥス|ヨーロッパ
+古代|25|後漢の建国（光武帝）|**にこ**（に・こ）やか光武帝|東アジア
+古代|96|五賢帝時代の始まり|**苦労**（く・ろう）知らずの五賢帝時代|ヨーロッパ
+古代|184|黄巾の乱|**卑し**（い・や・し）い役人に怒る黄巾の乱|東アジア
+古代|220|後漢の滅亡（三国時代へ）|**夫婦を**（ふう・ふ・お）裂くように三国に分裂|東アジア
+古代|280|晋（西晋）の中国統一|**庭を**（に・わ・お）掃くように晋が統一|東アジア
+古代|284|ディオクレティアヌス即位（専制君主政）|**増やし**（ふ・や・し）た皇帝の権力|ヨーロッパ
+古代|313|ミラノ勅令（キリスト教公認）|**再三**（さ・い・さん）願ってキリスト教公認|ヨーロッパ
+古代|320|グプタ朝の成立|**さ、にお**（さ・に・お）う香りのグプタ文化|南アジア
+古代|325|ニケーア公会議（アタナシウス派を正統に）|**さ・に・こ**っとアタナシウス派が正統に|ヨーロッパ
+古代|330|コンスタンティノープル遷都|**ささっ、お**（さ・さ・お）引っ越しコンスタンティノープル|ヨーロッパ
+古代|375|ゲルマン人の大移動開始|**皆ゴー**（み・な・ご）！ゲルマン人の大移動|ヨーロッパ
+古代|395|ローマ帝国の東西分裂|**サンキュー、ご**（さん・きゅう・ご）めんと東西に分かれるローマ|ヨーロッパ
+古代|439|北魏の華北統一|**試作**（し・さ・く）した華北統一|東アジア
+古代|476|西ローマ帝国の滅亡|**死なむ**（し・な・む）とつぶやく西ローマ|ヨーロッパ
+古代|481|クローヴィスがフランク王国を建国|**支配**（し・は・い）を始めたクローヴィス|ヨーロッパ
+中世|527|ユスティニアヌス帝の即位|ローマ再興を**ご、にな**（ご・に・な）うユスティニアヌス|ヨーロッパ
+中世|589|隋の中国統一|**子役**（こ・や・く）のように若い隋が統一|東アジア
+中世|618|唐の建国|**ロイヤ**（ろ・い・や）ルな唐の建国|東アジア
+中世|622|ヒジュラ（ムハンマドがメディナへ移住）|**無二に**（む・に・に）神を信じてメディナへ|西アジア
+中世|661|ウマイヤ朝の成立|**無論一**（む・ろん・いち）族で世襲するウマイヤ朝|西アジア
+中世|690|武則天（則天武后）の即位|**無垢を**（む・く・お）装う則天武后|東アジア
+中世|732|トゥール・ポワティエ間の戦い|**波に**（な・み・に）乗るイスラーム軍をフランク王国が撃退|ヨーロッパ
+中世|750|アッバース朝の成立|**泣こ、お**（な・こ・お）とウマイヤ朝滅亡、アッバース朝へ|西アジア
+中世|755|安史の乱|**なな・ゴーゴー**（な・ご・ご）と攻め上る安禄山|東アジア
+中世|780|両税法の施行（唐）|**縄を**（な・わ・お）かけて夏秋2回の税、両税法|東アジア
+中世|800|カールの戴冠|ちょうど800年。ゴロ不要|ヨーロッパ
+中世|829|エグバートのイングランド統一|**焼肉**（や・(き)・に・く）で七王国統一を祝う|ヨーロッパ
+中世|843|ヴェルダン条約（フランク王国分割）|**は・し・さ**ん分割でフランク王国が三つに|ヨーロッパ
+中世|870|メルセン条約|**花を**（は・な・お）分けるメルセン条約|ヨーロッパ
+中世|875|黄巣の乱|**花子**（は・な・こ）が起こす黄巣の乱|東アジア
+中世|907|唐の滅亡|**くれな**（く・れ・な）いに染まる唐の最後|東アジア
+中世|911|ノルマンディー公国の成立|**食い入**（く・い・い）るノルマン人|ヨーロッパ
+中世|918|高麗の建国|**悔いは**（く・い・は）ない高麗建国|東アジア
+中世|960|宋（北宋）の建国|**苦労**（く・ろ・お）して建てた宋|東アジア
+中世|962|神聖ローマ帝国の成立（オットー1世戴冠）|**苦労に**（く・ろ・に）耐えてオットー戴冠|ヨーロッパ
+中世|987|カペー朝の成立|**桑名**（く・わ・な）の殿様カペー朝|ヨーロッパ
+中世|1004|澶淵の盟（宋と遼の和議）|**一応押**（い・お・お・し）して和平、澶淵の盟|東アジア
+中世|1038|西夏の建国|**遠さや**（とお・さ・や）、宋から遠い西夏|東アジア
+中世|1054|東西教会の分裂|**遠ごし**（とお・ご・し）に分かれる東西教会|ヨーロッパ
+中世|1066|ノルマン＝コンクェスト|**人おろおろ**（ひと・お・ろ・ろ）ノルマン人の征服|ヨーロッパ
+中世|1077|カノッサの屈辱|**一応、お泣き泣き**（い・お・な・な）カノッサで謝罪|ヨーロッパ
+中世|1096|第1回十字軍|**遠く労**（とお・く・ろう）する十字軍|ヨーロッパ
+中世|1099|イェルサレム王国の建国|**遠く苦**（とお・く・く）しくもイェルサレム王国|西アジア
+中世|1115|金の建国|**いい、以後**（い・い・い・ご）は金の時代|東アジア
+中世|1125|遼の滅亡|**いい、ニコ**（い・い・に・こ）っと金が遼を滅ぼす|東アジア
+中世|1126|靖康の変|**いい風呂**（い・い・ふ・ろ）に入れぬ靖康の変|東アジア
+中世|1127|南宋の成立|**いい船**（い・い・ふ・な）で南へ逃れて南宋|東アジア
+中世|1154|プランタジネット朝の成立|**いい子よ**（い・い・こ・よ）ヘンリ2世|ヨーロッパ
+中世|1187|サラーフ＝アッディーン（サラディン）がイェルサレム奪回|**いい花**（い・い・は・な）咲くイェルサレムを奪回|西アジア
+中世|1202|第4回十字軍|**人に鬼**（ひと・に・お・に）と言われる第4回十字軍|ヨーロッパ
+中世|1204|ラテン帝国の建国|**人に推し**（ひと・に・お・し）つけたラテン帝国|ヨーロッパ
+中世|1206|チンギス＝カンの即位|**人にお**（ひと・に・お）**ろ**おろさせるチンギス＝カン|中央アジア
+中世|1215|大憲章（マグナ＝カルタ）|**人に以後**（ひと・に・い・ご）権利を認めるマグナ＝カルタ|ヨーロッパ
+中世|1241|ワールシュタットの戦い|**人によい**（ひと・に・よ・い）とは言えぬモンゴル襲来|ヨーロッパ
+中世|1258|アッバース朝の滅亡|**人にご破**（ひと・に・ご・は）算にされたアッバース朝|西アジア
+中世|1265|イギリス議会の起源（シモン＝ド＝モンフォール）|**人に向こ**（ひと・に・む・こ）うて開いた議会|ヨーロッパ
+中世|1271|元（国号）の成立|**人にない**（ひと・に・な・い）国号、元|東アジア
+中世|1279|南宋の滅亡|**人に泣く**（ひと・に・な・く）南宋滅亡|東アジア
+中世|1299|オスマン帝国の成立|**人に憎く**（ひと・に・く・く）思われてもオスマン建国|西アジア
+中世|1302|三部会の招集|**いざ、鬼**（い・ざ・お・に）と対決、フィリップ4世が三部会|ヨーロッパ
+中世|1309|教皇のバビロン捕囚|**いざ、奥**（い・ざ・お・く）のアヴィニョンへ|ヨーロッパ
+中世|1339|百年戦争の開始|**勇み来**（い・さ・み・く）る英軍、百年戦争|ヨーロッパ
+中世|1358|ジャックリーの乱|**いざ、来や**（い・ざ・こ・や）農民たち|ヨーロッパ
+中世|1368|明の建国|**人見ろ、ハ**（ひと・み・ろ・は）ッとする明の建国|東アジア
+中世|1378|教会大分裂（大シスマ）|**いざ、悩**（い・ざ・な・や）む教会大分裂|ヨーロッパ
+中世|1381|ワット＝タイラーの乱|**いざ、這い**（い・ざ・は・い）上がれ農民|ヨーロッパ
+中世|1392|朝鮮王朝の成立|**いざ、国**（い・ざ・く・に）づくり李成桂|東アジア
+中世|1402|アンカラの戦い|**いよ、鬼**（い・よ・お・に）のティムール|西アジア
+中世|1405|鄭和の南海遠征|**いよ、往こ**（い・よ・お・こ）う大航海|東アジア
+中世|1429|ジャンヌ＝ダルクがオルレアンの包囲を破る|**意志に苦**（い・し・に・く）労をいとわぬジャンヌ＝ダルク|ヨーロッパ
+中世|1453|ビザンツ帝国の滅亡|**意志、誤算**（い・し・ご・さん）でビザンツ滅亡|西アジア
+近世|1455|バラ戦争の開始|**人よ、ここ**（ひと・よ・こ・こ）でバラ戦争|ヨーロッパ
+近世|1479|スペイン王国の成立|**人よ、泣く**（ひと・よ・な・く）なスペイン王国誕生|ヨーロッパ
+近世|1485|テューダー朝の成立|**いよ、箱**（い・よ・は・こ）入りのテューダー朝|ヨーロッパ
+近世|1488|バルトロメウ＝ディアスが喜望峰に到達|**いよ、ぱっぱ**（い・よ・ぱ・ぱ）と喜望峰へ|アフリカ
+近世|1492|コロンブスがアメリカ大陸（サンサルバドル島）到達|**意欲に**（い・よ・く・に）燃えて海を渡るコロンブス|南北アメリカ
+近世|1498|ヴァスコ＝ダ＝ガマがインドに到達|**意欲は**（い・よ・く・は）インドへ向くガマ|南アジア
+近世|1501|サファヴィー朝の成立|**以後、追い**（い・ご・お・い）出すスンナ派、シーア派のサファヴィー朝|西アジア
+近世|1510|ポルトガルがゴアを占領|**以後遠**（い・ご・とお）くのゴアを占領|南アジア
+近世|1511|ポルトガルがマラッカを占領|**以後いい**（い・ご・い・い）港マラッカ|東南アジア
+近世|1517|ルターの「九十五カ条の論題」（宗教改革の始まり）|**以後否**（い・ご・い・な）と言われる免罪符|ヨーロッパ
+近世|1519|マゼランの世界周航出発|**以後行く**（い・ご・い・く）世界一周|ヨーロッパ
+近世|1521|アステカ王国の滅亡|**以後、不意**（い・ご・ふ・い）に滅んだアステカ|南北アメリカ
+近世|1526|ムガル帝国の成立（パーニーパットの戦い）|**以後風呂**（い・ご・ふ・ろ）でくつろぐバーブル|南アジア
+近世|1529|ウィーン包囲戦（第1次）|**以後に苦**（い・ご・に・く）しむウィーン包囲|西アジア
+近世|1533|インカ帝国の滅亡|**以後惨々**（い・ご・さん・ざん）なインカ帝国|南北アメリカ
+近世|1534|首長法（イギリス国教会成立）|**以後指図**（い・ご・さ・し）は受けぬとヘンリ8世|ヨーロッパ
+近世|1555|アウクスブルクの和議|**いちごGOGO**（いち・ご・ご・ご）の和議|ヨーロッパ
+近世|1562|ユグノー戦争の開始|**以後、ろくに**（い・ご・ろく・に）眠れぬユグノー戦争|ヨーロッパ
+近世|1568|オランダ独立戦争の開始|スペインの**以後牢屋**（い・ご・ろう・や）からの独立|ヨーロッパ
+近世|1571|レパントの海戦|**以後ない**（い・ご・な・い）オスマン海軍の無敵|西アジア
+近世|1581|オランダ独立宣言|**以後、はい**（い・ご・は・い）独立します|ヨーロッパ
+近世|1588|スペイン無敵艦隊（アルマダ）がイギリスに敗北|**以後ハバ**（い・ご・は・ば）をきかせるイギリス|ヨーロッパ
+近世|1598|ナントの王令|**以後悔や**（い・ご・く・や）むな、信仰の自由|ヨーロッパ
+近世|1600|イギリス東インド会社の設立|**一路、おお**（い・ろ・お・お）海へイギリス東インド会社|南アジア
+近世|1602|オランダ東インド会社の設立|**色鬼**（いろ・お・に）で遊ぶオランダ商人|東南アジア
+近世|1616|後金（のちの清）の建国|**いろいろ**（い・ろ・い・ろ）あって後金建国|東アジア
+近世|1618|三十年戦争の開始|**色**（いろ）**嫌**（いや）な三十年戦争|ヨーロッパ
+近世|1628|権利の請願|**一路には**（い・ろ・に・は）権利を請願|ヨーロッパ
+近世|1636|国号を清に改める|**色見ろ**（いろ・み・ろ）、国号を清に|東アジア
+近世|1642|ピューリタン革命の開始|**人無視に**（ひと・む・し・に）した王に議会が反撃|ヨーロッパ
+近世|1644|明の滅亡（李自成の乱）|**色良し**（いろ・よ・し）とは言えぬ明の最後|東アジア
+近世|1648|ウェストファリア条約|**一路世は**（い・ろ・よ・は）主権国家体制へ|ヨーロッパ
+近世|1649|チャールズ1世の処刑|**色良く**（いろ・よ・く）ない王の処刑|ヨーロッパ
+近世|1651|航海法（イギリス）|**色恋**（いろ・こ・い）より航海法|ヨーロッパ
+近世|1682|ピョートル1世の即位|**いろはに**（い・ろ・は・に）ほへと、ピョートル1世|ヨーロッパ
+近世|1688|名誉革命|**いろはは**（い・ろ・は・は）血を流さず名誉革命|ヨーロッパ
+近世|1700|北方戦争の開始|**否、おお**（い・な・お・お）寒いロシアとスウェーデンの北方戦争|ヨーロッパ
+近世|1701|スペイン継承戦争の開始|**否、おい**（い・な・お・い）、王位はやらんとスペイン継承戦争|ヨーロッパ
+近世|1740|オーストリア継承戦争の開始|**否よ、お**（い・な・よ・お）断りとマリア＝テレジア|ヨーロッパ
+近世|1756|七年戦争の開始|**いな、ごろ**（い・な・ご・ろ）ごろ7年も戦う七年戦争|ヨーロッパ
+近世|1757|プラッシーの戦い|**いな、ゴーな**（い・な・ご・な）と言われてもイギリス勝利|南アジア
+近世|1763|パリ条約（七年戦争の講和）|**否む**さ（い・な・む・さ）とも、フランスは植民地を失う|ヨーロッパ
+近世|1769|ワットが蒸気機関を改良|**否、ロク**（い・な・ろ・く）でなしとは言わせぬワットの蒸気機関|ヨーロッパ
+近世|1775|アメリカ独立戦争の開始|**いな、なご**（い・な・な・ご）やかではない独立戦争|南北アメリカ
+近世|1776|アメリカ独立宣言|**否、なろう**（いな・な・ろう）独立国に|南北アメリカ
+近世|1787|アメリカ合衆国憲法の制定|**否、花**（い・な・は・な）も実もある合衆国憲法|南北アメリカ
+近世|1789|フランス革命（バスティーユ牢獄襲撃）|**火縄くす**（ひ・な・わ・く）ぶるバスティーユ|ヨーロッパ
+近世|1792|フランス第一共和政の成立|**否、国**（い・な・く・に）王はいらない第一共和政|ヨーロッパ
+近世|1799|ナポレオンのクーデタ（統領政府の樹立）|**人泣く泣く**（ひと・な・く・く）ナポレオンが統領に|ヨーロッパ
+近代|1804|ナポレオンが皇帝に即位|**いや、押し**（い・や・お・し）切って皇帝即位|ヨーロッパ
+近代|1805|トラファルガーの海戦|**いや、往こ**（い・や・お・こ）う海へ、トラファルガー|ヨーロッパ
+近代|1812|ナポレオンのロシア遠征|**一杯に**（い・っぱ・い・に）凍えるモスクワ遠征|ヨーロッパ
+近代|1814|ウィーン会議の開始|会議は踊る、**一杯よ**（い・っぱ・い・よ）|ヨーロッパ
+近代|1815|ウィーン議定書（ウィーン体制成立）|**人は以後**（ひと・は・い・ご）ウィーン体制へ|ヨーロッパ
+近代|1821|ギリシア独立戦争の開始|**いや、不意**（い・や・ふ・い）に独立戦争|ヨーロッパ
+近代|1823|モンロー宣言|**いやー、兄さん**（い・や・に・さん）、モンローだよ|南北アメリカ
+近代|1830|フランス七月革命|**いやさ、王**（い・や・さ・おう）を追い出す七月革命|ヨーロッパ
+近代|1840|アヘン戦争|**いやよ、お**（い・や・よ・お）断りのアヘン|東アジア
+近代|1842|南京条約|**いや、死に**（い・や・し・に）たくないと清が結ぶ南京条約|東アジア
+近代|1846|穀物法の廃止（イギリス）|**人はよろ**（ひと・は・よ・ろ）しく穀物法廃止|ヨーロッパ
+近代|1848|フランス二月革命・ドイツ三月革命（諸国民の春）|**いやよパパ**（い・や・よ・ぱ）、革命ばかり|ヨーロッパ
+近代|1851|太平天国の乱|**いや来い**（い・や・こ・い）と洪秀全が挙兵|東アジア
+近代|1853|クリミア戦争の開始|**いやでござんす**（い・や・ご・さん）クリミア戦争|ヨーロッパ
+近代|1856|アロー戦争の開始|**いや、ころ**（い・や・こ・ろ）っと負けたアロー戦争|東アジア
+近代|1857|インド大反乱（シパーヒーの反乱）|**いや、こな**（い・や・こ・な）いで東インド会社|南アジア
+近代|1858|ムガル帝国の滅亡|**いや、ご破**（い・や・ご・は）算のムガル帝国|南アジア
+近代|1860|北京条約|**人は群れ**（ひと・は・む・れ）る北京|東アジア
+近代|1861|アメリカ南北戦争の開始・イタリア王国成立|**人は無意**（ひと・は・む・い）味な戦いを南北で|南北アメリカ
+近代|1863|奴隷解放宣言|**人は無差**（ひと・は・む・さ）別に自由|南北アメリカ
+近代|1867|オーストリア＝ハンガリー帝国の成立|**いや、むな**（い・や・む・な）しい二重帝国|ヨーロッパ
+近代|1868|明治維新|**いや、むや**（い・や・む・や）みに急ぐ明治維新|東アジア
+近代|1869|スエズ運河の開通|**いや、ロック**（い・や・ろ・く）なスエズ運河開通|アフリカ
+近代|1870|ドイツ＝フランス（独仏）戦争|**いやな王**（い・や・な・おう）を倒す独仏戦争|ヨーロッパ
+近代|1871|ドイツ帝国の成立|**人はな、一**（ひと・は・な・いち）つにまとまるドイツ帝国|ヨーロッパ
+近代|1882|三国同盟|**いや、ハニー**（い・や・は・に）と組む三国同盟|ヨーロッパ
+近代|1884|ベルリン会議（アフリカ分割）・清仏戦争|**いや、早よ**（い・や・は・よ）分けろとアフリカ分割|アフリカ
+近代|1894|日清戦争|**いや、苦心**（い・や・く・し）の日清戦争|東アジア
+近代|1898|ファショダ事件・アメリカ＝スペイン（米西）戦争・戊戌の変法|**いや、くや**（い・や・く・や）しいファショダ事件|アフリカ
+近代|1899|門戸開放宣言（ジョン＝ヘイ）|**いや、苦々**（い・や・く・く）しくも門戸開放|南北アメリカ
+近代|1900|義和団戦争|**行くぞ、おお**（い・く・お・お）！扶清滅洋の義和団|東アジア
+近代|1902|日英同盟|**行くお兄**（い・く・お・に）さん日英同盟|東アジア
+近代|1904|日露戦争|**人くれよ**（ひと・く・れ・よ）兵を、日露戦争|東アジア
+近代|1905|第1次ロシア革命（血の日曜日事件）|**行く、怒**（い・く・お・こ）る民衆、血の日曜日|ヨーロッパ
+近代|1911|辛亥革命|**行く、いい**（い・く・い・い）国づくりへ辛亥革命|東アジア
+近代|1912|中華民国の成立|**行く人に**（い・く・ひと・に）託す中華民国|東アジア
+近代|1914|第一次世界大戦の開始|**行く意志**（い・く・い・し）固めて始まる大戦|世界
+現代|1915|二十一カ条の要求|**行く以後**（い・く・い・ご）も続く二十一カ条の要求|東アジア
+現代|1917|ロシア革命|戦争に**行く否**（いく・いな）！ロシア革命|ヨーロッパ
+現代|1918|第一次世界大戦の終結|戦場へ**行く人や**（い・く・ひと・や）めて終戦|世界
+現代|1919|ヴェルサイユ条約|**いくいく**（い・く・い・く）ヴェルサイユ|世界
+現代|1920|国際連盟の発足|**行く、触れ**（い・く・ふ・れ）合う国際連盟|世界
+現代|1921|ワシントン会議の開始|**行く兄い**（い・く・に・い）、ワシントン会議へ|世界
+現代|1922|ソヴィエト社会主義共和国連邦の成立|**行く夫婦**（い・く・ふう・ふ）も平等、ソ連成立|ヨーロッパ
+現代|1923|トルコ共和国の成立|**行く兄さん**（い・く・に・さん）、ムスタファ＝ケマル|西アジア
+現代|1929|世界恐慌|**人、苦に苦**（ひと・く・に・く）しむ世界恐慌|世界
+現代|1933|ヒトラー政権成立・ニューディール開始|**戦さ**（いくさ・さ）っさと準備するヒトラー|ヨーロッパ
+現代|1937|日中戦争の開始|**戦な**（いくさ・な）がびく日中戦争|東アジア
+現代|1939|第二次世界大戦の開始|**戦苦**（いくさ・く）しい第二次大戦|世界
+現代|1941|太平洋戦争の開始|**人苦しい**（ひと・く・し・い）太平洋戦争|東アジア
+現代|1945|第二次世界大戦の終結・国際連合の発足|**行くよ、子**（い・く・よ・こ）どもたちの平和な未来へ|世界
+現代|1949|中華人民共和国の成立|**行くよ、苦**（い・く・よ・く）難を越えて建国|東アジア
+現代|1950|朝鮮戦争の開始|**行く、ゴー！**（い・く・ご・おー）朝鮮半島へ|東アジア
+現代|1955|アジア＝アフリカ会議（バンドン会議）|**行く、ゴーゴー**（い・く・ご・ご）バンドンへ|東南アジア
+現代|1962|キューバ危機|**一苦労に**（ひと・く・ろう・に）震えたキューバ危機|南北アメリカ
+現代|1965|ベトナム戦争の本格化（北爆開始）|**行く、向こ**（い・く・む・こ）うのベトナムへ|東南アジア
+現代|1973|石油危機（第1次）|**行く波**（い・く・な・み）乱れる石油危機|西アジア
+現代|1989|ベルリンの壁崩壊・マルタ会談（冷戦終結）|**人来や来**（ひと・く・や・く）！壁が開いて人が殺到|ヨーロッパ
+現代|1991|ソ連の崩壊|**行く悔い**（い・く・く・い）なしソ連崩壊|ヨーロッパ
+古代|前814|カルタゴ建国（伝承）|**這いし**（は・い・し）て海を渡ったフェニキア人のカルタゴ|アフリカ
+古代|前146|カルタゴの滅亡（第3回ポエニ戦争）|**ひょろ**（ひ・よ・ろ）っと燃え尽きたカルタゴ|アフリカ
+古代|前30|プトレマイオス朝エジプトの滅亡|**さあ、終**（さ・お）わりのプトレマイオス朝、クレオパトラ|アフリカ
+古代|192|チャンパー（林邑）の成立|**行くに**（い・く・に）南のチャンパー|東南アジア
+中世|802|カンボジアがアンコールに都をおく（アンコール朝）|**八百に**（やお・に）神宿るアンコール朝|東南アジア
+中世|909|ファーティマ朝の成立|**くれく**（く・れ・く）れカリフの称号、ファーティマ朝|アフリカ
+中世|969|ファーティマ朝がエジプトを征服|**苦労苦**（く・ろう・く）労してエジプト征服、ファーティマ朝|アフリカ
+中世|1009|李朝（大越）の成立|**人多く**（ひと・お・お・く）集う李朝|東南アジア
+中世|1044|パガン朝の成立（ビルマ）|**一応、獅子**（い・お・しし）の国、ビルマ初の統一王朝パガン朝|東南アジア
+中世|1056|ムラービト朝の成立|**一応、ゴロ**（い・お・ご・ろ）で覚えるムラービト朝|アフリカ
+中世|1076|ムラービト朝がガーナ王国を攻撃|**一応、成ろ**（い・お・な・ろ）うイスラーム化、ガーナ王国|アフリカ
+中世|1169|アイユーブ朝の成立（サラーフ＝アッディーン）|サラディンの**いいロック**（い・い・ろ・く）、アイユーブ朝|アフリカ
+中世|1225|陳朝の成立（ベトナム）|**人ににこ**（ひと・に・に・こ）やかな陳朝|東南アジア
+中世|1240|マリ王国の成立|黄金の国として**人に知れ**（ひと・に・し・れ）渡るマリ王国|アフリカ
+中世|1250|マムルーク朝の成立|**人にこれ**（ひと・に・こ・れ）ぞ奴隷出身の王朝、マムルーク朝|アフリカ
+中世|1287|元軍の侵攻でパガン朝が滅亡|**人に花**（ひと・に・はな）を散らされたパガン朝|東南アジア
+中世|1293|マジャパヒト王国の成立|**人に草**（ひと・に・くさ）木なびくマジャパヒト|東南アジア
+中世|1351|アユタヤ朝の成立|**いざ、来い**（い・ざ・こ・い）アユタヤ朝|東南アジア
+中世|1428|黎朝の成立（ベトナム）|**意志には**（い・し・に・は）明を退けた黎利|東南アジア
+近世|1500|カブラルがブラジルに漂着|**以後、おお**（い・ご・お・お）きなブラジルはポルトガル領|南北アメリカ
+近世|1513|バルボアが太平洋に到達|**以後勇**（い・ご・いさ）んで太平洋を見たバルボア|南北アメリカ
+近世|1517|オスマン帝国がマムルーク朝を滅ぼす|**以後いな**（い・ご・い・な）くなるマムルーク朝|アフリカ
+近世|1519|コルテスがメキシコに上陸|**いちご行く**（いち・ご・い・く）コルテス、メキシコへ|南北アメリカ
+近世|1532|ピサロがインカ帝国に侵入|**以後、見に**（い・ご・み・に）来たピサロがインカへ|南北アメリカ
+近世|1545|ポトシ銀山の発見|**以後仕事**（い・ご・し・ご(と)）は銀掘り、ポトシ銀山|南北アメリカ
+近世|1571|スペインがマニラを建設|**一個ない**（い・っこ・な・い）？いいえ、銀が集まるマニラ|東南アジア
+近世|1619|オランダがバタヴィアを建設|**一路行く**（い・ろ・い・く）バタヴィア|東南アジア
+近世|1623|アンボイナ事件|**一路に去**（い・ろ・に・さ）るイギリス、アンボイナ事件|東南アジア
+近世|1652|オランダがケープ植民地を建設|**人、向こうに**（ひと・む・こ・(う)・に）見える喜望峰にケープ植民地|アフリカ
+近世|1752|コンバウン朝の成立（ビルマ）|**イナゴに**（い・な・ご・に）負けぬ勢いのコンバウン朝|東南アジア
+近世|1782|ラタナコーシン（チャクリ）朝の成立|**いーな、ハニー**（い・な・は・に）、バンコクを都に|東南アジア
+近世|1791|ハイチ革命の始まり|**否、悔い**（い・な・く・い）なき反乱、ハイチ革命|南北アメリカ
+近世|1798|ナポレオンのエジプト遠征|**否、悔や**（い・な・く・や）まぬナポレオンのエジプト遠征|アフリカ
+近代|1802|阮朝の成立（ベトナム）|**いや、鬼**（い・や・お・に）のように強い阮福暎|東南アジア
+近代|1804|ハイチの独立|**いや、推し**（い・や・お・し）は初の黒人共和国ハイチ|南北アメリカ
+近代|1805|ムハンマド＝アリーがエジプト総督に|**いや、起こ**（い・や・お・こ）す近代化、ムハンマド＝アリー|アフリカ
+近代|1816|アルゼンチンの独立|**いや、一路**（い・や・いち・ろ）独立へアルゼンチン|南北アメリカ
+近代|1818|チリの独立|**いやいや**（い・や・い・や）言わずに独立、チリ|南北アメリカ
+近代|1819|イギリスがシンガポールを建設|**人は行く**（ひと・は・い・く）シンガポール|東南アジア
+近代|1819|大コロンビアの独立（ボリバル）|**いや、行く**（い・や・い・く）ぞボリバル、大コロンビア|南北アメリカ
+近代|1821|メキシコの独立|**いや、兄い**（い・や・に・い）、メキシコ独立だ|南北アメリカ
+近代|1822|ブラジル帝国の独立|**いや、ふふ**（い・や・ふ・ふ）っと笑って王子がブラジル皇帝に|南北アメリカ
+近代|1824|イギリスとオランダがマラッカ海峡を境に支配圏を分割|**いや、西**（い・や・に・し）はイギリス、東はオランダ|東南アジア
+近代|1825|ボリビアの独立|**いや、ニコ**（い・や・に・こ）っとボリバルの名を国名に|南北アメリカ
+近代|1826|イギリスが海峡植民地を形成|**いや、風呂**（い・や・ふ・ろ）上がりに海峡植民地|東南アジア
+近代|1830|オランダがジャワで強制栽培制度を開始|農民に**嫌さを**（い・や・さ・を）強いる強制栽培制度|東南アジア
+近代|1830|フランスのアルジェリア出兵|**いや、去れ**（い・や・さ・れ）と言われても出兵、アルジェリア|アフリカ
+近代|1846|アメリカ＝メキシコ戦争の開始|**いや、よろ**（い・や・よ・ろ）めくメキシコ|南北アメリカ
+近代|1875|イギリスがスエズ運河会社の株を買収|**いやな子**（い・や・な・こ）と言われても株買収、ディズレーリ|アフリカ
+近代|1881|ウラービー運動|**いや、拝**（い・や・は・い）まず立ち上がるウラービー運動|アフリカ
+近代|1887|フランス領インドシナ連邦の成立|**いやはや、な**（い・や・は・な）んと仏領インドシナ連邦|東南アジア
+近代|1888|ブラジルで奴隷制廃止|**いや、母は**（い・や・はは）自由に、ブラジル奴隷制廃止|南北アメリカ
+近代|1889|ブラジルが共和政に|**いや、白**（い・や・は・く）旗あげて帝政終わるブラジル|南北アメリカ
+近代|1896|フィリピン革命の開始|**いや、苦労**（い・や・く・ろう）の末フィリピン革命|東南アジア
+近代|1896|アドワの戦い（エチオピアがイタリアに勝利）|**人は苦労**（ひと・は・く・ろう）してもエチオピア勝利、アドワの戦い|アフリカ
+近代|1899|南アフリカ戦争の開始|**いや、九九**（い・や・く・く）より金とダイヤ、南アフリカ戦争|アフリカ
+近代|1910|南アフリカ連邦の成立|**行く遠**（い・く・とお）い道のり、南アフリカ連邦|アフリカ
+近代|1910|メキシコ革命の開始|**行く入れ**（い・く・い・れ）替わる政権、メキシコ革命|南北アメリカ
+近代|1912|アフリカ民族会議（ANC）の創設|**人、悔いに**（ひと・く・い・に）しないANC結成|アフリカ
+近代|1914|パナマ運河の開通|**行く石**（い・く・いし）を砕いてパナマ運河開通|南北アメリカ
+現代|1930|インドシナ共産党の結成|**戦を**（いくさ・お）決意、ホー＝チ＝ミンのインドシナ共産党|東南アジア
+現代|1932|タイの立憲革命|**戦に**（いくさ・に）ならず無血の立憲革命|東南アジア
+現代|1935|イタリアのエチオピア侵攻|**行くさ、ゴー**（い・く・さ・ご）とエチオピア侵攻|アフリカ
+現代|1945|インドネシア独立宣言（スカルノ）|**行く世、ご**（い・く・よ・ご）覧あれ独立宣言|東南アジア
+現代|1946|インドシナ戦争の開始|**行く夜路**（い・く・よ・ろ）長いインドシナ戦争|東南アジア
+現代|1946|アルゼンチンでペロン大統領就任|**行く、よろ**（い・く・よ・ろ）こぶ労働者、ペロン大統領|南北アメリカ
+現代|1948|米州機構（OAS）の結成|**行く夜は**（い・く・よ・は）米州機構で団結|南北アメリカ
+現代|1952|エジプト革命（ナセルら自由将校団）|**行く子に**（い・く・こ・に）未来を、エジプト革命|アフリカ
+現代|1954|ジュネーヴ休戦協定（インドシナ戦争終結）|北緯17度線を**行く越し**（い・く・ご・し）禁止、ジュネーヴ休戦協定|東南アジア
+現代|1956|スエズ運河国有化・スエズ戦争|**行く頃**（い・く・ころ）には国有化、スエズ戦争|アフリカ
+現代|1957|ガーナの独立（エンクルマ）|**行く、ゴーナ**（い・く・ご・な）！ガーナ独立|アフリカ
+現代|1959|キューバ革命|**行く、ご苦**（い・く・ご・く）労さまカストロのキューバ革命|南北アメリカ
+現代|1960|アフリカの年（17か国が独立）|**人苦労を**（ひと・くろう・お）重ねて17か国独立、アフリカの年|アフリカ
+現代|1962|アルジェリアの独立|独立へ**行く路に**（い・く・ろ・に）、アルジェリア|アフリカ
+現代|1963|アフリカ統一機構（OAU）の結成|団結は**一苦労さ**（ひと・くろう・さ）、アフリカ統一機構|アフリカ
+現代|1965|インドネシアの九・三〇事件|スカルノの権力が**行く無効**（い・く・む・こう）に、九・三〇事件|東南アジア
+現代|1967|東南アジア諸国連合（ASEAN）の結成|**一苦労な**（ひと・くろう・な）く仲良くASEAN|東南アジア
+現代|1970|チリでアジェンデ政権成立|**行く、慣れ**（い・く・な・れ）ない社会主義、アジェンデ政権|南北アメリカ
+現代|1973|チリの軍事クーデタ（ピノチェト）|**行く情**（い・く・な・さ）けないクーデタ、ピノチェト|南北アメリカ
+現代|1975|サイゴン陥落（ベトナム戦争終結）|**行くな、ご**（い・く・な・ご）めんとアメリカ撤退、サイゴン陥落|東南アジア
+現代|1976|ベトナム社会主義共和国の成立|**行く、成ろ**（い・く・な・ろ）う統一ベトナム|東南アジア
+現代|1982|フォークランド戦争|**行く、端に**（い・く・は・に）ある島、フォークランド戦争|南北アメリカ
+現代|1991|南アフリカでアパルトヘイト諸法廃止|**行く、杭**（い・く・くい）抜いてアパルトヘイト廃止|アフリカ
+現代|1994|マンデラが南アフリカ大統領に就任|**行く苦し**（い・く・く・し）みを越えマンデラ大統領に|アフリカ
+現代|1997|アジア通貨危機|お金が**行く来な**（い・く・く・な）い、アジア通貨危機|東南アジア
+中世|1055|セルジューク朝がバグダードに入城|**遠GOGO**（とお・ご・ご）でバグダードに入城、セルジューク朝|西アジア
+近世|1771|ベトナムで西山の乱がおこる|圧政など**否、無い**（いな・な・い）と立ち上がる西山の乱|東南アジア
+近代|1857|メキシコで自由主義的な憲法が公布される|**いや、ゴーな**（い・や・ご・な）と保守派が反乱、メキシコの新憲法|南北アメリカ
+近代|1863|フランスがカンボジアを保護国にする|**いや、無残**（い・や・む・ざん）にもフランスの保護国、カンボジア|東南アジア
+近代|1864|ナポレオン3世がメキシコに帝政を樹立|**いや、無視**（い・や・む・し）できぬ抵抗にあうメキシコの帝政|南北アメリカ
+近代|1881|フランスがチュニジアを保護国にする|チュニジアを**一杯、はい**（い・っぱ・は・い）と取るフランス|アフリカ
+近代|1886|キューバで奴隷制が完全に廃止される|**いや、ハロー**（い・や・は・ろ）自由、キューバの奴隷制廃止|南北アメリカ
+近代|1900|パン＝アフリカ会議（ロンドン）|**行く、大**（い・く・おお）きな連帯へ、パン＝アフリカ会議|アフリカ
+近代|1905|第1次モロッコ事件|ドイツが**行く、起こ**（い・く・お・こ）すモロッコ事件|アフリカ
+現代|1922|エジプト王国の成立|**行く国に**（い・くに・に）独立を、エジプト王国|アフリカ
+現代|1934|キューバのプラット条項廃止（善隣外交）|**行く、差し**（い・く・さ・し）金やめた善隣外交|南北アメリカ
+現代|1961|南アフリカ共和国の成立（イギリス連邦を脱退）|**行く、ロイ**（い・く・ろ・い）ヤルな連邦を脱退、南アフリカ共和国|アフリカ
+現代|1963|マレーシアの成立|**行く路さ**（い・く・ろ・さ）、合体してマレーシア|東南アジア
+現代|1974|エチオピア革命（皇帝の退位）|皇帝の**行く**あて**なし**（い・く・な・し）、エチオピア革命|アフリカ
+現代|1977|パナマ運河返還条約|**行く泣き泣き**（い・く・な・な）、アメリカがパナマ運河返還を約束|南北アメリカ
+現代|1983|アメリカのグレナダ侵攻|**行くやさ**（い・く・や・さ）しくない軍事介入、グレナダ|南北アメリカ
+現代|1994|北米自由貿易協定（NAFTA）の発足|北米を**ひとくくりよ**（ひと・くく・(り)・よ）、NAFTA|南北アメリカ
+古代|前209|匈奴の冒頓単于が即位|**荷を苦**（に・お・く）にせず漢を圧迫する冒頓単于|中央アジア
+古代|前139|張騫を大月氏に派遣|**一策**（い・さ・く）を胸に大月氏へ向かう張騫|中央アジア
+中世|552|突厥の建国（柔然を倒す）|**GOGOに**（ご・ご・に）草原を制する突厥|中央アジア
+中世|744|ウイグルの建国（突厥を倒す）|**名、獅子**（な・しし）のごとくウイグルが突厥を倒す|中央アジア
+中世|751|タラス河畔の戦い|唐軍**泣こ、い**（な・こ・い）たいタラス河畔の戦い|中央アジア
+中世|840|ウイグルの滅亡（キルギスの攻撃）|**橋を**（は・し・を）渡って四散するウイグル|中央アジア
+中世|1132|カラキタイ（西遼）の建国|**いい、ミニ**（い・い・み・に）キタイが西へ、カラキタイ|中央アジア
+中世|1219|チンギス＝カンの西方遠征（ホラズム＝シャー朝を倒す）|西の**人に行く**（ひと・に・い・く）チンギス、ホラズムを倒す|中央アジア
+中世|1236|バトゥの西征|西の**人に見ろ**（ひと・に・み・ろ）とバトゥの西征|中央アジア
+中世|1370|ティムール朝の成立|**いざ、名を**（い・ざ・な・を）上げるティムール|中央アジア
+近世|1507|ウズベクがティムール朝を滅ぼす|**以後、お名**（い・ご・お・な）も消えるティムール朝|中央アジア
+近世|1758|清がジュンガルを滅ぼす（のち「新疆」と名づける）|**いな、ご破**（い・な・ご・は）算のジュンガル|中央アジア
+近代|1881|イリ条約（ロシアと清の国境画定）|**いやはや、イ**（い・や・は・(や)・い）リ条約|中央アジア
+近代|1916|中央アジア諸民族の蜂起（ロシアの動員に抵抗）|動員に**行く色**（い・く・いろ）なし、中央アジアの蜂起|中央アジア`;
+
+const ERAS=['古代','中世','近世','近代','現代'];
+const REG=['東アジア','東南アジア','南アジア','西アジア','アフリカ','ヨーロッパ','南北アメリカ','世界','中央アジア'];
+const DATA=RAW.trim().split('\n').map(l=>{const [era,y,ev,g,r]=l.split('|');const v=y.startsWith('前')?-parseInt(y.slice(1),10):parseInt(y,10);return {era,y,v,ev,g,r,k:y+'|'+ev}}).sort((a,b)=>a.v-b.v);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtG=g=>esc(g).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const yr=d=>d.y+'年';
+const tag=d=>`<span class="rg r${REG.indexOf(d.r)}">${esc(d.r)}</span>`;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let wrong=new Set();
+try{wrong=new Set(JSON.parse(localStorage.getItem('goro-wrong')||'[]'))}catch(e){}
+const saveWrong=()=>{try{localStorage.setItem('goro-wrong',JSON.stringify([...wrong]))}catch(e){}};
+const st={mode:'card',eras:new Set(ERAS),count:10,review:false,q:[],i:0,score:0,pick:null,opts:[],ans:null,items:[],sel:[],checked:false,missed:[],res:[],done:false};
+const ring='<svg class="ring" viewBox="0 0 44 68" aria-hidden="true"><defs><linearGradient id="mt" x1="0" x2="1"><stop offset="0" stop-color="#8d939a"/><stop offset=".5" stop-color="#eef1f4"/><stop offset="1" stop-color="#7c8289"/></linearGradient></defs><ellipse cx="22" cy="34" rx="15" ry="30" fill="none" stroke="url(#mt)" stroke-width="5"/></svg><span class="hole"></span>';
+
+const eraBox=$('#eras');
+eraBox.insertAdjacentHTML('beforeend','<button class="seg" id="e-all" data-era="all" aria-pressed="true">全部</button>'+ERAS.map((e,i)=>`<button class="seg" id="e-${i}" data-era="${e}" aria-pressed="true">${e}</button>`).join(''));
+
+const others=(d,f)=>DATA.filter(x=>x!==d&&x.r!==d.r&&f(x));
+function pickSpread(list,n,used){
+  const out=[],rs=new Set(used.map(x=>x.r)),ys=new Set(used.map(x=>x.v));
+  for(const x of list){if(out.length>=n)break;if(rs.has(x.r)||ys.has(x.v))continue;out.push(x);rs.add(x.r);ys.add(x.v)}
+  for(const x of list){if(out.length>=n)break;if(out.includes(x)||ys.has(x.v))continue;out.push(x);ys.add(x.v)}
+  return out;
+}
+const near=d=>pickSpread(others(d,x=>Math.abs(x.v-d.v)<=30).sort((a,b)=>Math.abs(a.v-d.v)-Math.abs(b.v-d.v)),3,[d]).sort((a,b)=>a.v-b.v);
+const hasPartner=d=>others(d,x=>Math.abs(x.v-d.v)<=15).length>0;
+function makeSame(d){
+  const p=shuffle(others(d,x=>Math.abs(x.v-d.v)<=15))[0];
+  let far=shuffle(others(d,x=>{const g=Math.abs(x.v-d.v);return g>=60&&g<=300}));
+  if(far.length<3)far=shuffle(others(d,x=>Math.abs(x.v-d.v)>=60));
+  st.ans=p;
+  return shuffle([p,...pickSpread(far,3,[d,p])]);
+}
+function makeSort(d){
+  for(let W=100;;W*=2){
+    const s=pickSpread(shuffle(DATA.filter(x=>x!==d&&x.v!==d.v&&Math.abs(x.v-d.v)<=W)),3,[d]);
+    if(s.length>=3||W>3000)return shuffle([d,...s.slice(0,3)]);
+  }
+}
+function makeOpts(d){
+  const seen=new Set([d.y]);const nr=[];
+  const os=DATA.filter(x=>x!==d).sort((a,b)=>Math.abs(a.v-d.v)-Math.abs(b.v-d.v));
+  for(const x of os){if(seen.has(x.y))continue;seen.add(x.y);nr.push(x);if(nr.length>=8)break}
+  return shuffle([d,...shuffle(nr).slice(0,3)]);
+}
+function syncCtl(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===st.mode));
+  document.querySelectorAll('[data-count]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.count===st.count));
+  document.querySelectorAll('[data-era]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.era==='all'?st.eras.size===ERAS.length:st.eras.has(b.dataset.era)));
+  const n=DATA.filter(d=>wrong.has(d.k)).length;
+  $('#rev').innerHTML=n?`復習リスト ${n}問<button id="go-rev">復習する</button><button id="clr-rev">消す</button>`:'間違えた問題はここにたまります';
+}
+function start(review){
+  st.review=!!review;
+  let p=st.review?DATA.filter(d=>wrong.has(d.k)):DATA.filter(d=>st.eras.has(d.era));
+  if(st.mode==='same')p=p.filter(hasPartner);
+  p=shuffle(p.slice());
+  st.q=st.count&&!st.review?p.slice(0,st.count):p;
+  st.i=0;st.score=0;st.missed=[];st.res=[];st.done=false;
+  load();
+}
+function load(){
+  st.pick=null;st.sel=[];st.checked=false;
+  if(st.i>=st.q.length)st.done=true;
+  else{const d=st.q[st.i];if(st.mode==='sort')st.items=makeSort(d);else if(st.mode==='same')st.opts=makeSame(d);else st.opts=makeOpts(d)}
+  render();
+}
+const miss=d=>{wrong.add(d.k);if(!st.missed.includes(d))st.missed.push(d)};
+const circle=()=>'<svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 40"><ellipse cx="50" cy="20" rx="48" ry="18" pathLength="600"/></svg>';
+const nextLabel=()=>st.i+1<st.q.length?'次へ':'結果を見る';
+const sortOk=()=>{const o=st.items.slice().sort((a,b)=>a.v-b.v);return st.sel.every((k,i)=>o[i]===st.items[k])};
+function render(){
+  syncCtl();
+  const n=st.q.length,c=$('#card');
+  $('#pt').textContent=st.done||!n?(st.review?'復習モード':''):`${st.i+1} / ${n}問`+(st.review?'（復習）':'');
+  $('#ps').textContent=n?`正解 ${st.score}`:'';
+  $('#pb').style.width=n?Math.round((st.done?n:st.i)/n*100)+'%':'0';
+  if(!n){c.innerHTML=ring+'<p class="ask">出題できる問題がありません</p><h2 class="big">時代を1つ以上選んでください。</h2>';return}
+  if(st.done){
+    const pct=Math.round(st.score/n*100);
+    c.innerHTML=ring+`<p class="ask">結果</p><h2 class="big yr">${st.score} / ${n}</h2><p class="ans">正答率 ${pct}%</p>`+
+      (st.missed.length?`<p class="ask" style="margin-left:0">間違えた問題</p><ul class="miss">${st.missed.map(d=>`<li><span class="y">${esc(yr(d))}</span>${tag(d)}${esc(d.ev)}<br><span class="goro">${fmtG(d.g)}</span></li>`).join('')}</ul>`:'<p class="goro">全問正解。お見事！</p>')+
+      `<div class="act"><button class="btn" id="again">もう一度</button>${st.missed.length?'<button class="btn red" id="go-rev2">間違えた問題を復習</button>':''}</div>`;
+    return;
+  }
+  const d=st.q[st.i];
+  if(st.mode==='card'){
+    const nb=near(d);
+    c.innerHTML=ring+`<div class="back"><p class="yr2">${esc(yr(d))}</p><p class="cev">${tag(d)}${esc(d.ev)}</p><p class="goro cg">${fmtG(d.g)}</p></div>`+
+      `<div class="act"><button class="btn alt" id="prev" ${st.i?'':'disabled'}>前へ</button><button class="btn red" id="still">まだ覚えていない</button><button class="btn" id="got">覚えた</button></div>`+
+      `<div class="near"><p class="nh">同じ頃の世界（前後30年）</p>`+
+      (nb.length?`<ul class="nl">${nb.map(x=>`<li><span class="ny">${esc(yr(x))}</span>${tag(x)}<span>${esc(x.ev)}</span><span class="ngo">${fmtG(x.g)}</span></li>`).join('')}</ul>`:'<p class="none">前後30年に、ほかの地域の出来事は入っていません。</p>')+
+      `</div><p class="key">スペース／Enter で「覚えた」、← で前のカード</p>`;
+    return;
+  }
+  if(st.mode==='sort'){
+    const o=st.items.slice().sort((a,b)=>a.v-b.v),ok=st.checked&&sortOk();
+    c.innerHTML=ring+`<p class="ask">年代整序：古い順にタップしよう</p><h2 class="big sm">いちばん古いものから順に選んでください</h2>`+
+      `<div class="sl">${st.items.map((x,k)=>{const pos=st.sel.indexOf(k);const good=st.checked&&o[pos]===x;return `<button class="si ${pos>=0?'on':''} ${st.checked?(good?'good':'bad'):''}" data-s="${k}" ${st.checked?'aria-disabled="true"':''}><span class="sn">${pos>=0?pos+1:''}</span><span class="stx">${tag(x)}${esc(x.ev)}</span>${st.checked?`<span class="sy">${esc(yr(x))}</span>`:''}</button>`}).join('')}</div>`+
+      (st.checked?`<div class="fb"><p class="verdict ${ok?'ok':'ng'}">${ok?'正解！':'ざんねん'}</p><p class="ask" style="margin-left:0">正しい順番</p><ol class="nl ord">${o.map(x=>`<li><span class="ny">${esc(yr(x))}</span>${tag(x)}<span>${esc(x.ev)}</span><span class="ngo">${fmtG(x.g)}</span></li>`).join('')}</ol><div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`
+        :`<div class="act" style="margin-top:18px"><button class="btn alt" id="sreset" ${st.sel.length?'':'disabled'}>やり直す</button><button class="btn" id="scheck" ${st.sel.length===st.items.length?'':'disabled'}>判定する</button></div><p class="key">タップした順に番号が付きます。もう一度タップすると外せます。</p>`);
+    const nx=$('#nx');if(nx)nx.focus({preventScroll:true});
+    return;
+  }
+  const isY=st.mode==='year',isS=st.mode==='same',tgt=isS?st.ans:d,done=st.pick!==null;
+  const cls=o=>!done?'':o===tgt?'ok':o===st.opts[st.pick]?'ng':'dim';
+  const lab=o=>isY?esc(yr(o)):isS?tag(o)+esc(o.ev)+(done?`<span class="oy">${esc(yr(o))}</span>`:''):esc(o.ev);
+  const head=isY?`<p class="ask">この出来事は何年？</p><h2 class="big">${tag(d)}${esc(d.ev)}</h2>`
+    :isS?`<p class="ask">同じ頃（前後15年以内）に起きた出来事はどれ？</p><h2 class="big">${tag(d)}${esc(d.ev)}</h2>`
+    :`<p class="ask">この年に起きた出来事は？</p><h2 class="big yr">${esc(yr(d))}</h2>`;
+  const right=st.opts[st.pick]===tgt;
+  c.innerHTML=ring+head+
+    `<div class="opts">${st.opts.map((o,k)=>`<button class="opt ${isY?'yr':''} ${cls(o)}" data-k="${k}" ${done?'aria-disabled="true"':''}><span class="n">${k+1}</span><span>${lab(o)}</span>${done&&o===tgt?circle():''}</button>`).join('')}</div>`+
+    (!done?`<p class="key">数字キー 1〜4 でも答えられます</p>`:
+      `<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p>`+
+      [d].concat(isS?[tgt]:[]).map(x=>`<p class="ans">${esc(yr(x))}　${tag(x)}${esc(x.ev)}</p><p class="goro">${fmtG(x.g)}</p>`).join('')+
+      `<div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`);
+  const nx=$('#nx');if(nx)nx.focus({preventScroll:true});
+}
+function answer(k){
+  if(st.pick!==null||st.done||!['year','event','same'].includes(st.mode))return;
+  const d=st.q[st.i],tgt=st.mode==='same'?st.ans:d;st.pick=k;
+  if(st.opts[k]===tgt){st.score++;wrong.delete(d.k)}else{miss(d);if(st.mode==='same')miss(tgt)}
+  saveWrong();render();
+}
+function check(){
+  if(st.checked||st.sel.length!==st.items.length)return;
+  st.checked=true;
+  const o=st.items.slice().sort((a,b)=>a.v-b.v);
+  if(sortOk()){st.score++;st.items.forEach(x=>wrong.delete(x.k))}
+  else st.sel.forEach((k,i)=>{if(o[i]!==st.items[k])miss(st.items[k])});
+  saveWrong();render();
+}
+function judge(ok){
+  const d=st.q[st.i];st.res[st.i]=ok;
+  if(ok)wrong.delete(d.k);else wrong.add(d.k);
+  st.score=st.res.filter(Boolean).length;
+  st.missed=st.q.filter((x,i)=>st.res[i]===false);
+  saveWrong();st.i++;load();
+}
+function advance(){st.i++;load()}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.classList.contains('tev')){t.classList.toggle('open');t.setAttribute('aria-expanded',t.classList.contains('open'));return}
+  if(t.dataset.mode){st.mode=t.dataset.mode;start(false);return}
+  if(t.dataset.count!==undefined){st.count=+t.dataset.count;start(false);return}
+  if(t.dataset.era){
+    if(t.dataset.era==='all')st.eras=new Set(st.eras.size===ERAS.length?[]:ERAS);
+    else st.eras.has(t.dataset.era)?st.eras.delete(t.dataset.era):st.eras.add(t.dataset.era);
+    start(false);return;
+  }
+  if(t.dataset.k!==undefined){answer(+t.dataset.k);return}
+  if(t.dataset.s!==undefined){if(st.checked)return;const k=+t.dataset.s,i=st.sel.indexOf(k);if(i>=0)st.sel.splice(i,1);else st.sel.push(k);render();return}
+  switch(t.id){
+    case 'nx':advance();break;
+    case 'prev':if(st.i>0){st.i--;load()}break;
+    case 'got':judge(true);break;
+    case 'still':judge(false);break;
+    case 'scheck':check();break;
+    case 'sreset':st.sel=[];render();break;
+    case 'again':start(st.review);break;
+    case 'go-rev':case 'go-rev2':start(true);break;
+    case 'clr-rev':wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||st.done)return;
+  if(['year','event','same'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
+  if(st.mode==='card'&&e.key==='ArrowLeft'&&st.i>0){st.i--;load();e.preventDefault();return}
+  if(e.key===' '||e.key==='Enter'){
+    if(e.target.closest('button'))return;
+    if(st.mode==='card')judge(true);
+    else if(st.mode==='sort'){if(st.checked)advance();else check()}
+    else if(st.pick!==null)advance();
+    else return;
+    e.preventDefault();
+  }
+});
+
+const cent=v=>v>0?Math.ceil(v/100):-Math.ceil(-v/100);
+const cLab=c=>c>0?c+'世紀':'前'+(-c)+'世紀';
+const EXTRA=`-9|東アジア|前11世紀頃|周が殷を滅ぼし、封建によって諸侯に国を建てさせる
+-9|中央アジア|前9〜前8世紀頃|青銅製の馬具や武器をもった騎馬遊牧民が登場
+-9|東南アジア|前2千年紀末|ベトナムやタイ東北部で青銅器がつくられる
+-9|南アジア|前1000年過ぎ|アーリヤ人がガンジス川上流域へ移動を始める
+-9|西アジア|前10世紀頃以降|ヘブライ人の王国が繁栄し、のち北のイスラエル王国と南のユダ王国に分裂
+-9|ヨーロッパ|前1000年頃|古代イタリア人が北方からイタリア半島に南下
+-9|南北アメリカ|前1000年頃|アンデス北部でチャビン文化が成立
+-8|中央アジア|〃|騎馬遊牧民が「草原の道」で東西を結ぶ
+-8|東南アジア|〃|前2千年紀末からの青銅器文化が続く
+-8|南アジア|前1000年以降|鉄器を使ってガンジス川流域の森林を開墾、ヴァルナ制が生まれる
+-8|西アジア|前722|アッシリアがイスラエル王国を滅ぼす
+-8|アフリカ|前8世紀|クシュ王国がエジプトに進出
+-8|南北アメリカ|前1200年頃まで|メキシコ湾岸でオルメカ文明が成立し栄える
+-7|東アジア|春秋時代|覇者（有力諸侯）が周王を支えて秩序を保つ
+-7|中央アジア|前7世紀頃|スキタイが黒海北岸の草原地帯を支配（最初の遊牧国家）
+-7|東南アジア|〃|前2千年紀末からの青銅器文化が続く
+-7|南アジア|〃|アーリヤ人の社会でヴァルナ制が定着していく
+-7|西アジア|前612|アッシリアの崩壊（4王国の分立へ）
+-7|アフリカ|前7世紀前半|アッシリアがエジプトを含む全オリエントを征服
+-7|ヨーロッパ|前7世紀|アテネでドラコンが法律を成文化
+-7|南北アメリカ|〃|オルメカ文明・チャビン文化の時代が続く
+-6|東アジア|春秋時代|孔子が儒家をひらく（諸子百家）
+-6|中央アジア|〃|スキタイなど騎馬遊牧民の時代が続く
+-6|東南アジア|〃|前2千年紀末からの青銅器文化が続く
+-6|南アジア|前6世紀頃|ガンジス川中・下流域に都市国家が生まれる（コーサラ国・マガダ国）
+-6|アフリカ|前7世紀以降|クシュ王国がメロエに都を移し、製鉄と商業で栄える
+-6|南北アメリカ|〃|オルメカ文明・チャビン文化の時代が続く
+-5|中央アジア|〃|スキタイなど騎馬遊牧民の時代が続く
+-5|東南アジア|〃|前2千年紀末からの青銅器文化が続く
+-5|南アジア|都市国家の時代|仏教・ジャイナ教などの新しい宗教が生まれる
+-5|西アジア|前5世紀前半|アケメネス朝がペルシア戦争でギリシアに敗れる
+-5|アフリカ|ポエニ戦争以前|フェニキア人の植民市カルタゴが地中海西方を支配
+-5|南北アメリカ|〃|オルメカ文明・チャビン文化の時代が続く
+-4|東アジア|前4世紀|秦が新しい制度を取り入れて強大化（法家の商鞅など）
+-4|中央アジア|〃|スキタイなど騎馬遊牧民の時代が続く
+-4|東南アジア|前4世紀|ベトナム北部でドンソン文化が発展（銅鼓）
+-4|南アジア|前4世紀末|マウリヤ朝の成立（チャンドラグプタ王）
+-4|西アジア|前330|アケメネス朝の滅亡
+-4|アフリカ|前4世紀|アレクサンドロス大王がエジプトを征服
+-4|南北アメリカ|〃|オルメカ文明・チャビン文化の時代が続く
+-3|東南アジア|ドンソン文化|青銅製の銅鼓が中国南部から東南アジアの広い地域に広がる
+-3|南アジア|マウリヤ朝最盛期|アショーカ王が仏教に帰依し、ダルマにもとづく統治を行う
+-3|西アジア|前3世紀半ば|パルティアの建国（アルサケス）
+-3|アフリカ|ヘレニズム時代|アレクサンドリアに王立研究所（ムセイオン）
+-3|南北アメリカ|〃|オルメカ文明・チャビン文化の時代が続く
+-2|東南アジア|前2世紀後半|漢の武帝が南越国を滅ぼし、ベトナム北部が中国に服属
+-2|南アジア|前2世紀|ギリシア人勢力がバクトリアから西北インドへ進出
+-2|西アジア|前2世紀半ば|パルティアがメソポタミアを併合し、クテシフォンを都に
+-2|ヨーロッパ|前2世紀後半|グラックス兄弟の改革
+-2|南北アメリカ|〃|オルメカ文明・チャビン文化の時代が続く
+-1|東アジア|前1世紀末|外戚の王莽が台頭し、のち新をおこす
+-1|中央アジア|前1世紀半ば|匈奴が漢の攻勢を受けて東西に分裂
+-1|東南アジア|紀元前後|南アジアや中国との交流が盛んになる
+-1|南アジア|マウリヤ朝の衰退後|デカン高原でサータヴァーハナ朝が勢力をもつ
+-1|西アジア|パルティア|「絹の道」による東西交易で栄える
+-1|南北アメリカ|〃|オルメカ文明・チャビン文化の時代が続く
+1|中央アジア|後1世紀半ば|匈奴が南北に分裂し、北匈奴は西方へ移動
+1|東南アジア|1世紀末|扶南がメコン川下流域に建国
+1|南アジア|1世紀|クシャーナ朝の成立
+1|西アジア|1世紀|キリスト教がローマ支配下のパレスチナで生まれる
+1|アフリカ|前30年以降|エジプトがローマの属州となる
+1|南北アメリカ|オルメカ文明の衰退後|メキシコ南部でテオティワカン文明が成立
+2|中央アジア|〃|オアシス都市を結ぶ「オアシスの道」で隊商が往来
+2|南アジア|2世紀半ば|カニシカ王の時代（クシャーナ朝の最盛期）
+2|西アジア|1世紀頃以降|パルティアでイランの伝統文化が復活し、公用語がペルシア語に
+2|アフリカ|イスラーム成立以前|アクスム王国（エチオピア）が紅海方面との交易で栄える
+2|ヨーロッパ|2世紀|五賢帝の時代（トラヤヌス帝の時に領土が最大）
+2|南北アメリカ|〃|テオティワカン文明の時代が続く
+3|中央アジア|後3世紀|中央ユーラシアの東西で遊牧民の活動が活発に（鮮卑など）
+3|東南アジア|扶南の繁栄|港オケオからローマ貨幣やインドの神像が出土
+3|南アジア|3世紀|クシャーナ朝がササン朝に西方を奪われ滅亡
+3|西アジア|3世紀|ササン朝の成立（アルダシール1世、ゾロアスター教を国教に）
+3|アフリカ|3世紀以降|マニ教が北アフリカに広まる
+3|南北アメリカ|〃|テオティワカン文明の時代が続く
+4|東アジア|4世紀初め|五胡が蜂起して晋が滅び、五胡十六国の時代へ
+4|中央アジア|〃|鮮卑などの遊牧民が華北へ進出（五胡）
+4|東南アジア|4世紀末〜5世紀|南アジアの影響を受けた「インド化」が進む
+4|西アジア|ササン朝|ゾロアスター教の教典『アヴェスター』が編集される
+4|アフリカ|4世紀|アクスム王国がクシュ王国を滅ぼす
+4|南北アメリカ|4〜9世紀|マヤ文明の繁栄期（マヤ文字・二十進法・暦法）
+5|中央アジア|5世紀前半|モンゴル高原で遊牧国家の柔然が強大に
+5|東南アジア|〃|「インド化」が広い地域に広がる
+5|南アジア|4世紀以降|グプタ朝がチャンドラグプタ2世の時に最盛期
+5|西アジア|5世紀後半|ササン朝が遊牧民エフタルの侵入を受ける
+5|アフリカ|ゲルマン人の大移動|ヴァンダル人が北アフリカに建国
+5|南北アメリカ|〃|マヤ文明の繁栄期が続く
+6|東南アジア|6世紀|クメール人のカンボジアがおこり、扶南を滅ぼす
+6|南アジア|6世紀半ば|グプタ朝の滅亡
+6|西アジア|6世紀|ササン朝がホスロー1世のもとで国力を回復
+6|アフリカ|6世紀|ユスティニアヌス大帝が北アフリカのヴァンダル王国を滅ぼす
+6|南北アメリカ|〃|マヤ文明の繁栄期が続く
+7|中央アジア|隋〜唐初|突厥が東西に分裂し、東突厥は唐に服属（7世紀末に独立回復）
+7|東南アジア|7世紀半ば|スマトラ島にシュリーヴィジャヤが成立
+7|南アジア|7世紀|ヴァルダナ朝（ハルシャ王）が北インドを支配
+7|アフリカ|7世紀|イスラーム勢力がビザンツ帝国からエジプトを奪う
+7|ヨーロッパ|7世紀以降|ビザンツ帝国でテマ制（軍管区制）
+7|南北アメリカ|〃|マヤ文明の繁栄期が続く
+8|東南アジア|8世紀頃|ムスリム商人が東南アジアから中国沿岸に進出
+8|南アジア|8〜10世紀頃|統一政権がなく、北インドでラージプートが抗争
+8|アフリカ|アッバース朝の繁栄期|東アフリカの海港でムスリム商人との交易が活発に
+8|南北アメリカ|〃|マヤ文明の繁栄期が続く
+9|南アジア|〃|地方王権の時代が続く（ラージプートの抗争）
+9|西アジア|9世紀初め|アッバース朝がトルコ系マムルーク（奴隷軍人）を登用
+9|アフリカ|11世紀以前|ガーナ王国がサハラ北部の岩塩と金を交換する隊商交易で栄える
+9|南北アメリカ|〃|マヤ文明の繁栄期（〜9世紀）
+10|中央アジア|10世紀半ば|カラハン朝がイスラーム教を受け入れる
+10|東南アジア|10世紀末|ベトナムが北宋に独立を認めさせる
+10|南アジア|10世紀末|ガズナ朝が北インドへの進出を始める
+10|西アジア|946|ブワイフ朝が大アミールの称号を得る
+10|南北アメリカ|テオティワカン文明の後|メキシコ南部でアステカ文明が成立へ
+11|中央アジア|カラハン朝期|カラハン朝がサーマーン朝を倒し、中央アジアのトルコ化が進む
+11|南アジア|10〜11世紀|南インドのチョーラ朝の最盛期
+11|南北アメリカ|〃|アンデスで様々な王国が興亡
+12|東南アジア|12世紀|カンボジアがアンコール＝ワットを造営
+12|南アジア|ガズナ朝の後|ゴール朝が北インドへの侵攻を繰り返す
+12|南北アメリカ|〃|アンデスで様々な王国が興亡
+13|南アジア|13世紀初め|奴隷王朝の成立（南アジア最初のイスラーム王朝）
+13|南北アメリカ|〃|アステカ文明・アンデスの諸王国の時代
+14|南アジア|14世紀|デカン高原にヴィジャヤナガル王国が誕生
+14|西アジア|14世紀後半|ティムールがイル＝ハン国滅亡後のイラン・イラク地域を征服
+14|アフリカ|14世紀頃|ザンベジ川以南でモノモタパ王国が栄える
+14|南北アメリカ|〃|アステカ文明・アンデスの諸王国の時代
+15|中央アジア|1404|ティムールの都サマルカンドが繁栄（カスティリャ王の使節クラヴィホが訪問）
+16|東アジア|16世紀半ば|北虜南倭（モンゴルと倭寇の活動が激化）
+17|中央アジア|17世紀末|ジュンガルが勢力を広げ、清の康熙帝と争う
+17|南アジア|17世紀|ヴィジャヤナガル王国が衰退
+17|西アジア|1683|ウィーン包囲戦（第2次）に失敗
+17|南北アメリカ|17世紀|西インド諸島で黒人奴隷を用いた大農園が広がる
+18|東アジア|18世紀半ば|乾隆帝がヨーロッパ船の来航を広州1港に制限
+18|西アジア|18世紀末|イランにガージャール朝がおこる
+19|西アジア|19世紀|オスマン帝国でタンジマート（西欧化改革）が始まる
+20|南アジア|1947|インドとパキスタンが分離独立`.split('\n').map(l=>{const [c,r,y,t]=l.split('|');return {c:+c,r,y,t}});
+{
+  const TR=['東アジア','中央アジア','東南アジア','南アジア','西アジア','アフリカ','ヨーロッパ','南北アメリカ'];
+  const tr=d=>d.r!=='世界'?d.r:(d.y==='1921'||d.y==='1929'?'南北アメリカ':'ヨーロッパ');
+  const cs=[];for(let c=-9;c<=20;c++)if(c)cs.push(c);
+  $('#tlh').innerHTML='<tr><th class="c">世紀</th>'+TR.map(r=>`<th>${tag({r})}</th>`).join('')+'</tr>';
+  $('#tlb').innerHTML=cs.map(c=>`<tr><th class="c">${cLab(c)}</th>${TR.map(r=>`<td class="b${REG.indexOf(r)}">`+
+    DATA.filter(d=>cent(d.v)===c&&tr(d)===r).map(d=>`<button class="tev" aria-expanded="false"><span class="ty">${esc(yr(d))}<span class="gm">ゴロ</span></span>${esc(d.ev)}<span class="tg">${fmtG(d.g)}</span></button>`).join('')+
+    EXTRA.filter(x=>x.c===c&&x.r===r).map(x=>`<div class="tx"><span class="ty">${esc(x.y)}</span>${esc(x.t)}</div>`).join('')+
+    `</td>`).join('')}</tr>`).join('');
+}
+
+const tb=$('#tb');
+function list(){
+  const q=$('#find').value.trim();
+  const rows=q?DATA.filter(d=>(d.era+d.r+d.y+d.ev+d.g.replace(/\*/g,'')).includes(q)):DATA;
+  tb.innerHTML=rows.length?rows.map(d=>`<tr><td>${esc(d.era)}</td><td class="y">${esc(yr(d))}</td><td>${tag(d)}${esc(d.ev)}</td><td>${fmtG(d.g)}</td></tr>`).join(''):'<tr><td colspan="4">見つかりませんでした</td></tr>';
+}
+$('#find').addEventListener('input',list);
+list();
+start(false);
+}
+</script>
+</body>
+</html>
