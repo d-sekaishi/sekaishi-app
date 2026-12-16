@@ -11,15 +11,15 @@
 /* VOICE everyday study tool for high-school students
    IDEA a ring-bound vocabulary card (単語カード) laid on a classroom chalkboard
    PICTURE the large paper card with its ring, holding the question and 4 answer choices
-   COLOUR chalkboard green ground, chalk white, card paper, red pen for mistakes, blue pen for correct
+   COLOUR chalkboard green ground, yellow chalk as the lead accent (title, chosen buttons, tally, main buttons), chalk white for text, card paper, red pen for mistakes, blue pen for correct
    TYPE Klee One (textbook hand) for questions and titles + Zen Kaku Gothic New for UI
    LAYOUT title and controls in chalk on the board, the card centred below; phone: stacked, card full width */
-:root{color-scheme:light dark;--board:light-dark(#2b5243,#14271f);--chalk:#f3f0e6;--chalk2:color-mix(in srgb,#f3f0e6 70%,transparent);--paper:light-dark(#fffdf6,#27251f);--ink:light-dark(#1d1b16,#f1ecdf);--rule:light-dark(#e6dfcc,#3b382f);--red:light-dark(#d23a28,#ff6b57);--blue:light-dark(#2453c9,#7ea2ff);--chip:color-mix(in srgb,#f3f0e6 14%,transparent);--btn:light-dark(#1d3a2f,#f3f0e6);--btn-ink:light-dark(#f3f0e6,#1d3a2f)}
+:root{color-scheme:light dark;--board:light-dark(#2b5243,#14271f);--chalk:#f3f0e6;--chalk2:color-mix(in srgb,#f3f0e6 70%,transparent);--paper:light-dark(#fffdf6,#27251f);--ink:light-dark(#1d1b16,#f1ecdf);--rule:light-dark(#e6dfcc,#3b382f);--red:light-dark(#d23a28,#ff6b57);--blue:light-dark(#2453c9,#7ea2ff);--chip:color-mix(in srgb,#f3f0e6 14%,transparent);--yellow:#ffd84a;--yellow-edge:#c9a516;--btn:var(--yellow);--btn-ink:#1d3a2f;--hl:light-dark(color-mix(in srgb,#ffd84a 32%,#fffdf6),color-mix(in srgb,#ffd84a 16%,#27251f))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--board);color:var(--chalk);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 7px #1d3a2f}
 .wrap{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -28,14 +28,14 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 <div class="wrap">
 
 <style>
-h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance;color:var(--yellow)}
 h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 .sub{margin:0 0 20px;color:var(--chalk2)}
 .ctl{display:grid;gap:12px;margin-bottom:28px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lab{width:4.5em;color:var(--chalk2);font-size:14px}
 .seg{min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk)}
-.seg[aria-pressed=true]{background:var(--chalk);color:#1d3a2f;border-color:var(--chalk);font-weight:700}
+.seg[aria-pressed=true]{background:var(--yellow);color:#1d3a2f;border-color:var(--yellow);font-weight:700}
 .set>summary{display:none}
 .rev{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;margin:0 0 8px;font-size:14px;color:var(--chalk2)}
 .rev button{min-height:44px;padding:6px 12px;border-radius:8px;border:0;background:var(--chip);color:var(--chalk)}
@@ -45,12 +45,12 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
   h1{font-size:28px;margin-bottom:2px}
   .sub{margin-bottom:10px;font-size:13px}
   .set{margin-bottom:6px}
-  .set>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:1.5px dashed var(--chalk2);list-style:none;cursor:pointer}
+  .set>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--yellow) 75%,transparent);list-style:none;cursor:pointer}
   .set>summary::-webkit-details-marker{display:none}
   .set>summary::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--chalk);border-bottom:2px solid var(--chalk);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
   .set[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
   .set .sk{flex:none;font-size:13px;color:var(--chalk2)}
-  #sum{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #sum{color:var(--yellow);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .set .ctl{margin:14px 0 8px}
   .lab{width:100%}
   .rev:empty,.rev.idle{display:none}
@@ -85,7 +85,7 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 #ps{font-size:14px;color:var(--chalk2);white-space:nowrap}
 .tally{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;max-width:min(100%,420px)}
 .tally svg{width:40px;height:40px;overflow:visible}
-.tally path{fill:none;stroke:var(--chalk);stroke-width:3.4;stroke-linecap:round;filter:url(#chalk)}
+.tally path{fill:none;stroke:var(--yellow);stroke-width:3.4;stroke-linecap:round;filter:url(#chalk)}
 .tally path.new{stroke-dasharray:1;stroke-dashoffset:1;animation:stroke .35s ease-out forwards}
 @keyframes stroke{to{stroke-dashoffset:0}}
 .card{position:relative;background:var(--paper);color:var(--ink);border-radius:14px;padding:clamp(28px,5vw,48px) clamp(20px,5vw,52px) clamp(24px,4vw,40px);box-shadow:0 2px 0 rgba(0,0,0,.25),0 14px 30px rgba(0,0,0,.25);margin-top:46px;min-height:380px}
@@ -119,14 +119,14 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 .goro{margin:0 0 16px;font-size:18px}
 .goro b{color:var(--red);font-weight:700}
 .act{display:flex;flex-wrap:wrap;gap:10px}
-.btn{min-height:48px;padding:10px 22px;border-radius:24px;border:0;background:var(--btn);color:var(--btn-ink);font-weight:700}
-.btn.alt{background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 40%,transparent)}
-.btn.red{background:var(--red);color:#fff}
+.btn{min-height:48px;padding:10px 22px;border-radius:24px;border:0;background:var(--btn);color:var(--btn-ink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--yellow-edge),0 2px 0 var(--yellow-edge)}
+.btn.alt{box-shadow:none;background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 40%,transparent)}
+.btn.red{box-shadow:none;background:var(--red);color:#fff}
 .key{font-size:13px;color:color-mix(in srgb,var(--ink) 55%,transparent);margin:14px 0 0}
 .back{margin:0 0 22px}
 .back .yr2{font:600 clamp(48px,9vw,80px)/1.05 "Klee One",serif;color:var(--red);margin:0 0 6px 34px;white-space:nowrap}
 .cev{font:600 clamp(20px,3.4vw,28px)/1.35 "Klee One",serif;margin:0 0 18px}
-.goro.cg{font:600 clamp(24px,4.4vw,36px)/1.45 "Klee One",serif;margin:0;padding:16px 18px;border-radius:10px;background:color-mix(in srgb,var(--red) 8%,var(--paper))}
+.goro.cg{font:600 clamp(24px,4.4vw,36px)/1.45 "Klee One",serif;margin:0;padding:16px 18px;border-radius:10px;background:var(--hl)}
 .btn:disabled{opacity:.35;cursor:default}
 .miss{list-style:none;padding:0;margin:0 0 4px}
 .res-act{margin:4px 0 24px}
