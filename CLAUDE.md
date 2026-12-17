@@ -2,28 +2,28 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Overview
+## 概要
 
-世界史 年号ゴロ道場 — a Japanese world-history date-mnemonic (ゴロ合わせ) quiz app for university entrance exams. The entire app is one static file, `public/index.html` (inline CSS + JS, no dependencies, no build step, no tests). UI text, commit messages and the README are in Japanese; keep new user-facing text and commit messages in Japanese.
+世界史 年号ゴロ道場：大学入試向けの世界史年号ゴロ合わせ暗記アプリ。アプリ全体が静的ファイル `public/index.html` 1つだけでできている（CSS と JS は埋め込み、外部ライブラリなし、ビルドなし、テストなし）。画面の文字・コミットメッセージ・README は日本語なので、新しく書くものも日本語にする。
 
-## Commands
+## コマンド
 
-- Preview locally: open `public/index.html` in a browser, or `npx wrangler dev` (serves `./public` as Workers static assets).
-- Deploy: `npx wrangler deploy` (Cloudflare Workers, config in `wrangler.jsonc`, published on workers.dev). The Cloudflare build command is intentionally empty.
+- ローカルで確認：`public/index.html` をブラウザで開くか、`npx wrangler dev`（`./public` を Workers の静的アセットとして配信）。
+- デプロイ：`npx wrangler deploy`（Cloudflare Workers。設定は `wrangler.jsonc`、workers.dev で公開）。Cloudflare 側のビルドコマンドはわざと空欄にしている。
 
-## Architecture of `public/index.html`
+## `public/index.html` の作り
 
-- **Several `<style>` blocks** are interleaved with the markup they style (header/controls, card, list, timeline dialog). The top block carries a design brief comment (chalkboard + ring-bound 単語カード, yellow chalk as lead accent, Klee One for headings/questions, Zen Kaku Gothic New for UI) and the CSS custom properties (`--board`, `--chalk`, `--paper`, `--yellow`, …) using `light-dark()`. Follow that brief when changing visuals; touch targets are kept ≥44px.
-- **All JS is in one block-scoped `<script>{ … }</script>`.**
-- **Data is pipe-delimited template strings**, parsed at startup:
-  - `RAW`: one mnemonic per line, `時代|年号|出来事|ゴロ|地域`. Era must be in `ERAS`, region in `REG`. BC years are written `前770`. In the ゴロ, `**…**` marks the part that encodes the digits (rendered as `<b>` by `fmtG`). Each item's key `k` is `年号|出来事`, which is also what's stored in localStorage — renaming an event invalidates saved mistakes for it.
-  - `EXTRA`: timeline-only context events with no mnemonic, `世紀番号|地域|年代表記|説明` (negative century = BC, `〃` = "same as above").
-- **Region order matters**: CSS classes `.r0–.r8` (tags) and `.b0–.b8` (timeline borders) are indexed by position in `REG`. Adding/reordering regions requires updating those classes. The timeline uses its own column order `TR` and maps `世界` events into ヨーロッパ/南北アメリカ via `tr()`.
-- **Quiz state** lives in the single object `st`; modes are keys of `MODE` (`card`, `year`, `event`, `sort`, `same`). Question generators: `makeOpts` (4択 with nearby-year distractors), `makeSort` (年代整序), `makeSame` (one event within ±15 years in another region vs. far ones), `near` (same-period events shown on cards). Flow: `start` → `load` → `render`(`draw`+`settle`) → `answer`/`check`/`judge` → `advance`.
-- **Events** are handled by one delegated `document` click listener dispatching on `data-*` attributes and button ids, plus a keydown handler (1–4 to answer, Space/Enter to advance, ← on cards).
-- **Wrong answers** persist only in `localStorage['goro-wrong']` (a set of `k` keys) for 復習 mode; nothing is sent to a server.
-- **地域別年表** is a `<dialog>` opened from the 年表 button, built once at startup (centuries −9…20 × regions); it pushes a history state so the back button closes it.
+- **`<style>` が複数あり**、それぞれが担当する HTML のすぐそばに置かれている（見出しと設定、カード、一覧、年表ダイアログ）。先頭の `<style>` にはデザイン方針のコメント（黒板の上に置いたリング付き単語カード、主役の色は黄色いチョーク、見出しと問題は Klee One、UI は Zen Kaku Gothic New）と、`light-dark()` を使った CSS 変数（`--board`、`--chalk`、`--paper`、`--yellow` など）がある。見た目を変えるときはこの方針に従う。タップできる部分は高さ 44px 以上にしている。
+- **JS はすべて、ブロックで囲んだ1つの `<script>{ … }</script>` の中にある。**
+- **データは `|` 区切りのテンプレート文字列**で、起動時に読み込む。
+  - `RAW`：1行に1つのゴロ。`時代|年号|出来事|ゴロ|地域`。時代は `ERAS`、地域は `REG` にある値を使う。紀元前は `前770` のように書く。ゴロの中の `**…**` は年号を表している部分の印で、`fmtG` が `<b>` にする。各項目のキー `k` は `年号|出来事` で、localStorage にもこのキーで保存する。そのため出来事名を変えると、その問題の「間違えた記録」は消える。
+  - `EXTRA`：年表にだけ出す、ゴロのない出来事。`世紀の番号|地域|年代の書き方|説明`（世紀がマイナスなら紀元前、`〃` は「上と同じ」）。
+- **地域の並び順に意味がある**：地域タグの CSS クラス `.r0〜.r8` と年表の枠線 `.b0〜.b8` は、`REG` の中での順番で決まる。地域を足したり並べ替えたりするときは、これらのクラスも直す。年表は別の列順 `TR` を使い、`世界` の出来事は `tr()` でヨーロッパか南北アメリカの列に振り分けている。
+- **出題の状態**は1つのオブジェクト `st` にまとめている。モードは `MODE` のキー（`card`、`year`、`event`、`sort`、`same`）。問題を作る関数は、`makeOpts`（近い年号を間違いの選択肢にする4択）、`makeSort`（年代整序）、`makeSame`（別の地域で ±15 年以内の出来事を1つ、遠い時代の出来事を3つ）、`near`（カードに出す「同じ頃の他地域の出来事」）。流れは `start` → `load` → `render`（`draw`＋`settle`）→ `answer`／`check`／`judge` → `advance`。
+- **操作の受け取り**は、`document` に付けたクリックのリスナー1つで、`data-*` 属性とボタンの id を見て振り分けている。キー操作のリスナーもある（1〜4 で解答、Space／Enter で次へ、暗記カードでは ← で前へ）。
+- **間違えた問題**は `localStorage['goro-wrong']`（`k` の集合）にだけ保存し、復習モードで使う。サーバーには何も送らない。
+- **地域別年表**は「年表」ボタンで開く `<dialog>`。起動時に1回だけ作る（前9世紀〜20世紀 × 地域）。開くと履歴を1つ積むので、ブラウザの「戻る」で閉じられる。
 
-## Gotchas
+## 注意点
 
-- The item count "314" is hard-coded in several places (README, `<meta name="claude:search">`, the `.sub` subtitle, the ゴロ一覧 summary). Update all of them when adding/removing `RAW` lines.
+- 個数「314」は4か所に手で書いてある（README、`<meta name="claude:search">`、サブタイトルの `.sub`、「ゴロ一覧」の見出し）。`RAW` の行を増やしたり減らしたりしたら、4か所とも直す。
