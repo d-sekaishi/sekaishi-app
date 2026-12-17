@@ -31,6 +31,10 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance;color:var(--yellow)}
 h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 .sub{margin:0 0 20px;color:var(--chalk2)}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tlbtn{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:2px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--yellow);background:transparent;color:var(--yellow);font-weight:700}
+.tlbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(hover:hover){.tlbtn:hover{background:color-mix(in srgb,var(--yellow) 14%,transparent)}}
 .ctl{display:grid;gap:12px;margin-bottom:28px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lab{width:4.5em;color:var(--chalk2);font-size:14px}
@@ -42,7 +46,13 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 .rev button:first-of-type{margin-left:6px}
 @media(max-width:600px){
   .wrap{padding-top:16px}
-  h1{font-size:28px;margin-bottom:2px}
+  h1{font-size:min(25px,6.4vw);margin-bottom:2px;white-space:nowrap}
+  .top{gap:8px;align-items:center}
+  .tlbtn{padding:6px 12px;gap:6px;margin-top:0}
+  .tlbtn svg{width:18px;height:18px}
+}
+@media(max-width:360px){
+  .tlbtn svg{display:none}
   .sub{margin-bottom:10px;font-size:13px}
   .set{margin-bottom:6px}
   .set>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--yellow) 75%,transparent);list-style:none;cursor:pointer}
@@ -56,7 +66,7 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
   .rev:empty,.rev.idle{display:none}
 }
 </style>
-<h1>世界史 年号ゴロ道場</h1>
+<div class="top"><h1>世界史 年号ゴロ道場</h1><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>年表</button></div>
 <p class="sub">大学入試によく出る314の出来事を、ゴロ合わせで覚えよう。</p>
 <details class="set" id="set">
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
@@ -201,19 +211,31 @@ td b{color:#ffd84a}
 .tev.open{background:color-mix(in srgb,#f3f0e6 24%,transparent)}
 .tev.open .tg{display:block}
 .tlnote{font-size:14px;color:var(--chalk2);margin:8px 0 0}
+.tld{width:min(1200px,96vw);height:min(92vh,1000px);max-width:none;max-height:none;padding:0;border:0;border-radius:14px;background:var(--board);color:var(--chalk);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.tld[open]{display:flex;flex-direction:column}
+.tld::backdrop{background:rgba(0,0,0,.55)}
+.tld .tlhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 0}
+.tld h2{margin:0;font:600 24px/1.2 "Klee One",serif;color:var(--yellow)}
+.tld .x{min-height:44px;padding:8px 18px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk);font-weight:700}
+.tld .tlbody{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 20px 16px}
+.tld .tlw{flex:1;min-height:0;max-height:none}
+html:has(.tld[open]){overflow:hidden}
+@media(max-width:600px){.tld{width:100vw;height:100dvh;border-radius:0}.tld .tlhead{padding:10px 16px 0}.tld .tlbody{padding:0 16px 10px}.tld .tlnote{font-size:13px}.tld .lg{font-size:13px}}
 .gm{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#ffd84a;color:#1d3a2f;font-size:11px;font-weight:700;vertical-align:1px}
 .tx{border:1.5px dashed color-mix(in srgb,#f3f0e6 35%,transparent);border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:13px;line-height:1.4;color:color-mix(in srgb,#f3f0e6 72%,transparent)}
 .tx .ty{display:block;font-weight:700}
 .lg{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 0;font-size:14px}
 .lg .tev,.lg .tx{display:inline-block;width:auto;min-height:0;margin:0;cursor:default}
-@media(max-width:600px){.tl{min-width:0;width:max-content}.tl td{width:150px;min-width:150px}.tl th.c{font-size:14px;padding:6px 6px 6px 0;width:auto}.tlw{max-height:72vh}}
+@media(max-width:600px){.tl{min-width:0;width:max-content}.tl td{width:150px;min-width:150px}.tl th.c{font-size:14px;padding:6px 6px 6px 0;width:auto}}}
 </style>
-<details class="list" id="tlbox">
-  <summary>地域別年表</summary>
-  <p class="tlnote">世紀ごとに地域を横に並べています。ゴロのある出来事をタップするとゴロが出ます。枠の中を縦横にスクロールできます。</p>
+<dialog class="tld" id="tld" aria-labelledby="tld-h">
+  <div class="tlhead"><h2 id="tld-h">地域別年表</h2><button class="x" id="close-tl">閉じる</button></div>
+  <div class="tlbody">
+  <p class="tlnote">世紀ごとに地域を横に並べています。ゴロのある出来事をタップするとゴロが出ます。縦にも横にもスクロールできます。</p>
   <div class="lg b5"><span class="tev" aria-hidden="true"><span class="ty">年号<span class="gm">ゴロ</span></span></span>ゴロあり（タップで表示）<span class="tx">年代</span>ゴロなし（流れをつかむための出来事）</div>
   <div class="scroll tlw"><table class="tl"><thead id="tlh"></thead><tbody id="tlb"></tbody></table></div>
-</details>
+  </div>
+</dialog>
 <details class="list">
   <summary>ゴロ一覧（314個）</summary>
   <input class="find" id="find" type="search" placeholder="出来事・年号・ゴロで検索">
@@ -602,7 +624,7 @@ function syncSum(){
   $('#sum').textContent=`${MODE[st.mode]}・${e}・${st.count?st.count+'問':'全問'}`;
 }
 const wide=matchMedia('(min-width:601px)');
-const fitSet=()=>{if(wide.matches){$('#set').open=true;$('#tlbox').open=true}};
+const fitSet=()=>{if(wide.matches)$('#set').open=true};
 fitSet();wide.addEventListener('change',fitSet);
 function syncCtl(){
   syncSum();
@@ -732,10 +754,18 @@ document.addEventListener('click',e=>{
     case 'sreset':st.sel=[];render();break;
     case 'again':scrollTo_='top';start(st.review);break;
     case 'go-rev':case 'go-rev2':scrollTo_='top';start(true);break;
+    case 'open-tl':openTl();break;
+    case 'close-tl':tld.close();break;
     case 'clr-rev':wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
   }
 });
+const tld=$('#tld');
+function openTl(){if(tld.open)return;tld.showModal();try{history.pushState({tl:1},'')}catch(e){}}
+tld.addEventListener('close',()=>{if(history.state&&history.state.tl)history.back();$('#open-tl').focus({preventScroll:true})});
+tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
+addEventListener('popstate',()=>{if(tld.open)tld.close()});
 document.addEventListener('keydown',e=>{
+  if(tld.open)return;
   if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||st.done)return;
   if(['year','event','same'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
   if(st.mode==='card'&&e.key==='ArrowLeft'&&st.i>0){st.i--;load();e.preventDefault();return}
