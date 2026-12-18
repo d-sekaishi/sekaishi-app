@@ -237,6 +237,10 @@ td b{color:#ffd84a}
 .tl td.c{min-width:0;width:auto}
 .tl tr.bs td{border-top:1.5px solid var(--chalk2)}
 .tl tr.bs td.c{padding-top:8px}
+.tl td.c .cl:empty{display:none}
+.tl td.c .cl{position:sticky;top:calc(var(--thh,44px) + 6px);display:inline-block;padding:2px 8px;border-radius:8px;background:var(--yellow);color:#1d3a2f;font-weight:700}
+.te.h .tg{color:#14271f;border-top-color:rgba(20,39,31,.45)}
+.tl .te.h .tg b{color:#a3241a;text-decoration:underline}
 .te{display:block;width:100%;text-align:left;border:0;border-radius:6px;background:transparent;color:var(--chalk);padding:4px 6px;font:inherit;line-height:1.4}
 .te .ty{font-weight:700;margin-right:6px;white-space:nowrap}
 .te.h{color:#14271f;font-weight:700}
@@ -1083,10 +1087,10 @@ function drawTl(i){
   else h+='<tr><th class="c">世紀</th>'+g.cols.map(c=>`<th>${esc(c[0])}</th>`).join('');
   h+='</tr></thead><tbody>';
   let prev=null;
-  for(const r of g.rows){
-    const top=r.b!==prev,lab=top?esc(r.b.replace(/^(前?\d+)C/,'$1世紀')):'';prev=r.b;
-    h+=`<tr${top?' class="bs"':''}><td class="c">${lab}</td>`;
-    if(r.note!==undefined){h+=(r.c?`<td colspan="${r.c}"></td>`:'')+`<td colspan="${n-r.c}"><div class="tnote">${esc(r.note)}</div></td></tr>`;continue}
+  g.rows.forEach((r,ri)=>{
+    const top=r.b!==prev;prev=r.b;let span=1;if(top)while(ri+span<g.rows.length&&g.rows[ri+span].b===r.b)span++;
+    h+=`<tr${top?' class="bs"':''}>`+(top?`<td class="c"${span>1?` rowspan="${span}"`:''}><div class="cl">${esc(r.b.replace(/^(前?\d+)C/,'$1世紀').replace(/^(前?\d+)$/,'$1世紀'))}</div></td>`:'');
+    if(r.note!==undefined){h+=(r.c?`<td colspan="${r.c}"></td>`:'')+`<td colspan="${n-r.c}"><div class="tnote">${esc(r.note)}</div></td></tr>`;return}
     const row=new Array(n).fill(null);r.cells.forEach(c=>{row[c.c]=c});
     for(let k=0;k<n;){
       const c=row[k];
@@ -1101,7 +1105,7 @@ function drawTl(i){
       h+=`<td${s>1?` colspan="${s}"`:''}>${body}</td>`;k+=s;
     }
     h+='</tr>';
-  }
+  });
   $('#tl').innerHTML=h+'</tbody>';
   fitTl();
   $('#tlw').scrollTo(0,0);
@@ -1109,6 +1113,7 @@ function drawTl(i){
 function fitTl(){
   const gr=$('#tl thead tr.g');if(gr)$('#tl').style.setProperty('--gh',gr.getBoundingClientRect().height+'px');
   const c=$('#tl thead th.c');if(c&&c.offsetWidth)$('#tl').style.setProperty('--cw',c.offsetWidth+'px');
+  const th=$('#tl thead');if(th)$('#tl').style.setProperty('--thh',th.getBoundingClientRect().height+'px');
 }
 if(!matchMedia('(min-width:601px)').matches)$('#lgw').open=false;
 drawTl(0);
