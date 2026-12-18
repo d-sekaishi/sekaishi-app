@@ -100,7 +100,7 @@ body:not(.pre) .motto{display:none}
   <div class="row go"><button class="btn gobtn" id="go-start">この設定ではじめる</button></div>
 </div>
 </details>
-<div class="cbars"><button class="cbar" id="open-gc" data-gc="quiz" aria-haspopup="dialog"><span class="cb-t">人物カード（クイズ） <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button><button class="cbar" id="open-gc-c" data-gc="card" aria-haspopup="dialog"><span class="cb-t">人物カード（暗記） <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div>
+<div class="cbars"><button class="cbar" id="open-gc" data-gc="quiz" aria-haspopup="dialog"><span class="cb-t">人物カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button><button class="cbar" id="open-gc-c" data-gc="card" aria-haspopup="dialog"><span class="cb-t">世界遺産カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div>
 <p class="rev" id="rev"></p>
 
 <style>
@@ -353,7 +353,7 @@ html:has(.tld[open]){overflow:hidden}
   </div>
 </dialog>
 <dialog class="tld gcd" id="gcd" aria-labelledby="gcd-h">
-  <div class="tlhead"><h2 id="gcd-h">人物カード</h2><button class="x" id="close-gc">閉じる</button></div>
+  <div class="tlhead"><h2 id="gcd-h">カード</h2><button class="x" id="close-gc">閉じる</button></div>
   <div class="gcbody">
     <p class="gcp" id="gc-prog"></p>
     <button class="btn gcgo" id="gc-pull">ガチャを回す</button>
@@ -538,16 +538,17 @@ const PEOPLE=[
 ].map(([id,n,life,r,rar,d,k])=>({id,n,life,r,rar,d,k}));
 // 絵のあるカード：public/cards/<id>.webp（864×1152、送ってもらった絵をそのまま）と <id>-s.webp（一覧用 96×128）
 const CARD_IMG=new Set(['shi','bok','wu','ale','han','spa','cae','aug','kob','con','clo','jus','inn']);
-// 暗記カードのガチャで出る人物（クイズのガチャとは別のカード）。並びは PEOPLE と同じ。
-// 絵は public/cards/<id>.webp と <id>-s.webp。id はクイズ側と重ならないように付け、CARD_IMG にも足す。
-const PEOPLE2=[
+// 暗記カードのガチャで出る世界遺産カード（クイズの人物カードとは別）。
+// 並びは PEOPLE と同じ [id・名前・国や場所・地域・レア度・ひとこと・関係する年号]（年号はなければ ''）。
+// 絵は public/cards/<id>.webp と <id>-s.webp。id は人物カードと重ならないように付け、CARD_IMG にも足す。
+const SITES=[
 ].map(([id,n,life,r,rar,d,k])=>({id,n,life,r,rar,d,k}));
 // ガチャは2種類。記録は別々の localStorage に持つ（quiz は以前からの goro-gacha をそのまま使う）
 const G={
-  quiz:{key:'goro-gacha',per:100,P:PEOPLE,bar:'#open-gc',name:'人物カード（クイズ）',cnt:s=>s.c,unit:'問',lab:'クイズの正解 合計',
+  quiz:{key:'goro-gacha',per:100,P:PEOPLE,bar:'#open-gc',name:'人物カード',thing:'人物',cntw:'人',cnt:s=>s.c,unit:'問',lab:'クイズの正解 合計',
     note:'クイズ（4択・並べ替え・同時代）で正解した合計が100問ごとに、ガチャを1回回せます。暗記カードの「覚えた」は数えません。',
     out:s=>({c:s.c,used:s.used,own:s.own})},
-  card:{key:'goro-gacha-card',per:10,P:PEOPLE2,bar:'#open-gc-c',name:'人物カード（暗記）',cnt:s=>s.seen.length,unit:'個',lab:'暗記カードで覚えた年号',
+  card:{key:'goro-gacha-card',per:10,P:SITES,bar:'#open-gc-c',name:'世界遺産カード',thing:'世界遺産',cntw:'枚',cnt:s=>s.seen.length,unit:'個',lab:'暗記カードで覚えた年号',
     note:'暗記カードで「覚えた」を押した年号が10個ふえるごとに、ガチャを1回回せます。同じ年号は何度「覚えた」を押しても1個と数えます。クイズの正解は数えません。',
     out:s=>({seen:s.seen,used:s.used,own:s.own})}
 };
@@ -573,7 +574,7 @@ function syncCbar(){
   for(const g of Object.values(G)){
     const n=pulls(g),all=g.P.length>0&&g.s.own.length>=g.P.length,b=$(g.bar);if(!b)continue;
     b.querySelector('.cb-own').textContent=g.s.own.length;b.querySelector('.cb-all').textContent=g.P.length;
-    b.querySelector('.cb-m').textContent=all?'全員そろいました':!g.P.length?`カードは準備中（たまったガチャ ${n}回）`:n?`ガチャを${n}回回せます`:`次のガチャまであと${leftTo(g)}${g.unit}`;
+    b.querySelector('.cb-m').textContent=all?'全部そろいました':!g.P.length?`カードは準備中（たまったガチャ ${n}回）`:n?`ガチャを${n}回回せます`:`次のガチャまであと${leftTo(g)}${g.unit}`;
     b.querySelector('.cb-bar i').style.width=(n||all?100:(g.per-leftTo(g))/g.per*100)+'%';b.classList.toggle('ready',!!n&&!all&&g.P.length>0);
   }
 }
@@ -582,7 +583,7 @@ function drawGc(){
   const g=G[gcCur],P=g.P,n=pulls(g),all=P.length>0&&g.s.own.length>=P.length;
   $('#gcd-h').textContent=g.name;$('#gc-note').textContent=g.note+'記録はこの端末のブラウザにだけ保存されます。';
   $('#gc-prog').innerHTML=`${g.lab}<b>${g.cnt(g.s)}</b>${g.unit}　集めたカード <b>${g.s.own.length}</b> / ${P.length}枚`+(all?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${leftTo(g)}${g.unit}`);
-  const pb=$('#gc-pull');pb.disabled=!n||all||!P.length;pb.textContent=!P.length?'カードは準備中です':all?`${P.length}人すべて集めました`:n?`ガチャを回す（あと${n}回）`:'まだ回せません';
+  const pb=$('#gc-pull');pb.disabled=!n||all||!P.length;pb.textContent=!P.length?'カードは準備中です':all?`${P.length}${g.cntw}すべて集めました`:n?`ガチャを回す（あと${n}回）`:'まだ回せません';
   $('#gc-grid').innerHTML=P.length?P.map(p=>g.s.own.includes(p.id)?`<button class="pcm${CARD_IMG.has(p.id)?' th':''}" data-pc="${p.id}" aria-pressed="${gcShow===p.id}">${CARD_IMG.has(p.id)?`<img src="cards/${p.id}-s.webp" width="36" height="48" alt="" loading="lazy">`:`<i class="r${REG.indexOf(p.r)}"></i>`}<span class="mn">${esc(p.n)}</span><span class="ms">${'★'.repeat(p.rar)}　${esc(p.life)}</span></button>`:'<div class="pcm no" aria-label="まだ持っていないカード">？</div>').join(''):'<p class="gcp">このガチャのカードは準備中です。ガチャの回数はたまっていくので、カードがそろったら回せます。</p>';
   syncCbar();
 }
@@ -595,7 +596,7 @@ async function pull(){
   const g=left.filter(p=>p.rar===rar),p=g[Math.floor(Math.random()*g.length)];
   gg.s.used++;gg.s.own.push(p.id);saveGc(gg);gcShow=p.id;
   if(CARD_IMG.has(p.id)){pulling=true;$('#gc-pull').disabled=true;const im=new Image();im.src=`cards/${p.id}.webp`;await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);pulling=false}
-  $('#gc-stage').innerHTML=`<p class="new">${p.rar===3?'★3 が出ました！':'新しい人物カード！'}</p><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${pcard(p)}</div></div>`;
+  $('#gc-stage').innerHTML=`<p class="new">${p.rar===3?'★3 が出ました！':`新しい${gg.thing}カード！`}</p><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${pcard(p)}</div></div>`;
   drawGc();
 }
 function showPc(id){const p=G[gcCur].P.find(x=>x.id===id);if(!p)return;gcShow=id;$('#gc-stage').innerHTML=`<div class="flip">${pcard(p)}</div>`;drawGc();$('#gc-stage').scrollIntoView({block:'nearest'})}
