@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>世界史 年号ゴロ道場</title>
-<meta name="claude:search" content="東南アジア・アフリカ・ラテンアメリカを含む世界史の年号をゴロ合わせで覚える暗記クイズアプリ。年号とゴロを眺めて覚える暗記カード（同じ頃の他地域の出来事つき）、4択クイズ、年代整序の並べ替え、同時代の出来事を選ぶクイズがあり、地域別の横並び年表も見られる。時代を絞って出題できる。黒板の上に単語カードを置いたような見た目で、間違えた問題だけを復習できる。">
+<meta name="claude:search" content="東南アジア・アフリカ・ラテンアメリカを含む世界史の年号をゴロ合わせで覚える暗記クイズアプリ。年号とゴロを眺めて覚える暗記カード（同じ頃の他地域の出来事つき）、表に人物名・裏に業績を書いた人物カード、4択クイズ、年代整序の並べ替え、同時代の出来事を選ぶクイズがあり、地域別の横並び年表も見られる。時代を絞って出題できる。黒板の上に単語カードを置いたような見た目で、間違えた問題だけを復習できる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -85,6 +85,7 @@ body:not(.pre) .motto{display:none}
 <div class="ctl">
   <div class="row"><span class="lab">モード</span>
     <button class="seg" id="m-card" data-mode="card" aria-pressed="true">暗記カード</button>
+    <button class="seg" id="m-person" data-mode="person" aria-pressed="false">人物カード</button>
     <button class="seg" id="m-year" data-mode="year" aria-pressed="false">出来事→年号</button>
     <button class="seg" id="m-event" data-mode="event" aria-pressed="false">年号→出来事</button>
     <button class="seg" id="m-sortr" data-mode="sortr" aria-pressed="false">並べ替え（地域ごと）</button>
@@ -152,6 +153,26 @@ body:not(.pre) .motto{display:none}
 .cev{font:600 clamp(20px,3.4vw,28px)/1.35 "Klee One",serif;margin:0 0 18px}
 .goro.cg{font:600 clamp(24px,4.4vw,36px)/1.45 "Klee One",serif;margin:0;padding:16px 18px;border-radius:10px;background:var(--hl)}
 .btn:disabled{opacity:.35;cursor:default}
+/* 人物カード：表は名前だけ、裏返すと肩書き・生没年・業績・かかわる年号ゴロ */
+.big.pn{font-size:clamp(34px,7vw,60px);margin:18px 0 30px}
+.pback .big.pn{font-size:clamp(28px,5.4vw,44px);margin:0 0 10px}
+.pmeta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 2px;font-size:15px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.pmeta .pl{font-weight:700;color:var(--ink)}
+.prole{margin:0 0 14px;font:600 clamp(18px,3vw,22px)/1.4 "Klee One",serif;color:var(--red)}
+.feats{margin:0 0 20px;padding:14px 18px 14px 38px;border-radius:10px;background:var(--hl);font-size:17px;line-height:1.6}
+.feats li+li{margin-top:6px}
+.pback{animation:flip .4s ease-out both}
+/* 肖像画・銅像：額縁に入れた写真のように見せる */
+.pimg{margin:0 auto 6px;width:fit-content;max-width:100%;text-align:center}
+.pimg img{display:block;margin:0 auto;max-width:100%;height:clamp(200px,38vw,300px);width:auto;object-fit:contain;padding:8px;background:color-mix(in srgb,var(--ink) 5%,var(--paper));border:1.5px solid var(--rule);border-radius:6px;box-shadow:0 2px 0 var(--rule),0 8px 18px rgba(0,0,0,.14)}
+.pimg figcaption,.pcr{margin-top:6px;font-size:11.5px;line-height:1.4;color:color-mix(in srgb,var(--ink) 55%,transparent);overflow-wrap:anywhere}
+.pimg figcaption a,.pcr a{color:inherit}
+.pfront{text-align:center}.pfront .act{justify-content:center}.pfront .big.pn{margin:10px 0 24px}
+.phd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;margin-bottom:6px}
+.phd img{display:block;width:clamp(84px,16vw,128px);aspect-ratio:4/5;object-fit:cover;object-position:center 20%;border-radius:6px;border:1.5px solid var(--rule);background:var(--rule)}
+.phd:not(:has(img)){grid-template-columns:minmax(0,1fr)}
+.plth{width:44px;height:55px;object-fit:cover;object-position:center 20%;border-radius:5px;float:left;margin:0 8px 4px 0;background:var(--chip)}
+@keyframes flip{from{opacity:0;transform:perspective(900px) rotateY(-70deg)}to{opacity:1;transform:none}}
 .miss{list-style:none;padding:0;margin:0 0 4px}
 .res-act{margin:4px 0 24px}
 .miss li{padding:10px 0;border-bottom:1px solid var(--rule)}
@@ -307,7 +328,12 @@ html:has(.tld[open]){overflow:hidden}
   <input class="find" id="find" type="search" placeholder="出来事・年号・ゴロで検索">
   <div class="scroll"><table class="stack"><thead><tr><th>時代</th><th>年号</th><th>出来事</th><th>ゴロ</th></tr></thead><tbody id="tb"></tbody></table></div>
 </details>
-<p class="note">年号やゴロは、使っている教科書と照らし合わせて確認してください。<span id="privacy">間違えた問題の記録はこの端末のブラウザにだけ保存されます。</span></p>
+<details class="list" id="plist">
+  <summary>人物一覧（<span id="pcnt"></span>人）</summary>
+  <input class="find" id="pfind" type="search" placeholder="人物名・業績で検索">
+  <div class="scroll"><table class="stack"><thead><tr><th>時代</th><th>生没年・在位</th><th>人物</th><th>主な業績</th></tr></thead><tbody id="ptb"></tbody></table></div>
+</details>
+<p class="note">年号やゴロ、人物の説明は、使っている教科書と照らし合わせて確認してください。<span id="privacy">間違えた問題の記録はこの端末のブラウザにだけ保存されます。</span></p>
 </div>
 
 <style>
@@ -398,6 +424,20 @@ const ERAS=['古代','中世','近世','近代','現代'];
 const REG=['東アジア','東南アジア','南アジア','西アジア','アフリカ','ヨーロッパ','南北アメリカ','世界','中央アジア'];
 const DATA=API.goro.map(({id,key,era,y,ev,g,r,al})=>{const ca=y.endsWith('頃');if(ca)y=y.slice(0,-1);const v=y.startsWith('前')?-parseInt(y.slice(1),10):parseInt(y,10);return {id,era,y,v,ca,ev,g,r,al:al?al.split('／'):[],k:key}}).sort((a,b)=>a.v-b.v);
 const BYID=new Map(DATA.map(d=>[d.id,d]));
+/* 人物カード。k は作ったときの名前で、復習リストの目印 */
+const lifeV=t=>{const m=/(前)?(\d{1,4})(世紀)?/.exec(t||'');if(!m)return 0;const v=m[3]?+m[2]*100-50:+m[2];return m[1]?-v:v};
+/* 名前のあとに数字や＝が続くときは別人（ナポレオン3世・ムハンマド＝アリーなど）、
+   カタカナの名前のあとにカタカナが続くときは別の言葉（スターリングラードなど）なので、つながない */
+const KATA=/[ァ-ヶー]/;
+const hitName=(t,n)=>{for(let i=t.indexOf(n);i>=0;i=t.indexOf(n,i+1)){const c=t[i+n.length]||'';if(!/[0-9０-９＝=]/.test(c)&&!(KATA.test(n.slice(-1))&&KATA.test(c)))return true}return false};
+const PEOPLE=(API.people||[]).map(({id,key,era,r,name,al,life,role,feats,img,img_credit,img_page})=>{
+  const ns=[name,...(al?al.split('／'):[])].filter(n=>n.length>=2);
+  return {id,k:key,era,r,name,al,life,role,img,cr:img_credit,pg:img_page,v:lifeV(life),feats:feats.split('\n').filter(Boolean),goro:DATA.filter(d=>ns.some(n=>hitName(d.ev,n)||d.al.some(a=>hitName(a,n)))).slice(0,8)};
+}).sort((a,b)=>a.v-b.v);
+const PBYID=new Map(PEOPLE.map(p=>[p.id,p]));
+const credit=p=>{const t=esc(p.cr||'出典：Wikimedia Commons');return /^https:\/\//.test(p.pg||'')?`<a href="${esc(p.pg)}" target="_blank" rel="noopener">${t}</a>`:t};
+/* 次の人物の画像を先に読んでおく */
+const preload=d=>{if(d&&d.img){const i=new Image();i.src=d.img}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtG=g=>esc(g).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
@@ -416,11 +456,23 @@ const saveWrong=()=>{
   if(me){wDirty=true;clearTimeout(wt);wt=setTimeout(pushWrong,1500);return}
   try{localStorage.setItem('goro-wrong',JSON.stringify([...wrong]))}catch(e){}
 };
-const rec=(d,ok)=>{if(!me||!d)return;aq.push({id:d.id,ok:!!ok,mode:st.mode});clearTimeout(at);at=setTimeout(pushAns,3000)};
-const flushAll=()=>{pushAns();pushWrong()};
+let wrongP=new Set();
+if(me)wrongP=new Set((API.personWrong||[]).map(id=>PBYID.get(id)).filter(Boolean).map(p=>p.k));
+else try{wrongP=new Set(JSON.parse(localStorage.getItem('person-wrong')||'[]'))}catch(e){}
+let wpt=0,wpDirty=false;
+const pushWrongP=()=>{if(!wpDirty)return;wpDirty=false;clearTimeout(wpt);api('person-wrong',{method:'PUT',keepalive:true,body:JSON.stringify({ids:PEOPLE.filter(p=>wrongP.has(p.k)).map(p=>p.id)})}).catch(()=>{wpDirty=true})};
+const saveWrongP=()=>{
+  if(me){wpDirty=true;clearTimeout(wpt);wpt=setTimeout(pushWrongP,1500);return}
+  try{localStorage.setItem('person-wrong',JSON.stringify([...wrongP]))}catch(e){}
+};
+const isP=()=>st.mode==='person';
+const WR=()=>isP()?wrongP:wrong;
+const saveW=()=>isP()?saveWrongP():saveWrong();
+const rec=(d,ok)=>{if(!me||!d)return;aq.push(isP()?{pid:d.id,ok:!!ok}:{id:d.id,ok:!!ok,mode:st.mode});clearTimeout(at);at=setTimeout(pushAns,3000)};
+const flushAll=()=>{pushAns();pushWrong();pushWrongP()};
 addEventListener('pagehide',flushAll);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
-const st={mode:'card',eras:new Set(ERAS),count:10,review:false,q:[],i:0,score:0,pick:null,opts:[],ans:null,items:[],sel:[],checked:false,missed:[],res:[],done:false};
+const st={flip:false,mode:'card',eras:new Set(ERAS),count:10,review:false,q:[],i:0,score:0,pick:null,opts:[],ans:null,items:[],sel:[],checked:false,missed:[],res:[],done:false};
 const ring='<svg class="ring" viewBox="0 0 44 68" aria-hidden="true"><defs><linearGradient id="mt" x1="0" x2="1"><stop offset="0" stop-color="#8d939a"/><stop offset=".5" stop-color="#eef1f4"/><stop offset="1" stop-color="#7c8289"/></linearGradient></defs><ellipse cx="22" cy="34" rx="15" ry="30" fill="none" stroke="url(#mt)" stroke-width="5"/></svg><span class="hole"></span>';
 
 const eraBox=$('#eras');
@@ -529,7 +581,7 @@ function drawTally(s){
   }
   box.innerHTML=h;shown=s;
 }
-const MODE={card:'暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
+const MODE={card:'暗記カード',person:'人物カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
 function syncSum(){
   const e=st.eras.size===ERAS.length?'全時代':st.eras.size?ERAS.filter(x=>st.eras.has(x)).join('・'):'時代なし';
   $('#sum').textContent=`${MODE[st.mode]}・${e}・${st.count?st.count+'問':'全問'}`;
@@ -542,13 +594,14 @@ function syncCtl(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===st.mode));
   document.querySelectorAll('[data-count]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.count===st.count));
   document.querySelectorAll('[data-era]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.era==='all'?st.eras.size===ERAS.length:st.eras.has(b.dataset.era)));
-  const n=DATA.filter(d=>wrong.has(d.k)).length;
+  const P=isP(),n=P?PEOPLE.filter(d=>wrongP.has(d.k)).length:DATA.filter(d=>wrong.has(d.k)).length;
   $('#rev').classList.toggle('idle',!n);
-  $('#rev').innerHTML=n?`まだ覚えていないリスト ${n}問<button id="go-rev">まだ覚えていない問題に挑戦</button><button id="clr-rev">消す</button>`:'間違えた問題はここにたまります';
+  $('#rev').innerHTML=n?(P?`まだ覚えていない人物 ${n}人<button id="go-rev">まだ覚えていない人物に挑戦</button>`:`まだ覚えていないリスト ${n}問<button id="go-rev">まだ覚えていない問題に挑戦</button>`)+'<button id="clr-rev">消す</button>':P?'覚えていない人物はここにたまります':'間違えた問題はここにたまります';
 }
 function start(review){
   st.review=!!review;
-  let p=st.review?DATA.filter(d=>wrong.has(d.k)):DATA.filter(d=>st.eras.has(d.era));
+  const src=isP()?PEOPLE:DATA;
+  let p=st.review?src.filter(d=>WR().has(d.k)):src.filter(d=>st.eras.has(d.era));
   if(st.mode==='same')p=p.filter(hasPartner);
   if(st.mode==='sortr'){const q=p.filter(canSortR);if(q.length)p=q}
   p=shuffle(p.slice());
@@ -557,8 +610,9 @@ function start(review){
   load();
 }
 function load(){
-  st.pick=null;st.sel=[];st.checked=false;
+  st.pick=null;st.sel=[];st.checked=false;st.flip=false;
   if(st.i>=st.q.length)st.done=true;
+  else if(isP())preload(st.q[st.i+1]);
   else{const d=st.q[st.i];if(isSort(st.mode))st.items=makeSort(d,st.mode==='sortr');else if(st.mode==='same')st.opts=makeSame(d);else st.opts=makeOpts(d)}
   render();
 }
@@ -577,18 +631,39 @@ function render(){draw();settle()}
 function draw(){
   syncCtl();
   const n=st.q.length,c=$('#card');
-  $('#pt').textContent=st.done||!n?(st.review?'まだ覚えていない問題':''):`${st.i+1} / ${n}問`+(st.review?'（まだ覚えていない問題）':'');
-  $('#ps').textContent=n?(st.mode==='card'?`覚えた ${st.score}`:`正解 ${st.score}`):'';
+  const unit=isP()?'人':'問',rl=isP()?'まだ覚えていない人物':'まだ覚えていない問題';
+  $('#pt').textContent=st.done||!n?(st.review?rl:''):`${st.i+1} / ${n}${unit}`+(st.review?`（${rl}）`:'');
+  $('#ps').textContent=n?(st.mode==='card'||isP()?`覚えた ${st.score}`:`正解 ${st.score}`):'';
   drawTally(n?st.score:0);
   if(!n){c.innerHTML=ring+'<p class="ask">出題できる問題がありません</p><h2 class="big">時代を1つ以上選んでください。</h2>';return}
   if(st.done){
     const pct=Math.round(st.score/n*100);
     c.innerHTML=ring+`<p class="ask">結果</p><h2 class="big yr">${st.score} / ${n}</h2><p class="ans">正答率 ${pct}%</p>`+
-      `<div class="act res-act"><button class="btn" id="again">もう一度</button>${st.missed.length?`<button class="btn red" id="go-rev2">まだ覚えていない${st.missed.length}問に挑戦</button>`:''}</div>`+
-      (st.missed.length?`<p class="ask" style="margin-left:0">間違えた問題</p><ul class="miss">${st.missed.map(d=>`<li><span class="y">${esc(yr(d))}</span>${tag(d)}${esc(d.ev)}<br><span class="goro">${fmtG(d.g)}</span></li>`).join('')}</ul>`:'<p class="goro">全問正解。お見事！</p>');
+      `<div class="act res-act"><button class="btn" id="again">もう一度</button>${st.missed.length?`<button class="btn red" id="go-rev2">まだ覚えていない${st.missed.length}${unit}に挑戦</button>`:''}</div>`+
+      (st.missed.length?`<p class="ask" style="margin-left:0">${isP()?'まだ覚えていない人物':'間違えた問題'}</p><ul class="miss">${st.missed.map(d=>isP()?`<li>${tag(d)}<b>${esc(d.name)}</b>　<span class="y">${esc(d.life)}</span><br>${esc(d.role)}</li>`:`<li><span class="y">${esc(yr(d))}</span>${tag(d)}${esc(d.ev)}<br><span class="goro">${fmtG(d.g)}</span></li>`).join('')}</ul>`:`<p class="goro">${isP()?'全員覚えた。お見事！':'全問正解。お見事！'}</p>`);
     return;
   }
   const d=st.q[st.i];
+  if(isP()){
+    if(!st.flip){
+      c.innerHTML=ring+`<div class="pfront"><p class="ask">この人物は？　どんな人か思い出してから裏を見よう</p>`+
+        (d.img?`<figure class="pimg"><img src="${esc(d.img)}" alt="${esc(d.name)}の肖像" onerror="this.parentNode.remove()"><figcaption>${credit(d)}</figcaption></figure>`:'')+
+        `<h2 class="big pn">${esc(d.name)}</h2>`+
+        `<div class="act"><button class="btn alt" id="prev" ${st.i?'':'disabled'}>前へ</button><button class="btn" id="flip">裏を見る</button></div>`+
+        `<p class="key">スペース／Enter で裏を見る、← で前のカード</p></div>`;
+      $('#flip').focus({preventScroll:true});
+      return;
+    }
+    c.innerHTML=ring+`<div class="pback"><p class="ask">人物カード</p><div class="phd">${d.img?`<img src="${esc(d.img)}" alt="${esc(d.name)}の肖像" onerror="this.remove()">`:''}<div><h2 class="big pn">${esc(d.name)}</h2>`+
+      `<p class="pmeta">${tag(d)}<span class="pl">${esc(d.life)}</span><span>${esc(d.era)}</span></p>`+
+      (d.role?`<p class="prole">${esc(d.role)}</p>`:'')+`</div></div>`+
+      `<ul class="feats">${d.feats.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`+
+      `<div class="act"><button class="btn alt" id="prev" ${st.i?'':'disabled'}>前へ</button><button class="btn red" id="still">まだ覚えていない</button><button class="btn" id="got">覚えた</button></div>`+
+      (d.goro.length?`<div class="near"><h3 class="nh">この人物にかかわる年号ゴロ</h3><ol class="nl">${d.goro.map(x=>`<li><span class="ny">${esc(yr(x))}</span>${tag(x)}<span>${esc(x.ev)}</span><span class="ngo">${fmtG(x.g)}</span></li>`).join('')}</ol></div>`:'')+
+      `<p class="key">スペース／Enter で「覚えた」、← で前のカード</p>`+(d.img?`<p class="pcr">画像：${credit(d)}</p>`:'')+`</div>`;
+    $('#got').focus({preventScroll:true});
+    return;
+  }
   if(st.mode==='card'){
     c.innerHTML=ring+`<div class="back"><p class="yr2">${esc(yr(d))}</p><p class="cev">${tag(d)}${esc(d.ev)}</p><p class="goro cg">${fmtG(d.g)}</p></div>`+
       `<div class="act"><button class="btn alt" id="prev" ${st.i?'':'disabled'}>前へ</button><button class="btn red" id="still">まだ覚えていない</button><button class="btn" id="got">覚えた</button></div>`+
@@ -638,10 +713,10 @@ function check(){
 }
 function judge(ok){
   const d=st.q[st.i];st.res[st.i]=ok;rec(d,ok);
-  if(ok)wrong.delete(d.k);else wrong.add(d.k);
+  if(ok)WR().delete(d.k);else WR().add(d.k);
   st.score=st.res.filter(Boolean).length;
   st.missed=st.q.filter((x,i)=>st.res[i]===false);
-  saveWrong();st.i++;scrollTo_='top';load();
+  saveW();st.i++;scrollTo_='top';load();
 }
 function advance(){st.i++;scrollTo_='top';load()}
 
@@ -664,6 +739,7 @@ document.addEventListener('click',e=>{
   switch(t.id){
     case 'nx':advance();break;
     case 'prev':if(st.i>0){st.i--;load()}break;
+    case 'flip':st.flip=true;render();break;
     case 'got':judge(true);break;
     case 'still':judge(false);break;
     case 'scheck':check();break;
@@ -673,7 +749,7 @@ document.addEventListener('click',e=>{
     case 'open-tl':openTl();break;
     case 'go-top':document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
     case 'close-tl':tld.close();break;
-    case 'clr-rev':wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
+    case 'clr-rev':WR().clear();saveW();if(st.review)start(false);else syncCtl();break;
   }
 });
 const tld=$('#tld');
@@ -685,10 +761,11 @@ document.addEventListener('keydown',e=>{
   if(tld.open||document.body.classList.contains('pre'))return;
   if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||st.done)return;
   if(['year','event','same'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
-  if(st.mode==='card'&&e.key==='ArrowLeft'&&st.i>0){st.i--;load();e.preventDefault();return}
+  if((st.mode==='card'||isP())&&e.key==='ArrowLeft'&&st.i>0){st.i--;load();e.preventDefault();return}
   if(e.key===' '||e.key==='Enter'){
     if(e.target.closest('button'))return;
     if(st.mode==='card')judge(true);
+    else if(isP()){if(st.flip)judge(true);else{st.flip=true;render()}}
     else if(isSort(st.mode)){if(st.checked)advance();else check()}
     else if(st.pick!==null)advance();
     else return;
@@ -757,6 +834,16 @@ function list(){
 $('#find').addEventListener('input',list);
 $('#cnt').textContent=DATA.length;
 list();
+const ptb=$('#ptb');
+function plist(){
+  const q=$('#pfind').value.trim();
+  const rows=q?PEOPLE.filter(p=>(p.era+p.r+p.name+p.al+p.life+p.role+p.feats.join('')).includes(q)):PEOPLE;
+  ptb.innerHTML=rows.length?rows.map(p=>`<tr><td>${esc(p.era)}</td><td class="y">${esc(p.life)}</td><td>${p.img?`<img class="plth" src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}${tag(p)}<b>${esc(p.name)}</b><br>${esc(p.role)}</td><td>${p.feats.map(esc).join('<br>')}</td></tr>`).join(''):'<tr><td colspan="4">見つかりませんでした</td></tr>';
+}
+$('#pfind').addEventListener('input',plist);
+$('#pcnt').textContent=PEOPLE.length;
+if(!PEOPLE.length)$('#plist').hidden=true;
+plist();
 showAcct(API);
 start(false);
 })();
