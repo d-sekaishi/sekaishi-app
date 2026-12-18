@@ -88,6 +88,7 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
   </div>
 </div>
 </details>
+<button class="cbar" id="open-gc" aria-haspopup="dialog"><span class="cb-t">人物カード <b id="cb-own">0</b> / <span id="cb-all">48</span></span><span class="cb-m" id="cb-msg"></span><span class="cb-bar" aria-hidden="true"><i id="cb-fill"></i></span></button>
 <p class="rev" id="rev"></p>
 
 <style>
@@ -271,6 +272,49 @@ button.te:not(.h){background:color-mix(in srgb,var(--yellow) 8%,transparent)}
 .tld .tlbody{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 20px 16px}
 .tld .tlw{flex:1;min-height:0;max-height:none}
 html:has(.tld[open]){overflow:hidden}
+.cbar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px;width:100%;min-height:48px;margin:0 0 8px;padding:8px 14px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--yellow) 60%,transparent);background:transparent;color:var(--chalk);text-align:left}
+.cbar .cb-t{font-weight:700;white-space:nowrap}.cbar .cb-t b{color:var(--yellow)}
+.cbar .cb-m{font-size:14px;color:var(--chalk2);text-align:right}
+.cbar.ready{background:color-mix(in srgb,var(--yellow) 16%,transparent);border-color:var(--yellow)}
+.cbar.ready .cb-m{color:var(--yellow);font-weight:700}
+.cbar .cb-bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
+.cbar .cb-bar i{display:block;height:100%;background:var(--yellow)}
+@media(hover:hover){.cbar:hover{border-color:var(--yellow)}}
+.gcd{width:min(820px,96vw)}
+.gcbody{flex:1;min-height:0;overflow:auto;padding:8px 20px 20px}
+.gcp{margin:0 0 10px;color:var(--chalk2)}.gcp b{color:var(--yellow)}
+.gcgo{background:var(--yellow);color:#1d3a2f;box-shadow:inset 0 0 0 1.5px var(--yellow-edge),0 2px 0 var(--yellow-edge)}
+.gcgo:disabled{background:var(--chip);color:var(--chalk2);box-shadow:none}
+.stage{display:grid;justify-items:center;gap:10px;margin:16px 0 8px}
+.stage:empty{display:none}
+.stage .new{margin:0;font:600 22px/1.3 "Klee One",serif;color:var(--yellow)}
+.flip{perspective:1200px;width:min(320px,100%)}
+.flip .in{display:grid;transform-style:preserve-3d}
+.flip .in>*{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .bk{transform:rotateY(180deg);border-radius:14px;background:repeating-linear-gradient(45deg,#24473a 0 10px,#2b5243 10px 20px);border:3px solid var(--chalk2);display:grid;place-items:center;font:600 72px/1 "Klee One",serif;color:var(--chalk2)}
+.flip.go .in{animation:turn .9s .35s cubic-bezier(.3,.7,.3,1) both}
+@keyframes turn{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
+.pc{position:relative;box-sizing:border-box;width:100%;padding:18px 18px 16px;border-radius:14px;background:var(--paper);color:var(--ink);text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.pc.s3{box-shadow:0 0 0 3px var(--yellow),0 0 30px color-mix(in srgb,var(--yellow) 55%,transparent)}
+.pch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stars{color:#c9a516;font-size:18px;letter-spacing:2px}
+.pcn{margin:12px 0 2px;font:600 30px/1.25 "Klee One",serif;text-wrap:balance}
+.pcl{margin:0 0 10px;font-size:14px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.pcd{margin:0 0 12px;font-size:15px;line-height:1.65}
+.pce{padding:10px 12px;border-radius:10px;background:var(--hl)}
+.pcy{margin:0 0 2px;font-weight:700;font-size:14px}
+.pcg{margin:0;font-size:14px}.pcg b{color:var(--red)}
+.gch{margin:20px 0 10px;font:600 18px/1.3 "Klee One",serif;color:var(--chalk)}
+.gcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pcm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:center;min-height:60px;padding:8px 10px;border-radius:10px;border:0;background:var(--paper);color:var(--ink);text-align:left}
+.pcm i{width:10px;height:10px;border-radius:50%}
+.pcm .mn{font-weight:700;font-size:14px;line-height:1.35}
+.pcm .ms{grid-column:2;font-size:12px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.pcm.no{display:grid;place-items:center;grid-template-columns:1fr;background:transparent;border:1.5px dashed var(--chalk2);color:var(--chalk2);font:600 22px/1 "Klee One",serif}
+.pcm[aria-pressed=true]{outline:3px solid var(--yellow);outline-offset:2px}
+.gcnote{margin:16px 0 0;font-size:13px;color:var(--chalk2)}
+.gcnew{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#ffd84a 30%,var(--paper))}
+.gcnew p{margin:0 0 8px;font-weight:700}
 @media(max-width:600px){.tld{width:100vw;height:100dvh;border-radius:0}.tld .tlhead{padding:10px 16px 0}.tld .tlbody{padding:0 16px 10px}.tld .tlnote{font-size:13px}.tld .lg{font-size:13px}}
 .gm{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#ffd84a;color:#1d3a2f;font-size:11px;font-weight:700;vertical-align:1px}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0 0;font-size:13px;color:var(--chalk2)}
@@ -284,6 +328,17 @@ html:has(.tld[open]){overflow:hidden}
   <p class="tlttl" id="tlttl"></p>
   <details class="lgw" id="lgw" open><summary>表の見方</summary><div class="lg"><span class="te hb h" aria-hidden="true">1494 イタリア戦争</span>いくつかの地域にかかわる出来事<button class="te" tabindex="-1" aria-hidden="true"><span class="ty">年号</span><span class="gm">ゴロ</span></button>タップでゴロ<span class="te era" aria-hidden="true">〈王政〉</span>その頃の政治体制・時期<span class="tnote mini" aria-hidden="true">吹き出しの内容</span>PDFの吹き出し</div></details>
   <div class="scroll tlw" id="tlw"><table class="tl" id="tl"></table></div>
+  </div>
+</dialog>
+<dialog class="tld gcd" id="gcd" aria-labelledby="gcd-h">
+  <div class="tlhead"><h2 id="gcd-h">人物カード</h2><button class="x" id="close-gc">閉じる</button></div>
+  <div class="gcbody">
+    <p class="gcp" id="gc-prog"></p>
+    <button class="btn gcgo" id="gc-pull">ガチャを回す</button>
+    <div class="stage" id="gc-stage" aria-live="polite"></div>
+    <h3 class="gch">集めたカード</h3>
+    <div class="gcgrid" id="gc-grid"></div>
+    <p class="gcnote">クイズ（4択・並べ替え・同時代）で正解した合計が100問ごとに、ガチャを1回回せます。暗記カードの「覚えた」は数えません。記録はこの端末のブラウザにだけ保存されます。</p>
   </div>
 </dialog>
 <details class="list">
@@ -660,6 +715,91 @@ const THEMES=[
 {n:'冷戦',s:'冷戦',d:'アメリカとソ連の対立が、朝鮮やベトナム、カリブ海で戦争や危機を生み、1989年に終わりを迎えた。',k:['1950|朝鮮戦争の開始','1959|キューバ革命','1962|キューバ危機','1965|ベトナム戦争の本格化（北爆開始）','1975|サイゴン陥落（ベトナム戦争終結）','1989|ベルリンの壁崩壊・マルタ会談（冷戦終結）','1991|ソ連の崩壊']}
 ];
 const THEME_OF=new Map();THEMES.forEach(t=>t.k.forEach(k=>THEME_OF.set(k,t)));
+/* 人物カード：id・名前・生没年・地域・レア度(1〜3)・ひとこと・関係する年号（「年|出来事」でデータと一致させる） */
+const PEOPLE=[
+['shi','始皇帝','前259〜前210','東アジア',3,'中国をはじめて統一し、「皇帝」の称号を使った。','前221|秦の始皇帝が中国統一'],
+['bok','冒頓単于','?〜前174','中央アジア',1,'匈奴を強大にし、漢の高祖を破った。','前209|匈奴の冒頓単于が即位'],
+['wu','武帝（漢）','前156〜前87','東アジア',2,'匈奴と戦い、張騫を西方へ送って漢の最盛期を築いた。','前141|漢の武帝が即位'],
+['cho','張騫','?〜前114','東アジア',1,'武帝の命で大月氏に向かい、西域のようすを漢に伝えた。','前139|張騫を大月氏に派遣'],
+['ale','アレクサンドロス大王','前356〜前323','ヨーロッパ',3,'東方遠征でアケメネス朝を倒し、インダス川まで進んだ。','前334|アレクサンドロスの東方遠征'],
+['spa','スパルタクス','?〜前71','ヨーロッパ',1,'剣闘士を率いて、ローマに対する大反乱を起こした。','前73|スパルタクスの反乱'],
+['cae','カエサル','前100〜前44','ヨーロッパ',3,'ガリアを征服し、独裁官となったが暗殺された。','前44|カエサル暗殺'],
+['aug','アウグストゥス','前63〜後14','ヨーロッパ',2,'アクティウムの海戦に勝ち、ローマの帝政を始めた。','前27|オクタウィアヌスがアウグストゥスの称号を得る（帝政開始）'],
+['kob','光武帝','前6〜後57','東アジア',1,'漢を復興して後漢を建て、都を洛陽においた。','25|後漢の建国（光武帝）'],
+['con','コンスタンティヌス帝','?〜337','ヨーロッパ',2,'キリスト教を公認し、都をコンスタンティノープルに移した。','313|ミラノ勅令（キリスト教公認）'],
+['clo','クローヴィス','466頃〜511','ヨーロッパ',1,'フランク王国を建て、正統派のキリスト教に改宗した。','481|クローヴィスがフランク王国を建国'],
+['jus','ユスティニアヌス帝','483〜565','ヨーロッパ',2,'ローマ帝国の旧領を取り戻し、『ローマ法大全』をまとめさせた。','527|ユスティニアヌス帝の即位'],
+['muh','ムハンマド','570頃〜632','西アジア',3,'イスラーム教を開き、メディナで信者の共同体をつくった。','622|ヒジュラ（ムハンマドがメディナへ移住）'],
+['bso','武則天','624〜705','東アジア',2,'中国史上ただ一人の女性皇帝となった。','690|武則天（則天武后）の即位'],
+['kar','カール大帝','742〜814','ヨーロッパ',3,'西ヨーロッパの大半を統一し、教皇から帝冠を受けた。','800|カールの戴冠'],
+['ott','オットー1世','912〜973','ヨーロッパ',1,'マジャール人を破り、教皇から帝冠を受けた。神聖ローマ帝国の始まりとされる。','962|神聖ローマ帝国の成立（オットー1世戴冠）'],
+['sal','サラーフ＝アッディーン','1138〜1193','西アジア',2,'アイユーブ朝を開き、十字軍からイェルサレムを取り戻した。','1187|サラーフ＝アッディーン（サラディン）がイェルサレム奪回'],
+['chi','チンギス＝カン','1162頃〜1227','中央アジア',3,'モンゴル高原を統一し、大モンゴル国を建てた。','1206|チンギス＝カンの即位'],
+['bat','バトゥ','1207〜1256','中央アジア',1,'ヨーロッパ遠征でロシアや東欧を攻め、キプチャク＝ハン国を建てた。','1236|バトゥの西征'],
+['khu','フビライ','1215〜1294','東アジア',2,'国号を元とし、南宋を滅ぼして中国全土を支配した。','1271|元（国号）の成立'],
+['tim','ティムール','1336〜1405','中央アジア',2,'ティムール朝を建て、アンカラの戦いでオスマン帝国を破った。','1370|ティムール朝の成立'],
+['tei','鄭和','1371〜1434頃','東アジア',2,'明の永楽帝の命で大艦隊を率い、アフリカ東岸まで航海した。','1405|鄭和の南海遠征'],
+['jea','ジャンヌ＝ダルク','1412頃〜1431','ヨーロッパ',2,'百年戦争でオルレアンの包囲を破り、フランスを救った。','1429|ジャンヌ＝ダルクがオルレアンの包囲を破る'],
+['col','コロンブス','1451頃〜1506','ヨーロッパ',3,'スペインの援助で西へ航海し、カリブ海の島に到達した。','1492|コロンブスがアメリカ大陸（サンサルバドル島）到達'],
+['gam','ヴァスコ＝ダ＝ガマ','1469頃〜1524','ヨーロッパ',2,'喜望峰を回り、インドのカリカットに到達した。','1498|ヴァスコ＝ダ＝ガマがインドに到達'],
+['mag','マゼラン','1480頃〜1521','ヨーロッパ',2,'スペインの船隊を率いて世界周航に出たが、途中のフィリピンで戦死した。','1519|マゼランの世界周航出発'],
+['cor','コルテス','1485〜1547','ヨーロッパ',1,'メキシコに上陸し、アステカ王国を滅ぼした。','1519|コルテスがメキシコに上陸'],
+['piz','ピサロ','1470頃〜1541','ヨーロッパ',1,'インカ帝国を征服した。','1533|インカ帝国の滅亡'],
+['lut','ルター','1483〜1546','ヨーロッパ',3,'「九十五カ条の論題」で教会を批判し、宗教改革を始めた。','1517|ルターの「九十五カ条の論題」（宗教改革の始まり）'],
+['bab','バーブル','1483〜1530','南アジア',1,'パーニーパットの戦いに勝ち、ムガル帝国を建てた。','1526|ムガル帝国の成立（パーニーパットの戦い）'],
+['eli','エリザベス1世','1533〜1603','ヨーロッパ',2,'イギリス国教会を確立し、スペインの無敵艦隊を破った。','1588|スペイン無敵艦隊（アルマダ）がイギリスに敗北'],
+['hen','アンリ4世','1553〜1610','ヨーロッパ',1,'ナントの王令で新教徒に信仰の自由を認め、ユグノー戦争を終わらせた。','1598|ナントの王令'],
+['pet','ピョートル1世','1672〜1725','ヨーロッパ',2,'西欧化を進め、北方戦争でスウェーデンを破った。','1682|ピョートル1世の即位'],
+['wat','ワット','1736〜1819','ヨーロッパ',1,'蒸気機関を改良し、産業革命を進めた。','1769|ワットが蒸気機関を改良'],
+['nap','ナポレオン','1769〜1821','ヨーロッパ',3,'フランス皇帝となり、ヨーロッパの大半を支配した。','1804|ナポレオンが皇帝に即位'],
+['ali','ムハンマド＝アリー','1769〜1849','アフリカ',1,'エジプト総督として、軍や産業の近代化を進めた。','1805|ムハンマド＝アリーがエジプト総督に'],
+['bol','ボリバル','1783〜1830','南北アメリカ',2,'南アメリカ北部の独立運動を指導した。','1819|大コロンビアの独立（ボリバル）'],
+['lin','リンカン','1809〜1865','南北アメリカ',3,'南北戦争の最中に奴隷解放宣言を出した。','1863|奴隷解放宣言'],
+['bis','ビスマルク','1815〜1898','ヨーロッパ',2,'プロイセン首相としてドイツ統一を進め、ドイツ帝国の宰相となった。','1871|ドイツ帝国の成立'],
+['sun','孫文','1866〜1925','東アジア',2,'三民主義をとなえ、辛亥革命のあと臨時大総統となった。','1912|中華民国の成立'],
+['len','レーニン','1870〜1924','ヨーロッパ',2,'ロシア革命を指導し、ソヴィエト政権を建てた。','1917|ロシア革命'],
+['fdr','フランクリン＝ローズヴェルト','1882〜1945','南北アメリカ',2,'世界恐慌に対して、ニューディールを進めた。','1933|ヒトラー政権成立・ニューディール開始'],
+['suk','スカルノ','1901〜1970','東南アジア',1,'インドネシアの独立を宣言し、初代大統領となった。','1945|インドネシア独立宣言（スカルノ）'],
+['nkr','エンクルマ','1909〜1972','アフリカ',1,'ガーナを独立に導き、初代首相（のち大統領）となった。','1957|ガーナの独立（エンクルマ）'],
+['nas','ナセル','1918〜1970','アフリカ',1,'エジプト革命を指導し、スエズ運河を国有化した。','1956|スエズ運河国有化・スエズ戦争'],
+['cas','カストロ','1926〜2016','南北アメリカ',2,'キューバ革命を指導し、社会主義国家をつくった。','1959|キューバ革命'],
+['gor','ゴルバチョフ','1931〜2022','ヨーロッパ',2,'ペレストロイカを進め、マルタ会談で冷戦の終結を宣言した。','1989|ベルリンの壁崩壊・マルタ会談（冷戦終結）'],
+['man','マンデラ','1918〜2013','アフリカ',3,'アパルトヘイトと闘い、南アフリカ初の黒人大統領となった。','1994|マンデラが南アフリカ大統領に就任']
+].map(([id,n,life,r,rar,d,k])=>({id,n,life,r,rar,d,k}));
+const GK='goro-gacha';let gc={c:0,used:0,own:[]};
+try{const g=JSON.parse(localStorage.getItem(GK)||'{}');if(g&&typeof g==='object'){gc.c=+g.c||0;gc.used=+g.used||0;gc.own=Array.isArray(g.own)?g.own.filter(id=>PEOPLE.some(p=>p.id===id)):[]}}catch(e){}
+const saveGc=()=>{try{localStorage.setItem(GK,JSON.stringify(gc))}catch(e){}};
+const pulls=()=>Math.max(0,Math.floor(gc.c/100)-gc.used);
+let gotPull=false;
+function addCorrect(){const b=Math.floor(gc.c/100);gc.c++;saveGc();if(Math.floor(gc.c/100)>b)gotPull=true}
+const gcBanner=()=>gotPull?`<div class="gcnew"><p>クイズの正解が合計${gc.c}問になりました。人物カードのガチャを1回回せます。</p><button class="btn gcgo" id="open-gc2">ガチャを回す</button></div>`:'';
+const evOf=p=>DATA.find(x=>x.k===p.k);
+function pcard(p){const d=evOf(p);return `<article class="pc s${p.rar}"><div class="pch"><span class="rg r${REG.indexOf(p.r)}">${esc(p.r)}</span><span class="stars" aria-label="レア度 ${p.rar}">${'★'.repeat(p.rar)}</span></div><h4 class="pcn">${esc(p.n)}</h4><p class="pcl">${esc(p.life)}</p><p class="pcd">${esc(p.d)}</p><div class="pce"><p class="pcy">${esc(fy(d.v))}年　${esc(d.ev)}</p><p class="pcg">${fmtG(d.g)}</p></div></article>`}
+function syncCbar(){
+  const n=pulls(),all=gc.own.length>=PEOPLE.length,b=$('#open-gc');
+  $('#cb-own').textContent=gc.own.length;$('#cb-all').textContent=PEOPLE.length;
+  $('#cb-msg').textContent=all?'全員そろいました':n?`ガチャを${n}回回せます`:`次のガチャまであと${100-gc.c%100}問`;
+  $('#cb-fill').style.width=(n||all?100:gc.c%100)+'%';b.classList.toggle('ready',!!n&&!all);
+}
+let gcShow=null;
+function drawGc(){
+  const n=pulls(),all=gc.own.length>=PEOPLE.length;
+  $('#gc-prog').innerHTML=`クイズの正解 合計<b>${gc.c}</b>問　集めたカード <b>${gc.own.length}</b> / ${PEOPLE.length}枚`+(all?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${100-gc.c%100}問`);
+  const pb=$('#gc-pull');pb.disabled=!n||all;pb.textContent=all?`${PEOPLE.length}人すべて集めました`:n?`ガチャを回す（あと${n}回）`:'まだ回せません';
+  $('#gc-grid').innerHTML=PEOPLE.map(p=>gc.own.includes(p.id)?`<button class="pcm" data-pc="${p.id}" aria-pressed="${gcShow===p.id}"><i class="r${REG.indexOf(p.r)}"></i><span class="mn">${esc(p.n)}</span><span class="ms">${'★'.repeat(p.rar)}　${esc(p.life)}</span></button>`:'<div class="pcm no" aria-label="まだ持っていないカード">？</div>').join('');
+  syncCbar();
+}
+function pull(){
+  if(!pulls())return;const left=PEOPLE.filter(p=>!gc.own.includes(p.id));if(!left.length)return;
+  const W={1:60,2:30,3:10},gs=[1,2,3].filter(r=>left.some(p=>p.rar===r));
+  let x=Math.random()*gs.reduce((a,r)=>a+W[r],0),rar=gs[gs.length-1];
+  for(const r of gs){if((x-=W[r])<0){rar=r;break}}
+  const g=left.filter(p=>p.rar===rar),p=g[Math.floor(Math.random()*g.length)];
+  gc.used++;gc.own.push(p.id);saveGc();gcShow=p.id;
+  $('#gc-stage').innerHTML=`<p class="new">${p.rar===3?'★3 が出ました！':'新しい人物カード！'}</p><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${pcard(p)}</div></div>`;
+  drawGc();
+}
+function showPc(id){const p=PEOPLE.find(x=>x.id===id);if(!p)return;gcShow=id;$('#gc-stage').innerHTML=`<div class="flip">${pcard(p)}</div>`;drawGc();$('#gc-stage').scrollIntoView({block:'nearest'})}
 const fy=v=>v<0?'前'+(-v):String(v);
 const span=v=>{const a=v-30,b=v+30;return `${fy(a)}〜${a<0&&b>0?'後'+b:fy(b)}年`};
 const diffLab=n=>n===0?'同じ年':(n>0?'＋':'−')+Math.abs(n)+'年';
@@ -725,6 +865,7 @@ const wide=matchMedia('(min-width:601px)');
 const fitSet=()=>{if(wide.matches)$('#set').open=true};
 fitSet();wide.addEventListener('change',fitSet);
 function syncCtl(){
+  syncCbar();
   syncSum();
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===st.mode));
   document.querySelectorAll('[data-count]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.count===st.count));
@@ -743,6 +884,7 @@ function start(review){
   load();
 }
 function load(){
+  gotPull=false;
   st.pick=null;st.sel=[];st.checked=false;
   if(st.i>=st.q.length)st.done=true;
   else{const d=st.q[st.i];if(st.mode==='sort')st.items=makeSort(d);else if(st.mode==='same')st.opts=makeSame(d);else st.opts=makeOpts(d)}
@@ -786,7 +928,7 @@ function draw(){
     const o=st.items.slice().sort((a,b)=>a.v-b.v),ok=st.checked&&sortOk();
     c.innerHTML=ring+`<p class="ask">年代整序：古い順にタップしよう</p><h2 class="big sm">いちばん古いものから順に選んでください</h2>`+
       `<div class="sl">${st.items.map((x,k)=>{const pos=st.sel.indexOf(k);const good=st.checked&&o[pos]===x;return `<button class="si ${pos>=0?'on':''} ${st.checked?(good?'good':'bad'):''}" data-s="${k}" ${st.checked?'aria-disabled="true"':''}><span class="sn">${pos>=0?pos+1:''}</span><span class="stx">${tag(x)}${esc(x.ev)}</span>${st.checked?`<span class="sy">${esc(yr(x))}${good?'':`<small>正しくは${o.indexOf(x)+1}番目</small>`}</span>`:''}</button>`}).join('')}</div>`+
-      (st.checked?`<div class="fb"><p class="verdict ${ok?'ok':'ng'}">${ok?'正解！':'ざんねん'}</p><p class="ask" style="margin-left:0">正しい順番</p><ol class="nl ord">${o.map(x=>`<li><span class="ny">${esc(yr(x))}</span>${tag(x)}<span>${esc(x.ev)}</span><span class="ngo">${fmtG(x.g)}</span></li>`).join('')}</ol><div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`
+      (st.checked?`<div class="fb"><p class="verdict ${ok?'ok':'ng'}">${ok?'正解！':'ざんねん'}</p>${gcBanner()}<p class="ask" style="margin-left:0">正しい順番</p><ol class="nl ord">${o.map(x=>`<li><span class="ny">${esc(yr(x))}</span>${tag(x)}<span>${esc(x.ev)}</span><span class="ngo">${fmtG(x.g)}</span></li>`).join('')}</ol><div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`
         :`<div class="act" style="margin-top:18px"><button class="btn alt" id="sreset" ${st.sel.length?'':'disabled'}>やり直す</button><button class="btn" id="scheck" ${st.sel.length===st.items.length?'':'disabled'}>判定する</button></div><p class="key">タップした順に番号が付きます。もう一度タップすると外せます。</p>`);
     const nx=$('#nx');if(nx)nx.focus({preventScroll:true});
     return;
@@ -801,7 +943,7 @@ function draw(){
   c.innerHTML=ring+head+
     `<div class="opts">${st.opts.map((o,k)=>`<button class="opt ${isY?'yr':''} ${cls(o)}" data-k="${k}" ${done?'aria-disabled="true"':''}><span class="n">${k+1}</span><span>${lab(o)}</span>${done&&o===tgt?circle():''}</button>`).join('')}</div>`+
     (!done?`<p class="key">数字キー 1〜4 でも答えられます</p>`:
-      `<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p>`+
+      `<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p>${gcBanner()}`+
       [d].concat(isS?[tgt]:[]).map(x=>`<p class="ans">${esc(yr(x))}　${tag(x)}${esc(x.ev)}</p><p class="goro">${fmtG(x.g)}</p>`).join('')+
       `<div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`);
   const nx=$('#nx');if(nx)nx.focus({preventScroll:true});
@@ -809,14 +951,14 @@ function draw(){
 function answer(k){
   if(st.pick!==null||st.done||!['year','event','same'].includes(st.mode))return;
   const d=st.q[st.i],tgt=st.mode==='same'?st.ans:d;st.pick=k;
-  if(st.opts[k]===tgt){st.score++;wrong.delete(d.k)}else{miss(d);if(st.mode==='same')miss(tgt)}
+  if(st.opts[k]===tgt){st.score++;wrong.delete(d.k);addCorrect()}else{miss(d);if(st.mode==='same')miss(tgt)}
   saveWrong();scrollTo_='fb';render();
 }
 function check(){
   if(st.checked||st.sel.length!==st.items.length)return;
   st.checked=true;
   const o=st.items.slice().sort((a,b)=>a.v-b.v);
-  if(sortOk()){st.score++;st.items.forEach(x=>wrong.delete(x.k))}
+  if(sortOk()){st.score++;st.items.forEach(x=>wrong.delete(x.k));addCorrect()}
   else st.sel.forEach((k,i)=>{if(o[i]!==st.items[k])miss(st.items[k])});
   saveWrong();scrollTo_='fb';render();
 }
@@ -834,6 +976,7 @@ document.addEventListener('click',e=>{
   if(t.classList.contains('te')){if(t.tagName==='BUTTON'&&!t.closest('.lg')){t.classList.toggle('open');t.setAttribute('aria-expanded',t.classList.contains('open'))}return}
   if(t.dataset.ch!==undefined){drawTl(+t.dataset.ch);return}
   if(t.classList.contains('nrow')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);return}
+  if(t.dataset.pc){showPc(t.dataset.pc);return}
   if(t.dataset.mode){st.mode=t.dataset.mode;if(!wide.matches)$('#set').open=false;start(false);return}
   if(t.dataset.count!==undefined){st.count=+t.dataset.count;start(false);return}
   if(t.dataset.era){
@@ -853,6 +996,9 @@ document.addEventListener('click',e=>{
     case 'again':scrollTo_='top';start(st.review);break;
     case 'go-rev':case 'go-rev2':scrollTo_='top';start(true);break;
     case 'open-tl':openTl();break;
+    case 'open-gc':case 'open-gc2':openGc();break;
+    case 'close-gc':gcd.close();break;
+    case 'gc-pull':pull();break;
     case 'close-tl':tld.close();break;
     case 'clr-rev':wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
   }
@@ -861,9 +1007,13 @@ const tld=$('#tld');
 function openTl(){if(tld.open)return;tld.showModal();fitTl();try{history.pushState({tl:1},'')}catch(e){}}
 tld.addEventListener('close',()=>{if(history.state&&history.state.tl)history.back();$('#open-tl').focus({preventScroll:true})});
 tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
-addEventListener('popstate',()=>{if(tld.open)tld.close()});
+addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close()});
+const gcd=$('#gcd');
+function openGc(){if(gcd.open)return;$('#gc-stage').innerHTML='';gcShow=null;drawGc();gcd.showModal();try{history.pushState({gc:1},'')}catch(e){}}
+gcd.addEventListener('close',()=>{if(history.state&&history.state.gc)history.back();$('#open-gc').focus({preventScroll:true})});
+gcd.addEventListener('click',e=>{if(e.target===gcd)gcd.close()});
 document.addEventListener('keydown',e=>{
-  if(tld.open)return;
+  if(document.querySelector('dialog[open]'))return;
   if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||st.done)return;
   if(['year','event','same'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
   if(st.mode==='card'&&e.key==='ArrowLeft'&&st.i>0){st.i--;load();e.preventDefault();return}
