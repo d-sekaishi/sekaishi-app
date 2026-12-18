@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>管理者画面｜世界史 年号ゴロ道場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 管理者画面：アプリと同じ黒板の色を使い、作業する面は紙（白）にして読みやすくする */
+:root{color-scheme:light;--board:#2b5243;--board2:#1d3a2f;--chalk:#f3f0e6;--chalk2:color-mix(in srgb,#f3f0e6 72%,transparent);--paper:#fffdf6;--ink:#1d1b16;--ink2:#5d594f;--rule:#e6dfcc;--yellow:#ffd84a;--yellow-edge:#c9a516;--red:#c4372b;--blue:#2453c9;--hl:color-mix(in srgb,#ffd84a 35%,#fffdf6)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--board);color:var(--chalk);font:15px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(3vw,14px) 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+h1{margin:0;font:600 clamp(22px,3vw,30px)/1.2 "Klee One",serif;color:var(--yellow)}
+.who{font-size:13px;color:var(--chalk2)}
+.who a{color:var(--yellow);font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+nav button{min-height:44px;padding:8px 18px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk)}
+nav button[aria-selected=true]{background:var(--yellow);border-color:var(--yellow);color:var(--board2);font-weight:700}
+section[hidden]{display:none}
+.panel{background:var(--paper);color:var(--ink);border-radius:14px;padding:clamp(16px,2.4vw,26px);margin-bottom:18px;box-shadow:0 2px 0 rgba(0,0,0,.2),0 10px 24px rgba(0,0,0,.18)}
+.panel h2{margin:0 0 4px;font:600 21px/1.3 "Klee One",serif}
+.panel h3{margin:18px 0 6px;font-size:16px}
+.hint{margin:0 0 12px;color:var(--ink2);font-size:13.5px}
+.btn{min-height:44px;padding:8px 18px;border-radius:22px;border:0;background:var(--yellow);color:var(--board2);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--yellow-edge),0 2px 0 var(--yellow-edge)}
+.btn.alt{background:transparent;box-shadow:none;border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);color:var(--ink)}
+.btn.red{background:transparent;box-shadow:none;border:1.5px solid var(--red);color:var(--red)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:13.5px}
+.btn:disabled{opacity:.4;cursor:default}
+.bar-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=search],input:not([type]),select,textarea{min-height:44px;padding:8px 10px;border-radius:8px;border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);background:#fff;color:var(--ink);font-size:16px}
+textarea{width:100%;min-height:110px;resize:vertical;line-height:1.5}
+label.f{display:grid;gap:4px;font-weight:700;font-size:14px}
+label.f small{font-weight:400;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.scroll{overflow:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-weight:700;color:var(--ink2);font-size:12.5px;padding:6px 8px;border-bottom:1.5px solid var(--rule);white-space:nowrap;position:sticky;top:0;background:var(--paper)}
+table.t td{padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t tr.click{cursor:pointer}
+@media(hover:hover){table.t tr.click:hover td{background:var(--hl)}}
+.g b{color:var(--red)}
+.muted{color:var(--ink2)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:9px;background:#e8e2d0;color:var(--ink);white-space:nowrap}
+.tag.off{background:#f3d6d2;color:var(--red)}
+.empty{padding:16px;color:var(--ink2);text-align:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0 6px}
+.kpi{border:1.5px solid var(--rule);border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:13px;color:var(--ink2)}
+.kpi .v{font:600 32px/1.15 "Klee One",serif}
+.kpi .s{font-size:12.5px;color:var(--ink2)}
+/* 1日ごとの解答数（1系列の棒グラフ） */
+.chart{display:grid;grid-template-columns:auto 1fr;gap:6px;margin-top:8px}
+.yax{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:11.5px;color:var(--ink2);height:160px;padding-bottom:0}
+.plot{position:relative;height:160px;display:flex;align-items:flex-end;gap:2px;border-bottom:1.5px solid var(--ink2);background:repeating-linear-gradient(to top,transparent 0 39px,var(--rule) 39px 40px)}
+.col{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;outline:0}
+.col i{display:block;width:min(70%,28px);background:var(--board);border-radius:4px 4px 0 0;min-height:0}
+.col:hover i,.col:focus-visible i{background:var(--board2)}
+.col .tip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:5px 9px;border-radius:6px;white-space:nowrap;z-index:2;pointer-events:none}
+.col:hover .tip,.col:focus .tip{display:block}
+.xax{grid-column:2;display:flex;gap:2px;font-size:11px;color:var(--ink2)}
+.xax span{flex:1;text-align:center;white-space:nowrap;overflow:hidden}
+/* 年表の編集 */
+.chs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chs button{min-height:40px;padding:6px 14px;border-radius:20px;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);background:transparent;color:var(--ink)}
+.chs button[aria-pressed=true]{background:var(--board);color:var(--chalk);border-color:var(--board)}
+.tlw{max-height:70vh;overflow:auto;border:1.5px solid var(--rule);border-radius:10px;margin-top:10px}
+table.tle{border-collapse:separate;border-spacing:0;font-size:13px}
+table.tle th{position:sticky;top:0;z-index:2;background:#efe9d8;padding:6px;border-bottom:1.5px solid var(--rule);border-right:1px solid var(--rule);text-align:left;min-width:130px;font-size:12.5px}
+table.tle th.c,table.tle td.c{position:sticky;left:0;z-index:1;background:#efe9d8;min-width:0;width:76px}
+table.tle th.c{z-index:3}
+table.tle td{border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);padding:3px;vertical-align:top;min-width:130px}
+.cellb{display:block;width:100%;min-height:36px;text-align:left;border:1.5px dashed transparent;border-radius:6px;background:transparent;color:var(--ink);padding:4px 6px;line-height:1.35}
+.cellb.empty{color:transparent}
+@media(hover:hover){.cellb:hover{border-color:var(--ink2)}.cellb.empty:hover{color:var(--ink2)}}
+.cellb.hb{background:#bfe7f8}.cellb.hr{background:#f3c6c0}.cellb.ho{background:#fadbb3}.cellb.hg{background:#d9e9bb}.cellb.hp{background:#ddd2f0}
+.cellb.era{color:var(--ink2);font-size:12px}
+.cellb .y{font-weight:700;margin-right:5px}
+.rowb{display:block;width:100%;min-height:36px;border:0;border-radius:6px;background:transparent;text-align:left;font-weight:700;padding:4px 6px}
+@media(hover:hover){.rowb:hover{background:var(--hl)}}
+.notec{white-space:pre-wrap;background:color-mix(in srgb,#ffd84a 18%,#fff);border:1.5px solid var(--yellow-edge)}
+.dirty{color:var(--red);font-weight:700;font-size:13.5px}
+/* ダイアログ */
+dialog{width:min(620px,96vw);max-height:92vh;padding:0;border:0;border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog.wide{width:min(900px,96vw)}
+.dl{padding:22px 22px 18px;display:grid;gap:12px}
+.dl h2{margin:0;font:600 21px/1.3 "Klee One",serif}
+.dl .act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:4px}
+.dl .act .left{margin-right:auto}
+.err{margin:0;color:var(--red);font-weight:700;min-height:1.2em}
+.preview{padding:10px 12px;border-radius:8px;background:var(--hl);font:600 18px/1.5 "Klee One",serif}
+.preview b{color:var(--red)}
+.pw{font:700 16px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:22px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.35);z-index:10}
+#toast[hidden]{display:none}
+.switch{display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.switch input{width:22px;height:22px;margin-top:2px;flex:none}
+.switch small{display:block;font-weight:400;color:var(--ink2)}
+@media print{body{background:#fff;color:#000}header,nav,section,.no-print,#toast{display:none!important}dialog{position:static;box-shadow:none;width:100%;max-height:none}dialog::backdrop{display:none}.dl .act{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>管理者画面</h1><div class="who"><span id="who"></span>　<a href="/" target="_blank" rel="noopener">アプリを開く</a></div></header>
+<nav role="tablist" aria-label="管理メニュー">
+  <button role="tab" data-tab="stats" aria-selected="true">利用状況</button>
+  <button role="tab" data-tab="students" aria-selected="false">生徒アカウント</button>
+  <button role="tab" data-tab="goro" aria-selected="false">ゴロ</button>
+  <button role="tab" data-tab="tl" aria-selected="false">年表</button>
+  <button role="tab" data-tab="settings" aria-selected="false">お知らせ・設定</button>
+</nav>
+
+<section id="tab-stats">
+  <div class="panel">
+    <h2>利用状況</h2>
+    <p class="hint">生徒アカウントでログインして解いた分だけを数えています。ログインせずに使った人の記録はとっていません。</p>
+    <div class="kpis" id="kpis"></div>
+    <h3>この14日間に解いた問題の数（1日ごと）</h3>
+    <div id="daychart"></div>
+  </div>
+  <div class="panel">
+    <h2>まちがいが多い問題</h2>
+    <p class="hint">この30日間に3回以上出題された問題のうち、まちがえた割合が高い順です。</p>
+    <div class="scroll"><table class="t"><thead><tr><th>年号</th><th>出来事</th><th class="num">出題</th><th class="num">正解率</th></tr></thead><tbody id="hard"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <h2>モードごとの解答数</h2>
+    <p class="hint">この30日間。</p>
+    <div class="scroll"><table class="t"><thead><tr><th>モード</th><th class="num">解答数</th><th class="num">正解率</th></tr></thead><tbody id="modes"></tbody></table></div>
+  </div>
+</section>
+
+<section id="tab-students" hidden>
+  <div class="panel">
+    <h2>生徒アカウントを作る</h2>
+    <p class="hint">1行に1人ずつ書きます。「名前」だけなら ID は s001, s002… と自動でつけます。ID を自分で決めるときは「ID,名前」と書きます（ID は英数字）。パスワードは自動で作り、作った直後にだけ表示します。</p>
+    <textarea id="new-st" placeholder="山田 花子&#10;佐藤 太郎&#10;k2026a,鈴木 一郎"></textarea>
+    <div class="bar-row" style="margin-top:10px"><button class="btn" id="mk-st">アカウントを作る</button><span class="err" id="mk-err"></span></div>
+  </div>
+  <div class="panel">
+    <h2>生徒の一覧</h2>
+    <div class="bar-row" style="margin:6px 0 10px"><input type="search" id="st-q" placeholder="ID・名前で絞り込み"><span class="muted" id="st-n"></span></div>
+    <div class="scroll"><table class="t"><thead><tr><th>ID</th><th>名前</th><th>最後に使った日</th><th class="num">7日の解答</th><th class="num">全解答</th><th class="num">正解率</th><th class="num">まだ覚えていない</th><th>状態</th></tr></thead><tbody id="st-list"></tbody></table></div>
+  </div>
+</section>
+
+<section id="tab-goro" hidden>
+  <div class="panel">
+    <h2>ゴロ</h2>
+    <p class="hint">行を押すと直せます。保存すると、アプリを次に開いたときから反映されます。</p>
+    <div class="bar-row" style="margin:6px 0 10px">
+      <input type="search" id="g-q" placeholder="出来事・年号・ゴロで検索">
+      <select id="g-era" aria-label="時代で絞り込み"><option value="">すべての時代</option></select>
+      <select id="g-reg" aria-label="地域で絞り込み"><option value="">すべての地域</option></select>
+      <span class="muted" id="g-n"></span>
+      <button class="btn" id="g-add" style="margin-left:auto">ゴロを追加</button>
+    </div>
+    <div class="scroll" style="max-height:70vh"><table class="t"><thead><tr><th>年号</th><th>時代</th><th>地域</th><th>出来事</th><th>ゴロ</th><th class="num">正解率</th></tr></thead><tbody id="g-list"></tbody></table></div>
+  </div>
+</section>
+
+<section id="tab-tl" hidden>
+  <div class="panel">
+    <h2>年表</h2>
+    <p class="hint">章を選び、マスを押して直します。空いているマスを押すと出来事を足せます。左の「世紀」を押すと、行の追加・削除・並べ替えができます。直し終わったら「この章を保存」を押してください。</p>
+    <div class="chs" id="chs"></div>
+    <div class="bar-row">
+      <label class="f" style="flex:1 1 360px">章の名前<input id="ch-title"></label>
+    </div>
+    <div class="bar-row" style="margin-top:10px">
+      <button class="btn alt sm" id="ch-cols">列（地域）を編集</button>
+      <button class="btn alt sm" id="ch-addrow">いちばん下に行を追加</button>
+      <button class="btn alt sm" id="ch-up">章を前へ</button>
+      <button class="btn alt sm" id="ch-down">章を後ろへ</button>
+      <button class="btn alt sm" id="ch-new">章を追加</button>
+      <button class="btn red sm" id="ch-del">この章を削除</button>
+      <span style="margin-left:auto" class="dirty" id="ch-dirty"></span>
+      <button class="btn alt" id="ch-revert">変更を取り消す</button>
+      <button class="btn" id="ch-save">この章を保存</button>
+    </div>
+    <div class="tlw"><table class="tle" id="tle"></table></div>
+  </div>
+</section>
+
+<section id="tab-settings" hidden>
+  <div class="panel">
+    <h2>お知らせ</h2>
+    <p class="hint">アプリのいちばん上に表示します。空にすると何も出ません。改行もそのまま出ます。</p>
+    <textarea id="notice" maxlength="1000" placeholder="例：12月20日の小テストは第11章〜第13章です。"></textarea>
+  </div>
+  <div class="panel">
+    <h2>ログイン</h2>
+    <label class="switch"><input type="checkbox" id="login-req"><span>生徒アカウントでログインした人だけ使えるようにする<small>オフのときは、だれでもログインなしで使えます（ログインした生徒の記録だけが残ります）。オンにすると、ログインしていない人にはログイン画面だけが出ます。</small></span></label>
+  </div>
+  <div class="bar-row"><button class="btn" id="set-save">保存する</button><span class="err" id="set-err" style="color:var(--yellow)"></span></div>
+</section>
+</div>
+
+<dialog id="dlg"><div class="dl" id="dlg-in"></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtG=g=>esc(g).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const pct=(ok,n)=>n?Math.round(ok/n*100)+'%':'—';
+const day=ms=>{if(!ms)return '—';const d=new Date(ms);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+const MODE={card:'暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
+let META={eras:[],regions:[]};
+
+async function api(path,opt={}){
+  const r=await fetch('/admin/api/'+path,{credentials:'same-origin',...opt,headers:{'x-goro':'1',...(opt.body?{'content-type':'application/json'}:{})}});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){if(j.error==='password'){location.href='/admin/login';return new Promise(()=>{})}throw new Error('ログインの期限が切れました。ページを読み込み直してください。')}
+  if(!r.ok)throw new Error(j.error||'うまくいきませんでした（'+r.status+'）');
+  return j;
+}
+const send=(path,method,data)=>api(path,{method,body:data===undefined?undefined:JSON.stringify(data)});
+let tt=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+
+/* ---------- ダイアログ ---------- */
+const dlg=$('#dlg');
+function open(html,wide){$('#dlg-in').innerHTML=html;dlg.classList.toggle('wide',!!wide);if(!dlg.open)dlg.showModal();const f=dlg.querySelector('input,select,textarea');if(f)f.focus()}
+const close=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+const derr=m=>{const e=dlg.querySelector('.err');if(e)e.textContent=m};
+const busy=async(btn,fn)=>{btn.disabled=true;try{await fn()}catch(e){derr(e.message)}finally{btn.disabled=false}};
+
+/* ---------- タブ ---------- */
+const loaded={};
+function show(tab){
+  if(tab!=='tl'&&TLS.dirty&&!confirm('年表の変更がまだ保存されていません。ほかのタブへ移りますか？（変更はこのページを閉じるまで残ります）'))return;
+  document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  document.querySelectorAll('section[id^=tab-]').forEach(s=>s.hidden=s.id!=='tab-'+tab);
+  if(!loaded[tab]||tab==='stats'||tab==='students'){loaded[tab]=1;LOAD[tab]().catch(e=>toast(e.message))}
+  history.replaceState(null,'','#'+tab);
+}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
+
+/* ---------- 利用状況 ---------- */
+async function loadStats(){
+  const s=await api('stats');
+  const w=s.week,t=s.total;
+  $('#kpis').innerHTML=[
+    ['生徒アカウント',t.active_accounts,t.students>t.active_accounts?`停止中 ${t.students-t.active_accounts}人`:'使えるアカウント'],
+    ['この7日に使った生徒',w.users,'人'],
+    ['この7日に解いた問題',w.n,`これまでの合計 ${t.answers}`],
+    ['この7日の正解率',pct(w.ok,w.n),'暗記カードの「覚えた」を含む'],
+  ].map(([l,v,s])=>`<div class="kpi"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+  // 14日分の棒グラフ（日本時間の日付ごと）
+  const today=Math.floor((Date.now()+9*3600e3)/864e5),by=new Map(s.days.map(d=>[d.day,d]));
+  const days=[];for(let d=today-13;d<=today;d++)days.push({d,...(by.get(d)||{n:0,users:0})});
+  const max=Math.max(4,...days.map(d=>d.n)),step=Math.ceil(max/4),top=step*4;
+  const lab=d=>{const x=new Date(d*864e5);return `${x.getUTCMonth()+1}/${x.getUTCDate()}`};
+  $('#daychart').innerHTML=s.days.length?`<div class="chart"><div class="yax">${[4,3,2,1,0].map(i=>`<span>${step*i}</span>`).join('')}</div>`+
+    `<div class="plot" role="img" aria-label="この14日間に解いた問題の数">${days.map(d=>`<div class="col" tabindex="0"><i style="height:${d.n/top*100}%"></i><span class="tip">${lab(d.d)}　${d.n}問・${d.users}人</span></div>`).join('')}</div>`+
+    `<div class="xax">${days.map((d,i)=>`<span>${i%2?'':lab(d.d)}</span>`).join('')}</div></div>`
+    :'<p class="empty">まだ記録がありません。生徒がログインして問題を解くと、ここに出ます。</p>';
+  $('#hard').innerHTML=s.hard.length?s.hard.map(h=>`<tr><td class="num" style="text-align:left">${esc(h.y)}年</td><td><span class="tag">${esc(h.r)}</span> ${esc(h.ev)}</td><td class="num">${h.n}</td><td class="num">${pct(h.ok,h.n)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">まだ記録がありません</td></tr>';
+  $('#modes').innerHTML=s.modes.length?s.modes.map(m=>`<tr><td>${esc(MODE[m.mode]||m.mode)}</td><td class="num">${m.n}</td><td class="num">${pct(m.ok,m.n)}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">まだ記録がありません</td></tr>';
+}
+
+/* ---------- 生徒アカウント ---------- */
+let STU=[];
+async function loadStudents(){STU=(await api('students')).students;drawStudents()}
+function drawStudents(){
+  const q=$('#st-q').value.trim().toLowerCase();
+  const rows=q?STU.filter(s=>(s.login+' '+s.name).toLowerCase().includes(q)):STU;
+  $('#st-n').textContent=`${rows.length}人`;
+  $('#st-list').innerHTML=rows.length?rows.map(s=>`<tr class="click" data-st="${s.id}" tabindex="0"><td><b>${esc(s.login)}</b></td><td>${esc(s.name)}</td><td>${day(s.last_seen)}</td><td class="num">${s.n7}</td><td class="num">${s.n}</td><td class="num">${pct(s.ok,s.n)}</td><td class="num">${s.wrong}</td><td>${s.disabled?'<span class="tag off">停止中</span>':'<span class="tag">利用中</span>'}</td></tr>`).join('')
+    :`<tr><td colspan="8" class="empty">${STU.length?'見つかりませんでした':'まだ生徒アカウントがありません。上の欄から作れます。'}</td></tr>`;
+}
+$('#st-q').addEventListener('input',drawStudents);
+function pwTable(list,title){
+  open(`<h2>${esc(title)}</h2><p class="hint" style="margin:0">パスワードはこの画面を閉じると二度と表示できません。印刷するか、コピーして生徒に配ってください。忘れたときは「パスワードを作り直す」で新しくできます。</p>
+    <div class="scroll"><table class="t"><thead><tr><th>ID</th><th>名前</th><th>パスワード</th></tr></thead><tbody>${list.map(x=>`<tr><td class="pw">${esc(x.login)}</td><td>${esc(x.name)}</td><td class="pw">${esc(x.password)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint" style="margin:0">ログインするページ：${esc(location.origin)}/</p>
+    <div class="act"><button class="btn alt" id="pw-copy">表をコピー</button><button class="btn alt" id="pw-print">印刷</button><button class="btn" id="pw-close">閉じました</button></div>`,true);
+  $('#pw-copy').onclick=async()=>{try{await navigator.clipboard.writeText('ID\t名前\tパスワード\n'+list.map(x=>`${x.login}\t${x.name}\t${x.password}`).join('\n'));toast('コピーしました（表計算ソフトに貼り付けられます）')}catch(e){toast('コピーできませんでした')}};
+  $('#pw-print').onclick=()=>print();
+  $('#pw-close').onclick=close;
+}
+$('#mk-st').onclick=async()=>{
+  const lines=$('#new-st').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  $('#mk-err').textContent='';
+  if(!lines.length){$('#mk-err').textContent='名前を1人以上書いてください';return}
+  const rows=lines.map(l=>{const m=l.match(/^([A-Za-z0-9_-]+)\s*[,，、\t]\s*(.+)$/);return m?{login:m[1],name:m[2]}:{name:l}});
+  const b=$('#mk-st');b.disabled=true;
+  try{const r=await send('students','POST',{rows});$('#new-st').value='';await loadStudents();pwTable(r.created,`${r.created.length}人分のアカウントを作りました`)}
+  catch(e){$('#mk-err').textContent=e.message}
+  finally{b.disabled=false}
+};
+async function studentDetail(id){
+  const d=await api('students/'+id),s=d.student;
+  const n=d.modes.reduce((a,m)=>a+m.n,0),ok=d.modes.reduce((a,m)=>a+m.ok,0);
+  open(`<h2>${esc(s.name)}<span class="muted" style="font-size:15px">（${esc(s.login)}）</span></h2>
+    <div class="kpis" style="margin:0"><div class="kpi"><div class="l">全解答</div><div class="v">${n}</div><div class="s">正解率 ${pct(ok,n)}</div></div><div class="kpi"><div class="l">最後に使った日</div><div class="v" style="font-size:22px">${day(s.last_seen)}</div><div class="s">作成 ${day(s.created_at)}</div></div><div class="kpi"><div class="l">まだ覚えていない</div><div class="v">${d.wrong.length}</div><div class="s">問</div></div></div>
+    ${d.weak.length?`<div><h3 style="margin:4px 0">よくまちがえる問題</h3><div class="scroll" style="max-height:220px"><table class="t"><tbody>${d.weak.map(w=>`<tr><td>${esc(w.y)}年</td><td>${esc(w.ev)}</td><td class="num">${w.n-w.ok}回まちがい / ${w.n}回</td></tr>`).join('')}</tbody></table></div></div>`:''}
+    ${d.wrong.length?`<details><summary>「まだ覚えていない」リスト（${d.wrong.length}問）</summary><ul>${d.wrong.map(w=>`<li>${esc(w.y)}年 ${esc(w.ev)}</li>`).join('')}</ul></details>`:''}
+    ${d.modes.length?`<details><summary>モードごとの解答数</summary><table class="t"><tbody>${d.modes.map(m=>`<tr><td>${esc(MODE[m.mode]||m.mode)}</td><td class="num">${m.n}問</td><td class="num">${pct(m.ok,m.n)}</td></tr>`).join('')}</tbody></table></details>`:''}
+    <label class="f">名前<input id="sd-name" value="${esc(s.name)}" maxlength="40"></label>
+    <p class="err"></p>
+    <div class="act"><button class="btn red left" id="sd-del">削除</button><button class="btn alt" id="sd-dis">${s.disabled?'利用を再開する':'利用を止める'}</button><button class="btn alt" id="sd-pw">パスワードを作り直す</button><button class="btn" id="sd-save">名前を保存</button></div>`,true);
+  $('#sd-save').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',{name:$('#sd-name').value});toast('保存しました');close();loadStudents()});
+  $('#sd-dis').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',{disabled:!s.disabled});toast(s.disabled?'利用を再開しました':'利用を止めました（ログイン中の端末からもログアウトします）');close();loadStudents()});
+  $('#sd-pw').onclick=e=>{if(!confirm(`${s.name}さんのパスワードを作り直しますか？今のパスワードは使えなくなります。`))return;busy(e.target,async()=>{const r=await send('students/'+id+'/reset','POST',{});pwTable([r],'新しいパスワード')})};
+  $('#sd-del').onclick=e=>{if(!confirm(`${s.name}さんのアカウントと、これまでの記録をすべて削除します。元に戻せません。よろしいですか？`))return;busy(e.target,async()=>{await send('students/'+id,'DELETE');toast('削除しました');close();loadStudents()})};
+}
+$('#st-list').addEventListener('click',e=>{const r=e.target.closest('[data-st]');if(r)studentDetail(+r.dataset.st).catch(er=>toast(er.message))});
+$('#st-list').addEventListener('keydown',e=>{const r=e.target.closest('[data-st]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();studentDetail(+r.dataset.st).catch(er=>toast(er.message))}});
+
+/* ---------- ゴロ ---------- */
+let GORO=[];
+const yv=y=>{const m=/^(前)?(\d+)/.exec(y||'');return m?(m[1]?-1:1)*+m[2]:0};
+async function loadGoro(){GORO=(await api('goro')).goro.sort((a,b)=>yv(a.y)-yv(b.y)||a.id-b.id);drawGoro()}
+function drawGoro(){
+  const q=$('#g-q').value.trim(),e=$('#g-era').value,r=$('#g-reg').value;
+  const rows=GORO.filter(g=>(!e||g.era===e)&&(!r||g.r===r)&&(!q||(g.y+g.ev+g.g.replace(/\*/g,'')+g.al).includes(q)));
+  $('#g-n').textContent=`${rows.length} / ${GORO.length}個`;
+  $('#g-list').innerHTML=rows.length?rows.map(g=>`<tr class="click" data-g="${g.id}" tabindex="0"><td style="white-space:nowrap"><b>${esc(g.y)}</b></td><td>${esc(g.era)}</td><td><span class="tag">${esc(g.r)}</span></td><td>${esc(g.ev)}</td><td class="g">${fmtG(g.g)}</td><td class="num">${g.n?pct(g.ok,g.n)+`<br><small class="muted">${g.n}回</small>`:'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">見つかりませんでした</td></tr>';
+}
+['#g-q','#g-era','#g-reg'].forEach(s=>$(s).addEventListener('input',drawGoro));
+function editGoro(g){
+  const isNew=!g;g=g||{era:'',y:'',ev:'',g:'',r:'',al:''};
+  const opts=(list,v)=>'<option value="">選んでください</option>'+list.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+  open(`<h2>${isNew?'ゴロを追加':'ゴロを直す'}</h2>
+    <div class="grid2"><label class="f">年号<small>1492 / 前221 / 1450頃</small><input id="ge-y" value="${esc(g.y)}" inputmode="text"></label>
+    <label class="f">時代<select id="ge-era">${opts(META.eras,g.era)}</select></label>
+    <label class="f">地域<select id="ge-r">${opts(META.regions,g.r)}</select></label></div>
+    <label class="f">出来事<input id="ge-ev" value="${esc(g.ev)}" maxlength="120"></label>
+    <label class="f">ゴロ<small>年号を表す部分を **　** ではさむと赤い太字になります。例：**いよっ、国**（い・よ・く・に）が見えた</small><textarea id="ge-g" maxlength="200" style="min-height:70px">${esc(g.g)}</textarea></label>
+    <div class="preview" id="ge-pv"></div>
+    <label class="f">年表での別の書き方（なくてもよい）<small>年表のマスとゴロを結びつけるための別名。／で区切ります。</small><input id="ge-al" value="${esc(g.al)}"></label>
+    ${isNew?'':'<p class="hint" style="margin:0">出来事名や年号を直しても、生徒の「まだ覚えていない」リストや記録はそのまま引き継がれます。</p>'}
+    <p class="err"></p>
+    <div class="act">${isNew?'':'<button class="btn red left" id="ge-del">削除</button>'}<button class="btn alt" id="ge-cancel">やめる</button><button class="btn" id="ge-save">保存</button></div>`);
+  const pv=()=>$('#ge-pv').innerHTML=fmtG($('#ge-g').value)||'<span class="muted">（ここにゴロの見え方が出ます）</span>';
+  pv();$('#ge-g').addEventListener('input',pv);
+  $('#ge-cancel').onclick=close;
+  $('#ge-save').onclick=e=>busy(e.target,async()=>{
+    const data={y:$('#ge-y').value,era:$('#ge-era').value,r:$('#ge-r').value,ev:$('#ge-ev').value,g:$('#ge-g').value,al:$('#ge-al').value};
+    if(isNew)await send('goro','POST',data);else await send('goro/'+g.id,'PUT',data);
+    toast('保存しました');close();loadGoro();
+  });
+  if(!isNew)$('#ge-del').onclick=e=>{if(!confirm(`「${g.ev}」のゴロを削除します。生徒の記録からも消えます。よろしいですか？`))return;busy(e.target,async()=>{await send('goro/'+g.id,'DELETE');toast('削除しました');close();loadGoro()})};
+}
+$('#g-add').onclick=()=>editGoro(null);
+$('#g-list').addEventListener('click',e=>{const r=e.target.closest('[data-g]');if(r)editGoro(GORO.find(g=>g.id===+r.dataset.g))});
+$('#g-list').addEventListener('keydown',e=>{const r=e.target.closest('[data-g]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();editGoro(GORO.find(g=>g.id===+r.dataset.g))}});
+
+/* ---------- 年表 ---------- */
+const TLS={chs:[],sel:0,data:null,dirty:false};
+const HL={'':'色なし',b:'青（いくつかの地域にかかわる）',r:'赤',o:'だいだい',g:'緑',p:'むらさき'};
+const clone=o=>JSON.parse(JSON.stringify(o));
+async function loadTl(keep){
+  TLS.chs=(await api('chapters')).chapters;
+  if(!keep)TLS.sel=0;
+  TLS.sel=Math.min(TLS.sel,Math.max(0,TLS.chs.length-1));
+  pickCh(TLS.sel,true);
+}
+const chLabel=t=>{const m=(t.match(/第(\d+)章/g)||[]).map(x=>x.replace(/\D/g,''));return m.length>1?`${m[0]}〜${m[m.length-1]}章`:m.length?`${m[0]}章`:t.slice(0,10)};
+function setDirty(v){TLS.dirty=v;$('#ch-dirty').textContent=v?'保存していない変更があります':''}
+function pickCh(i,force){
+  if(!force&&TLS.dirty&&!confirm('この章の変更がまだ保存されていません。保存せずにほかの章へ移りますか？'))return;
+  TLS.sel=i;const c=TLS.chs[i];TLS.data=c?clone(c.data):null;setDirty(false);
+  $('#chs').innerHTML=TLS.chs.map((c,k)=>`<button data-ch="${k}" aria-pressed="${k===i}">${esc(chLabel(c.data.title))}</button>`).join('');
+  $('#ch-title').value=c?c.data.title:'';
+  drawTle();
+}
+$('#chs').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)pickCh(+b.dataset.ch)});
+$('#ch-title').addEventListener('input',()=>{if(TLS.data){TLS.data.title=$('#ch-title').value;setDirty(true)}});
+function drawTle(){
+  const d=TLS.data;
+  if(!d){$('#tle').innerHTML='<tbody><tr><td class="empty">章がありません。「章を追加」で作れます。</td></tr></tbody>';return}
+  const n=d.cols.length;
+  let h='<thead><tr><th class="c">世紀</th>'+d.cols.map(c=>`<th>${esc(c[0])}${c[1]?`<br><small class="muted">${esc(c[1])}</small>`:''}</th>`).join('')+'</tr></thead><tbody>';
+  d.rows.forEach((r,ri)=>{
+    h+=`<tr><td class="c"><button class="rowb" data-row="${ri}" title="行の操作">${esc(r.b)||'<span class="muted">（なし）</span>'}</button></td>`;
+    if(r.note!==undefined){
+      h+=(r.c?`<td colspan="${r.c}"></td>`:'')+`<td colspan="${n-r.c}"><button class="cellb notec" data-row="${ri}">${esc(r.note)}</button></td></tr>`;return;
+    }
+    const at=new Array(n).fill(null);(r.cells||[]).forEach((c,ci)=>{if(c.c<n)at[c.c]={...c,ci}});
+    for(let k=0;k<n;){
+      const c=at[k];
+      if(!c){h+=`<td><button class="cellb empty" data-row="${ri}" data-col="${k}" aria-label="${esc(r.b)}・${esc(d.cols[k][0])}に足す">＋</button></td>`;k++;continue}
+      const s=Math.max(1,Math.min(c.s||1,n-k));
+      h+=`<td${s>1?` colspan="${s}"`:''}><button class="cellb${c.h?' h'+c.h:''}${c.era?' era':''}" data-row="${ri}" data-ci="${c.ci}">${c.era?'〈'+esc(c.t)+'〉':`${c.y?`<span class="y">${esc(c.y)}</span>`:''}${esc(c.t)}`}</button></td>`;
+      k+=s;
+    }
+    h+='</tr>';
+  });
+  $('#tle').innerHTML=h+'</tbody>';
+}
+$('#tle').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!TLS.data)return;
+  const ri=+b.dataset.row;
+  if(b.classList.contains('rowb')||b.classList.contains('notec'))return editRow(ri);
+  if(b.dataset.ci!==undefined)return editCell(ri,+b.dataset.ci);
+  if(b.dataset.col!==undefined)return editCell(ri,null,+b.dataset.col);
+});
+function editCell(ri,ci,col){
+  const d=TLS.data,r=d.rows[ri],isNew=ci===null;
+  const c=isNew?{c:col,s:1,t:''}:r.cells[ci];
+  const n=d.cols.length,maxS=n-c.c;
+  open(`<h2>${isNew?'出来事を足す':'マスを直す'}</h2><p class="hint" style="margin:0">${esc(r.b)}・${esc(d.cols[c.c][0])}</p>
+    <label class="switch"><input type="checkbox" id="ce-era"${c.era?' checked':''}><span>時代区分として出す<small>「〈王政〉」のように、その頃の政治体制や時期を表すときに使います。</small></span></label>
+    <div class="grid2"><label class="f">年号<small>なくてもよい。例：1494</small><input id="ce-y" value="${esc(c.y||'')}" maxlength="20"></label>
+    <label class="f">横に何列ぶん<select id="ce-s">${Array.from({length:maxS},(_,i)=>`<option value="${i+1}"${(c.s||1)===i+1?' selected':''}>${i+1}列${i?'（'+esc(d.cols[c.c+i][0])+'まで）':''}</option>`).join('')}</select></label>
+    <label class="f">色<select id="ce-h">${Object.entries(HL).map(([k,v])=>`<option value="${k}"${(c.h||'')===k?' selected':''}>${esc(v)}</option>`).join('')}</select></label></div>
+    <label class="f">出来事<textarea id="ce-t" maxlength="200" style="min-height:70px">${esc(c.t)}</textarea></label>
+    <p class="hint" style="margin:0">年号と出来事がゴロの一覧と合えば、アプリの年表では自動で「ゴロ」ボタンが付きます。</p>
+    <p class="err"></p>
+    <div class="act">${isNew?'':'<button class="btn red left" id="ce-del">このマスを消す</button>'}<button class="btn alt" id="ce-cancel">やめる</button><button class="btn" id="ce-ok">決定</button></div>`);
+  $('#ce-cancel').onclick=close;
+  $('#ce-ok').onclick=()=>{
+    const t=$('#ce-t').value.trim(),y=$('#ce-y').value.trim(),hh=$('#ce-h').value;if(!t&&!y){derr('年号か出来事を入れてください');return}
+    const o={c:c.c,s:+$('#ce-s').value,t};
+    if(y)o.y=y;if(hh)o.h=hh;if($('#ce-era').checked)o.era=1;
+    // 横に広げたマスと重なるマスは消す
+    const end=o.c+o.s;
+    r.cells=(r.cells||[]).filter((x,k)=>k!==ci&&!(x.c>=o.c&&x.c<end));
+    const over=r.cells.find(x=>x.c<o.c&&x.c+(x.s||1)>o.c);if(over)over.s=o.c-over.c;
+    r.cells.push(o);r.cells.sort((a,b)=>a.c-b.c);
+    setDirty(true);drawTle();close();
+  };
+  if(!isNew)$('#ce-del').onclick=()=>{r.cells.splice(ci,1);setDirty(true);drawTle();close()};
+}
+function editRow(ri){
+  const d=TLS.data,r=d.rows[ri],isNote=r.note!==undefined;
+  open(`<h2>行の操作</h2>
+    <div class="grid2"><label class="f">世紀<small>例：15C / 前5C / 1C</small><input id="re-b" value="${esc(r.b)}" maxlength="20"></label>
+    <label class="f">行の種類<select id="re-k"><option value="cells"${isNote?'':' selected'}>ふつうの行（マスに出来事）</option><option value="note"${isNote?' selected':''}>まとめ（吹き出し）</option></select></label></div>
+    <div id="re-note"${isNote?'':' hidden'}><label class="f">まとめの文<textarea id="re-t" maxlength="2000">${esc(r.note||'')}</textarea></label>
+    <label class="f" style="margin-top:8px">どの列から書くか<select id="re-c">${d.cols.map((c,k)=>`<option value="${k}"${(r.c|0)===k?' selected':''}>${esc(c[0])}</option>`).join('')}</select></label></div>
+    <p class="err"></p>
+    <div class="act" style="justify-content:flex-start"><button class="btn alt sm" id="re-above">上に行を足す</button><button class="btn alt sm" id="re-below">下に行を足す</button><button class="btn alt sm" id="re-up"${ri?'':' disabled'}>上へ動かす</button><button class="btn alt sm" id="re-down"${ri<d.rows.length-1?'':' disabled'}>下へ動かす</button><button class="btn red sm" id="re-del">この行を消す</button></div>
+    <div class="act"><button class="btn alt" id="re-cancel">やめる</button><button class="btn" id="re-ok">決定</button></div>`);
+  $('#re-k').onchange=()=>$('#re-note').hidden=$('#re-k').value!=='note';
+  const done=()=>{setDirty(true);drawTle();close()};
+  $('#re-cancel').onclick=close;
+  $('#re-above').onclick=()=>{d.rows.splice(ri,0,{b:r.b,cells:[]});done()};
+  $('#re-below').onclick=()=>{d.rows.splice(ri+1,0,{b:r.b,cells:[]});done()};
+  $('#re-up').onclick=()=>{[d.rows[ri-1],d.rows[ri]]=[d.rows[ri],d.rows[ri-1]];done()};
+  $('#re-down').onclick=()=>{[d.rows[ri+1],d.rows[ri]]=[d.rows[ri],d.rows[ri+1]];done()};
+  $('#re-del').onclick=()=>{if(confirm('この行を消しますか？（保存するまでは「変更を取り消す」で戻せます）')){d.rows.splice(ri,1);done()}};
+  $('#re-ok').onclick=()=>{
+    const b=$('#re-b').value.trim();
+    if($('#re-k').value==='note'){const t=$('#re-t').value.trim();if(!t){derr('まとめの文を入れてください');return}d.rows[ri]={note:t,c:+$('#re-c').value,b}}
+    else d.rows[ri]={b,cells:isNote?[]:r.cells||[]};
+    done();
+  };
+}
+$('#ch-addrow').onclick=()=>{if(!TLS.data)return;const last=TLS.data.rows[TLS.data.rows.length-1];TLS.data.rows.push({b:last?last.b:'1C',cells:[]});setDirty(true);drawTle();$('.tlw').scrollTop=1e9};
+$('#ch-cols').onclick=()=>{
+  const d=TLS.data;if(!d)return;
+  open(`<h2>列（地域）を編集</h2>
+    <p class="hint" style="margin:0">1行に1列ずつ、左から順に書きます。上にまとめの見出しを付けるときは「列名|見出し」と書きます（例：ドイツ|神聖ローマ帝国）。行の数を減らすと、消えた列にあったマスも消えます。列の順番を入れ替えても、マスの中身は元の位置のまま動きません。</p>
+    <textarea id="co-t" style="min-height:220px">${esc(d.cols.map(c=>c[1]?c[0]+'|'+c[1]:c[0]).join('\n'))}</textarea>
+    <p class="err"></p>
+    <div class="act"><button class="btn alt" id="co-cancel">やめる</button><button class="btn" id="co-ok">決定</button></div>`);
+  $('#co-cancel').onclick=close;
+  $('#co-ok').onclick=()=>{
+    const cols=$('#co-t').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [a,b]=l.split('|');return [a.trim(),(b||'').trim()]});
+    if(!cols.length){derr('列を1つ以上書いてください');return}
+    if(cols.length>20){derr('列は20個までです');return}
+    const n=cols.length,lost=d.rows.reduce((a,r)=>a+(r.cells||[]).filter(c=>c.c>=n).length,0);
+    if(lost&&!confirm(`列を減らすと、${lost}個のマスが消えます。よろしいですか？`))return;
+    d.cols=cols;
+    d.rows.forEach(r=>{if(r.cells){r.cells=r.cells.filter(c=>c.c<n);r.cells.forEach(c=>{c.s=Math.min(c.s||1,n-c.c)})}else r.c=Math.min(r.c|0,n-1)});
+    setDirty(true);drawTle();close();
+  };
+};
+$('#ch-revert').onclick=()=>{if(TLS.dirty&&confirm('保存していない変更を取り消しますか？'))pickCh(TLS.sel,true)};
+$('#ch-save').onclick=e=>{
+  const c=TLS.chs[TLS.sel];if(!c)return;
+  const b=e.target;b.disabled=true;
+  send('chapters/'+c.id,'PUT',{data:TLS.data,updated_at:c.updated_at})
+    .then(r=>{c.data=clone(TLS.data);c.updated_at=r.updated_at;setDirty(false);$('#chs [aria-pressed=true]').textContent=chLabel(c.data.title);toast('保存しました')})
+    .catch(er=>toast(er.message)).finally(()=>b.disabled=false);
+};
+$('#ch-new').onclick=async()=>{
+  if(TLS.dirty&&!confirm('今の章の変更がまだ保存されていません。保存せずに新しい章を作りますか？'))return;
+  const title=prompt('新しい章の名前（例：第20章 現代の世界）');if(!title||!title.trim())return;
+  const cols=TLS.data?clone(TLS.data.cols):[['ヨーロッパ',''],['アジア','']];
+  try{await send('chapters','POST',{data:{title:title.trim(),cols,rows:[{b:'20C',cells:[]}]}});TLS.sel=TLS.chs.length;await loadTl(true);toast('章を作りました')}catch(er){toast(er.message)}
+};
+$('#ch-del').onclick=async()=>{
+  const c=TLS.chs[TLS.sel];if(!c)return;
+  if(!confirm(`「${c.data.title}」を年表から削除します。元に戻せません。よろしいですか？`))return;
+  try{await send('chapters/'+c.id,'DELETE');TLS.sel=Math.max(0,TLS.sel-1);setDirty(false);await loadTl(true);toast('削除しました')}catch(er){toast(er.message)}
+};
+const moveCh=async dir=>{
+  const c=TLS.chs[TLS.sel];if(!c)return;
+  if(TLS.dirty&&!confirm('保存していない変更は消えます。並べ替えますか？'))return;
+  try{await send('chapters/'+c.id+'/move','POST',{dir});TLS.sel=Math.max(0,Math.min(TLS.chs.length-1,TLS.sel+dir));await loadTl(true)}catch(er){toast(er.message)}
+};
+$('#ch-up').onclick=()=>moveCh(-1);$('#ch-down').onclick=()=>moveCh(1);
+addEventListener('beforeunload',e=>{if(TLS.dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------- お知らせ・設定 ---------- */
+async function loadSettings(){const s=await api('settings');$('#notice').value=s.notice;$('#login-req').checked=s.loginRequired}
+$('#set-save').onclick=async e=>{
+  const b=e.target;b.disabled=true;$('#set-err').textContent='';
+  try{
+    const lr=$('#login-req').checked;
+    if(lr&&!STU.length&&!(await api('students')).students.length&&!confirm('生徒アカウントがまだ1つもありません。ログイン必須にすると、だれもアプリを使えなくなります。それでもオンにしますか？')){b.disabled=false;return}
+    await send('settings','PUT',{notice:$('#notice').value,loginRequired:lr});toast('保存しました');
+  }catch(er){$('#set-err').textContent=er.message}
+  b.disabled=false;
+};
+
+const LOAD={stats:loadStats,students:loadStudents,goro:loadGoro,tl:()=>loadTl(false),settings:loadSettings};
+(async()=>{
+  try{
+    META=await api('me');
+    $('#who').textContent=META.email+' でログイン中';
+    if(META.mode==='password'){const b=document.createElement('button');b.className='btn alt sm';b.style.cssText='margin-left:10px;color:var(--chalk);border-color:var(--chalk2)';b.textContent='ログアウト';b.onclick=async()=>{await fetch('/admin/logout',{method:'POST',headers:{'x-goro':'1'}}).catch(()=>{});location.href='/admin/login'};$('.who').append(b)}
+    $('#g-era').insertAdjacentHTML('beforeend',META.eras.map(e=>`<option>${esc(e)}</option>`).join(''));
+    $('#g-reg').insertAdjacentHTML('beforeend',META.regions.map(e=>`<option>${esc(e)}</option>`).join(''));
+  }catch(e){toast(e.message)}
+  const h=location.hash.slice(1);
+  show(LOAD[h]?h:'stats');
+  addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(LOAD[t])show(t)});
+})();
+}
+</script>
+</body>
+</html>
