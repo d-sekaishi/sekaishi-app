@@ -83,15 +83,16 @@ export default {
 };
 
 // ================= 生徒側 =================
-let cache = { ver: '', goro: null, timeline: null };
+let cache = { ver: '', goro: null, timeline: null, people: null };
 
 async function content(db, ver) {
   if (cache.ver === ver && cache.goro) return cache;
-  const [g, c] = await db.batch([
+  const [g, c, p] = await db.batch([
     db.prepare(`SELECT id,key,era,y,ev,g,r,al FROM goro`),
     db.prepare(`SELECT data FROM chapters ORDER BY pos,id`),
+    db.prepare(`SELECT id,key,era,r,name,al,life,role,feats,img,img_credit,img_page FROM people`),
   ]);
-  cache = { ver, goro: g.results, timeline: c.results.map(r => JSON.parse(r.data)) };
+  cache = { ver, goro: g.results, timeline: c.results.map(r => JSON.parse(r.data)), people: p.results };
   return cache;
 }
 
@@ -104,12 +105,17 @@ async function studentApi(req, env, path) {
     const me = await currentStudent(req, db);
     if (s.loginRequired && !me) return json({ loginRequired: true, notice: s.notice }, 401);
     const c = await content(db, s.dataVer);
-    let wrong = null;
+    let wrong = null, personWrong = null;
     if (me) {
-      wrong = (await db.prepare(`SELECT goro_id FROM wrong WHERE student_id=?`).bind(me.id).all()).results.map(r => r.goro_id);
-      await db.prepare(`UPDATE students SET last_seen=? WHERE id=?`).bind(Date.now(), me.id).run();
+      const [w, pw] = await db.batch([
+        db.prepare(`SELECT goro_id FROM wrong WHERE student_id=?`).bind(me.id),
+        db.prepare(`SELECT person_id FROM person_wrong WHERE student_id=?`).bind(me.id),
+        db.prepare(`UPDATE students SET last_seen=? WHERE id=?`).bind(Date.now(), me.id),
+      ]);
+      wrong = w.results.map(r => r.goro_id);
+      personWrong = pw.results.map(r => r.person_id);
     }
-    return json({ loginRequired: s.loginRequired, notice: s.notice, me: me && { name: me.name, login: me.login }, wrong, goro: c.goro, timeline: c.timeline });
+    return json({ loginRequired: s.loginRequired, notice: s.notice, me: me && { name: me.name, login: me.login }, wrong, personWrong, goro: c.goro, timeline: c.timeline, people: c.people });
   }
 
   if (path === 'login' && m === 'POST') {
@@ -145,19 +151,23 @@ async function studentApi(req, env, path) {
     const b = await body(req);
     const items = Array.isArray(b.items) ? b.items.slice(0, 100) : [];
     const now = Date.now();
-    const st = items
-      .filter(x => Number.isInteger(x.id) && typeof x.mode === 'string' && x.mode.length <= 10)
-      .map(x => db.prepare(`INSERT INTO answers(student_id,goro_id,ok,mode,at) VALUES(?,?,?,?,?)`).bind(me.id, x.id, x.ok ? 1 : 0, x.mode, now));
+    const st = [];
+    for (const x of items) {
+      // 人物カードは pid、ゴロの問題は id で送られてくる
+      if (Number.isInteger(x.pid)) st.push(db.prepare(`INSERT INTO person_answers(student_id,person_id,ok,at) VALUES(?,?,?,?)`).bind(me.id, x.pid, x.ok ? 1 : 0, now));
+      else if (Number.isInteger(x.id) && typeof x.mode === 'string' && x.mode.length <= 10) st.push(db.prepare(`INSERT INTO answers(student_id,goro_id,ok,mode,at) VALUES(?,?,?,?,?)`).bind(me.id, x.id, x.ok ? 1 : 0, x.mode, now));
+    }
     st.push(db.prepare(`UPDATE students SET last_seen=? WHERE id=?`).bind(now, me.id));
     await db.batch(st);
     return json({ ok: true });
   }
 
-  if (path === 'wrong' && m === 'PUT') {
+  if ((path === 'wrong' || path === 'person-wrong') && m === 'PUT') {
     const b = await body(req);
     const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).filter(Number.isInteger))].slice(0, 5000);
-    const st = [db.prepare(`DELETE FROM wrong WHERE student_id=?`).bind(me.id)];
-    for (const id of ids) st.push(db.prepare(`INSERT OR IGNORE INTO wrong(student_id,goro_id) VALUES(?,?)`).bind(me.id, id));
+    const [t, c] = path === 'wrong' ? ['wrong', 'goro_id'] : ['person_wrong', 'person_id'];
+    const st = [db.prepare(`DELETE FROM ${t} WHERE student_id=?`).bind(me.id)];
+    for (const id of ids) st.push(db.prepare(`INSERT OR IGNORE INTO ${t}(student_id,${c}) VALUES(?,?)`).bind(me.id, id));
     await db.batch(st);
     return json({ ok: true });
   }
@@ -185,6 +195,85 @@ function goroInput(b) {
   const al = String(b.al || '').split(/[／\/\n]/).map(s => s.trim()).filter(Boolean).join('／');
   if (al.length > 300) bad('別名が長すぎます');
   return { era, y, ev, g, r, al };
+}
+
+// 生没年・在位の最初の年（並べる順番に使う）。「前4頃〜後30頃」「在位 2世紀中頃」なども読む
+function lifeYear(life) {
+  const m = /(前)?(\d{1,4})(世紀)?/.exec(String(life || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)));
+  if (!m) return null;
+  const v = m[3] ? +m[2] * 100 - 50 : +m[2];
+  return m[1] ? -v : v;
+}
+
+function personInput(b) {
+  const era = String(b.era || ''), r = String(b.r || '');
+  if (!ERAS.includes(era)) bad('時代を選んでください');
+  if (!REGIONS.includes(r)) bad('地域を選んでください');
+  const name = str(b.name, 60, '人物名');
+  const life = str(b.life, 60, '生没年・在位');
+  if (lifeYear(life) === null) bad('生没年・在位には「1769〜1821」「在位 1643〜1715」「前563頃〜前483頃」のように年を入れてください');
+  const role = String(b.role || '').trim();
+  if (role.length > 80) bad('肩書きが長すぎます（80文字まで）');
+  const al = String(b.al || '').split(/[／\/\n]/).map(s => s.trim()).filter(Boolean).join('／');
+  if (al.length > 200) bad('別名が長すぎます');
+  const feats = String(b.feats || '').split('\n').map(s => s.trim()).filter(Boolean);
+  if (!feats.length) bad('主な業績を1つ以上入れてください');
+  if (feats.length > 8) bad('主な業績は8つまでにしてください');
+  if (feats.some(f => f.length > 150)) bad('業績の1行が長すぎます（150文字まで）');
+  const url = (v, name) => {
+    const u = String(v || '').trim();
+    if (u && (!/^https:\/\/\S+$/.test(u) || u.length > 500)) bad(`${name}は https:// で始まるアドレスにしてください`);
+    return u;
+  };
+  const img = url(b.img, '画像のアドレス'), img_page = url(b.img_page, '出典ページのアドレス');
+  const img_credit = String(b.img_credit || '').trim();
+  if (img_credit.length > 200) bad('画像の出典表示が長すぎます（200文字まで）');
+  if (img && !img_credit) bad('画像を使うときは、作者・ライセンスの表示を入れてください');
+  return { era, r, name, al, life, role, feats: feats.join('\n'), img, img_credit, img_page };
+}
+
+// ---- 人物の画像を Wikipedia（Wikimedia Commons）から探す ----
+// 日本語版 Wikipedia の記事の代表画像（自由に使える画像だけが選ばれる）を探し、Commons から作者とライセンスを読む。
+const JA_API = 'https://ja.wikipedia.org/w/api.php', COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
+async function wiki(base, params) {
+  const u = new URL(base);
+  for (const [k, v] of Object.entries({ format: 'json', formatversion: '2', ...params })) u.searchParams.set(k, v);
+  const r = await fetch(u, { headers: { 'user-agent': 'sekaishi-goro-app/1.0 (study app for students)', accept: 'application/json' } });
+  if (!r.ok) throw new HttpError(502, 'Wikipedia に問い合わせられませんでした（' + r.status + '）');
+  return r.json();
+}
+const untag = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+
+async function findImage(name, al) {
+  const names = [name, ...String(al || '').split('／')].map(s => s.trim()).filter(Boolean);
+  const titles = [...new Set(names.flatMap(n => [n.replace(/＝/g, '・'), n]))].slice(0, 8);
+  const j = await wiki(JA_API, { action: 'query', prop: 'pageimages', piprop: 'name', redirects: '1', titles: titles.join('|') });
+  const q = j.query || {}, to = new Map();
+  for (const x of [...(q.normalized || []), ...(q.redirects || [])]) to.set(x.from, x.to);
+  const fin = t => { for (let i = 0; i < 3 && to.has(t); i++) t = to.get(t); return t; };
+  let file = null, title = null;
+  for (const t of titles) {
+    const pg = (q.pages || []).find(p => p.title === fin(t));
+    if (pg && pg.pageimage) { file = pg.pageimage; title = pg.title; break; }
+  }
+  if (!file) {
+    // 記事名が合わないときは検索で一番上の記事を使う（ちがう人のこともあるので、管理者が確かめる）
+    const s = await wiki(JA_API, { action: 'query', generator: 'search', gsrsearch: name.replace(/＝/g, '・'), gsrlimit: '1', prop: 'pageimages', piprop: 'name' });
+    const pg = ((s.query || {}).pages || [])[0];
+    if (pg && pg.pageimage) { file = pg.pageimage; title = pg.title; }
+  }
+  if (!file) return null;
+  const info = async api => {
+    const r = await wiki(api, { action: 'query', titles: 'File:' + file, prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '480' });
+    const pg = ((r.query || {}).pages || [])[0];
+    return pg && pg.imageinfo && pg.imageinfo[0];
+  };
+  const ii = (await info(COMMONS_API)) || (await info(JA_API));
+  if (!ii) return null;
+  const md = ii.extmetadata || {};
+  const artist = untag(md.Artist && md.Artist.value).slice(0, 80) || '作者不明';
+  const lic = untag(md.LicenseShortName && md.LicenseShortName.value).slice(0, 60);
+  return { img: ii.thumburl || ii.url, img_page: ii.descriptionurl || '', img_credit: `${artist}${lic ? '／' + lic : ''}（Wikimedia Commons）`.slice(0, 200), title };
 }
 
 function chapterInput(b) {
@@ -242,15 +331,17 @@ async function adminApi(req, env, path, email) {
   // ---- 利用状況 ----
   if (path === 'stats' && m === 'GET') {
     const d7 = now - 7 * 864e5, d30 = now - 30 * 864e5;
-    const [tot, week, days, modes, hard] = await db.batch([
-      db.prepare(`SELECT (SELECT COUNT(*) FROM students) students, (SELECT COUNT(*) FROM students WHERE disabled=0) active_accounts, (SELECT COUNT(*) FROM answers) answers`),
-      db.prepare(`SELECT COUNT(DISTINCT student_id) users, COUNT(*) n, COALESCE(SUM(ok),0) ok FROM answers WHERE at>?`).bind(d7),
-      db.prepare(`SELECT CAST((at+32400000)/86400000 AS INTEGER) day, COUNT(*) n, COUNT(DISTINCT student_id) users FROM answers WHERE at>? GROUP BY day ORDER BY day`).bind(now - 14 * 864e5),
-      db.prepare(`SELECT mode, COUNT(*) n, SUM(ok) ok FROM answers WHERE at>? GROUP BY mode ORDER BY n DESC`).bind(d30),
+    const [tot, week, days, modes, hard, hardP] = await db.batch([
+      db.prepare(`SELECT (SELECT COUNT(*) FROM students) students, (SELECT COUNT(*) FROM students WHERE disabled=0) active_accounts, (SELECT COUNT(*) FROM all_answers) answers`),
+      db.prepare(`SELECT COUNT(DISTINCT student_id) users, COUNT(*) n, COALESCE(SUM(ok),0) ok FROM all_answers WHERE at>?`).bind(d7),
+      db.prepare(`SELECT CAST((at+32400000)/86400000 AS INTEGER) day, COUNT(*) n, COUNT(DISTINCT student_id) users FROM all_answers WHERE at>? GROUP BY day ORDER BY day`).bind(now - 14 * 864e5),
+      db.prepare(`SELECT mode, COUNT(*) n, SUM(ok) ok FROM all_answers WHERE at>? GROUP BY mode ORDER BY n DESC`).bind(d30),
       db.prepare(`SELECT a.goro_id id, g.y, g.ev, g.r, COUNT(*) n, SUM(a.ok) ok FROM answers a JOIN goro g ON g.id=a.goro_id
                   WHERE a.at>? GROUP BY a.goro_id HAVING n>=3 ORDER BY (n-ok)*1.0/n DESC, n DESC LIMIT 20`).bind(d30),
+      db.prepare(`SELECT a.person_id id, p.name, p.life, p.r, COUNT(*) n, SUM(a.ok) ok FROM person_answers a JOIN people p ON p.id=a.person_id
+                  WHERE a.at>? GROUP BY a.person_id HAVING n>=3 ORDER BY (n-ok)*1.0/n DESC, n DESC LIMIT 20`).bind(d30),
     ]);
-    return json({ total: tot.results[0], week: week.results[0], days: days.results, modes: modes.results, hard: hard.results });
+    return json({ total: tot.results[0], week: week.results[0], days: days.results, modes: modes.results, hard: hard.results, hardPeople: hardP.results });
   }
 
   // ---- 生徒アカウント ----
@@ -258,10 +349,10 @@ async function adminApi(req, env, path, email) {
     const d7 = now - 7 * 864e5;
     const { results } = await db.prepare(
       `SELECT s.id, s.login, s.name, s.disabled, s.created_at, s.last_seen,
-        (SELECT COUNT(*) FROM answers a WHERE a.student_id=s.id) n,
-        (SELECT COALESCE(SUM(ok),0) FROM answers a WHERE a.student_id=s.id) ok,
-        (SELECT COUNT(*) FROM answers a WHERE a.student_id=s.id AND a.at>?) n7,
-        (SELECT COUNT(*) FROM wrong w WHERE w.student_id=s.id) wrong
+        (SELECT COUNT(*) FROM all_answers a WHERE a.student_id=s.id) n,
+        (SELECT COALESCE(SUM(ok),0) FROM all_answers a WHERE a.student_id=s.id) ok,
+        (SELECT COUNT(*) FROM all_answers a WHERE a.student_id=s.id AND a.at>?) n7,
+        (SELECT COUNT(*) FROM wrong w WHERE w.student_id=s.id) + (SELECT COUNT(*) FROM person_wrong w WHERE w.student_id=s.id) wrong
        FROM students s ORDER BY s.login`
     ).bind(d7).all();
     return json({ students: results });
@@ -304,14 +395,15 @@ async function adminApi(req, env, path, email) {
     }
     if (m === 'GET') {
       const d30 = now - 30 * 864e5;
-      const [modes, weak, wrong, recent] = await db.batch([
-        db.prepare(`SELECT mode, COUNT(*) n, SUM(ok) ok FROM answers WHERE student_id=? GROUP BY mode ORDER BY n DESC`).bind(id),
+      const [modes, weak, wrong, recent, pwrong] = await db.batch([
+        db.prepare(`SELECT mode, COUNT(*) n, SUM(ok) ok FROM all_answers WHERE student_id=? GROUP BY mode ORDER BY n DESC`).bind(id),
         db.prepare(`SELECT g.id, g.y, g.ev, g.r, COUNT(*) n, SUM(a.ok) ok FROM answers a JOIN goro g ON g.id=a.goro_id
                     WHERE a.student_id=? GROUP BY a.goro_id HAVING n-ok>0 ORDER BY (n-ok) DESC, (n-ok)*1.0/n DESC LIMIT 15`).bind(id),
         db.prepare(`SELECT g.id, g.y, g.ev, g.r FROM wrong w JOIN goro g ON g.id=w.goro_id WHERE w.student_id=? ORDER BY g.id`).bind(id),
-        db.prepare(`SELECT CAST((at+32400000)/86400000 AS INTEGER) day, COUNT(*) n, SUM(ok) ok FROM answers WHERE student_id=? AND at>? GROUP BY day ORDER BY day`).bind(id, d30),
+        db.prepare(`SELECT CAST((at+32400000)/86400000 AS INTEGER) day, COUNT(*) n, SUM(ok) ok FROM all_answers WHERE student_id=? AND at>? GROUP BY day ORDER BY day`).bind(id, d30),
+        db.prepare(`SELECT p.id, p.name, p.life FROM person_wrong w JOIN people p ON p.id=w.person_id WHERE w.student_id=? ORDER BY p.id`).bind(id),
       ]);
-      return json({ student: s, modes: modes.results, weak: weak.results, wrong: wrong.results, days: recent.results });
+      return json({ student: s, modes: modes.results, weak: weak.results, wrong: wrong.results, personWrong: pwrong.results, days: recent.results });
     }
     if (m === 'PATCH') {
       const b = await body(req);
@@ -323,7 +415,7 @@ async function adminApi(req, env, path, email) {
       return json({ ok: true });
     }
     if (m === 'DELETE') {
-      await db.batch(['sessions', 'answers', 'wrong'].map(t => db.prepare(`DELETE FROM ${t} WHERE student_id=?`).bind(id))
+      await db.batch(['sessions', 'answers', 'wrong', 'person_answers', 'person_wrong'].map(t => db.prepare(`DELETE FROM ${t} WHERE student_id=?`).bind(id))
         .concat(db.prepare(`DELETE FROM students WHERE id=?`).bind(id)));
       return json({ ok: true });
     }
@@ -361,6 +453,67 @@ async function adminApi(req, env, path, email) {
         db.prepare(`DELETE FROM goro WHERE id=?`).bind(id),
         db.prepare(`DELETE FROM wrong WHERE goro_id=?`).bind(id),
         db.prepare(`DELETE FROM answers WHERE goro_id=?`).bind(id),
+        bumpDataVer(db),
+      ]);
+      return json({ ok: true });
+    }
+  }
+
+  // ---- 人物 ----
+  if (path === 'people' && m === 'GET') {
+    const { results } = await db.prepare(
+      `SELECT p.*, (SELECT COUNT(*) FROM person_answers a WHERE a.person_id=p.id) n, (SELECT COALESCE(SUM(ok),0) FROM person_answers a WHERE a.person_id=p.id) ok FROM people p`
+    ).all();
+    return json({ people: results });
+  }
+  if (path === 'people' && m === 'POST') {
+    const x = personInput(await body(req));
+    // key は作ったときの名前。同じ名前の人がいたら番号をつけて区別する
+    let key = x.name;
+    for (let i = 2; await db.prepare(`SELECT 1 FROM people WHERE key=?`).bind(key).first(); i++) key = `${x.name}#${i}`;
+    const [r] = await db.batch([
+      db.prepare(`INSERT INTO people(key,era,r,name,al,life,role,feats,img,img_credit,img_page,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`).bind(key, x.era, x.r, x.name, x.al, x.life, x.role, x.feats, x.img, x.img_credit, x.img_page, now),
+      bumpDataVer(db),
+    ]);
+    return json({ id: r.results[0].id });
+  }
+  // 画像のない人物の画像をまとめて探して保存する（Worker から外へ出せるリクエスト数に限りがあるので、1回に8人まで）
+  if (path === 'people-images' && m === 'POST') {
+    const b = await body(req);
+    const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).filter(Number.isInteger))].slice(0, 8);
+    const out = [], st = [];
+    for (const pid of ids) {
+      const p = await db.prepare(`SELECT id,name,al,img FROM people WHERE id=?`).bind(pid).first();
+      if (!p || p.img) continue;
+      const f = await findImage(p.name, p.al).catch(() => null);
+      out.push({ id: p.id, name: p.name, found: !!f, title: f && f.title });
+      if (f) st.push(db.prepare(`UPDATE people SET img=?,img_credit=?,img_page=?,updated_at=? WHERE id=? AND img=''`).bind(f.img, f.img_credit, f.img_page, now, p.id));
+    }
+    if (st.length) await db.batch(st.concat(bumpDataVer(db)));
+    return json({ results: out });
+  }
+  // 1人分の候補を探すだけ（保存はしない。編集画面で確かめてから保存する）
+  if (path === 'people-find-image' && m === 'POST') {
+    const b = await body(req);
+    const f = await findImage(str(b.name, 60, '人物名'), b.al);
+    if (!f) return fail(404, 'Wikipedia の記事に使える画像が見つかりませんでした。画像のアドレスを自分で入れることもできます');
+    return json(f);
+  }
+  if (seg[0] === 'people' && id !== null) {
+    if (m === 'PUT') {
+      const x = personInput(await body(req));
+      const r = await db.batch([
+        db.prepare(`UPDATE people SET era=?,r=?,name=?,al=?,life=?,role=?,feats=?,img=?,img_credit=?,img_page=?,updated_at=? WHERE id=?`).bind(x.era, x.r, x.name, x.al, x.life, x.role, x.feats, x.img, x.img_credit, x.img_page, now, id),
+        bumpDataVer(db),
+      ]);
+      if (!r[0].meta.changes) return fail(404, 'その人物は見つかりません');
+      return json({ ok: true });
+    }
+    if (m === 'DELETE') {
+      await db.batch([
+        db.prepare(`DELETE FROM people WHERE id=?`).bind(id),
+        db.prepare(`DELETE FROM person_wrong WHERE person_id=?`).bind(id),
+        db.prepare(`DELETE FROM person_answers WHERE person_id=?`).bind(id),
         bumpDataVer(db),
       ]);
       return json({ ok: true });

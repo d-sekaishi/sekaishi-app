@@ -101,6 +101,11 @@ dialog.wide{width:min(900px,96vw)}
 .pw{font:700 16px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:22px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.35);z-index:10}
 #toast[hidden]{display:none}
+.pimgbox{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:start;padding:12px;border:1.5px solid var(--rule);border-radius:10px}
+.pimgbox .ph{width:120px;height:150px;border-radius:8px;background:#efe9d8;display:grid;place-items:center;overflow:hidden;color:var(--ink2);font-size:12px;text-align:center}
+.pimgbox .ph img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.pth{width:40px;height:50px;object-fit:cover;object-position:center 20%;border-radius:5px;background:#efe9d8;display:block}
+@media(max-width:520px){.pimgbox{grid-template-columns:1fr}}
 .switch{display:flex;gap:10px;align-items:flex-start;font-weight:700}
 .switch input{width:22px;height:22px;margin-top:2px;flex:none}
 .switch small{display:block;font-weight:400;color:var(--ink2)}
@@ -114,6 +119,7 @@ dialog.wide{width:min(900px,96vw)}
   <button role="tab" data-tab="stats" aria-selected="true">利用状況</button>
   <button role="tab" data-tab="students" aria-selected="false">生徒アカウント</button>
   <button role="tab" data-tab="goro" aria-selected="false">ゴロ</button>
+  <button role="tab" data-tab="people" aria-selected="false">人物</button>
   <button role="tab" data-tab="tl" aria-selected="false">年表</button>
   <button role="tab" data-tab="settings" aria-selected="false">お知らせ・設定</button>
 </nav>
@@ -130,6 +136,11 @@ dialog.wide{width:min(900px,96vw)}
     <h2>まちがいが多い問題</h2>
     <p class="hint">この30日間に3回以上出題された問題のうち、まちがえた割合が高い順です。</p>
     <div class="scroll"><table class="t"><thead><tr><th>年号</th><th>出来事</th><th class="num">出題</th><th class="num">正解率</th></tr></thead><tbody id="hard"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <h2>覚えにくい人物</h2>
+    <p class="hint">人物カードで、この30日間に3回以上出た人物のうち、「まだ覚えていない」を押された割合が高い順です。</p>
+    <div class="scroll"><table class="t"><thead><tr><th>人物</th><th>生没年・在位</th><th class="num">出題</th><th class="num">覚えた割合</th></tr></thead><tbody id="hardp"></tbody></table></div>
   </div>
   <div class="panel">
     <h2>モードごとの解答数</h2>
@@ -164,6 +175,23 @@ dialog.wide{width:min(900px,96vw)}
       <button class="btn" id="g-add" style="margin-left:auto">ゴロを追加</button>
     </div>
     <div class="scroll" style="max-height:70vh"><table class="t"><thead><tr><th>年号</th><th>時代</th><th>地域</th><th>出来事</th><th>ゴロ</th><th class="num">正解率</th></tr></thead><tbody id="g-list"></tbody></table></div>
+  </div>
+</section>
+
+<section id="tab-people" hidden>
+  <div class="panel">
+    <h2>人物</h2>
+    <p class="hint">生徒用アプリの「人物カード」に出る人物です。表に人物名、裏に肩書き・生没年・主な業績が出ます。行を押すと直せます。最初に入っている人物は下書きなので、使っている教科書と照らし合わせてください。</p>
+    <div class="bar-row" style="margin:6px 0 10px">
+      <input type="search" id="p-q" placeholder="人物名・業績で検索">
+      <select id="p-era" aria-label="時代で絞り込み"><option value="">すべての時代</option></select>
+      <select id="p-reg" aria-label="地域で絞り込み"><option value="">すべての地域</option></select>
+      <span class="muted" id="p-n"></span>
+      <button class="btn alt" id="p-imgs" style="margin-left:auto">画像のない人物の画像をまとめて探す</button>
+      <button class="btn" id="p-add">人物を追加</button>
+    </div>
+    <p class="hint" id="p-imgmsg">肖像画・銅像などの画像は、Wikipedia の記事の画像（Wikimedia Commons の自由に使える画像）から探し、作者とライセンスもいっしょに保存します。ちがう人の画像や、肖像でない画像（署名・紋章など）が選ばれることもあるので、一覧の小さな画像で確かめてください。</p>
+    <div class="scroll" style="max-height:70vh"><table class="t"><thead><tr><th>画像</th><th>生没年・在位</th><th>時代</th><th>地域</th><th>人物</th><th>主な業績</th><th class="num">覚えた割合</th></tr></thead><tbody id="p-list"></tbody></table></div>
   </div>
 </section>
 
@@ -214,7 +242,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmtG=g=>esc(g).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const pct=(ok,n)=>n?Math.round(ok/n*100)+'%':'—';
 const day=ms=>{if(!ms)return '—';const d=new Date(ms);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
-const MODE={card:'暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
+const MODE={card:'暗記カード',person:'人物カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
 let META={eras:[],regions:[]};
 
 async function api(path,opt={}){
@@ -267,6 +295,7 @@ async function loadStats(){
     `<div class="xax">${days.map((d,i)=>`<span>${i%2?'':lab(d.d)}</span>`).join('')}</div></div>`
     :'<p class="empty">まだ記録がありません。生徒がログインして問題を解くと、ここに出ます。</p>';
   $('#hard').innerHTML=s.hard.length?s.hard.map(h=>`<tr><td class="num" style="text-align:left">${esc(h.y)}年</td><td><span class="tag">${esc(h.r)}</span> ${esc(h.ev)}</td><td class="num">${h.n}</td><td class="num">${pct(h.ok,h.n)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">まだ記録がありません</td></tr>';
+  $('#hardp').innerHTML=s.hardPeople&&s.hardPeople.length?s.hardPeople.map(h=>`<tr><td><span class="tag">${esc(h.r)}</span> ${esc(h.name)}</td><td>${esc(h.life)}</td><td class="num">${h.n}</td><td class="num">${pct(h.ok,h.n)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">まだ記録がありません</td></tr>';
   $('#modes').innerHTML=s.modes.length?s.modes.map(m=>`<tr><td>${esc(MODE[m.mode]||m.mode)}</td><td class="num">${m.n}</td><td class="num">${pct(m.ok,m.n)}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">まだ記録がありません</td></tr>';
 }
 
@@ -304,9 +333,10 @@ async function studentDetail(id){
   const d=await api('students/'+id),s=d.student;
   const n=d.modes.reduce((a,m)=>a+m.n,0),ok=d.modes.reduce((a,m)=>a+m.ok,0);
   open(`<h2>${esc(s.name)}<span class="muted" style="font-size:15px">（${esc(s.login)}）</span></h2>
-    <div class="kpis" style="margin:0"><div class="kpi"><div class="l">全解答</div><div class="v">${n}</div><div class="s">正解率 ${pct(ok,n)}</div></div><div class="kpi"><div class="l">最後に使った日</div><div class="v" style="font-size:22px">${day(s.last_seen)}</div><div class="s">作成 ${day(s.created_at)}</div></div><div class="kpi"><div class="l">まだ覚えていない</div><div class="v">${d.wrong.length}</div><div class="s">問</div></div></div>
+    <div class="kpis" style="margin:0"><div class="kpi"><div class="l">全解答</div><div class="v">${n}</div><div class="s">正解率 ${pct(ok,n)}</div></div><div class="kpi"><div class="l">最後に使った日</div><div class="v" style="font-size:22px">${day(s.last_seen)}</div><div class="s">作成 ${day(s.created_at)}</div></div><div class="kpi"><div class="l">まだ覚えていない</div><div class="v">${d.wrong.length}</div><div class="s">問${d.personWrong.length?`・人物 ${d.personWrong.length}人`:''}</div></div></div>
     ${d.weak.length?`<div><h3 style="margin:4px 0">よくまちがえる問題</h3><div class="scroll" style="max-height:220px"><table class="t"><tbody>${d.weak.map(w=>`<tr><td>${esc(w.y)}年</td><td>${esc(w.ev)}</td><td class="num">${w.n-w.ok}回まちがい / ${w.n}回</td></tr>`).join('')}</tbody></table></div></div>`:''}
     ${d.wrong.length?`<details><summary>「まだ覚えていない」リスト（${d.wrong.length}問）</summary><ul>${d.wrong.map(w=>`<li>${esc(w.y)}年 ${esc(w.ev)}</li>`).join('')}</ul></details>`:''}
+    ${d.personWrong.length?`<details><summary>「まだ覚えていない」人物（${d.personWrong.length}人）</summary><ul>${d.personWrong.map(w=>`<li>${esc(w.name)}（${esc(w.life)}）</li>`).join('')}</ul></details>`:''}
     ${d.modes.length?`<details><summary>モードごとの解答数</summary><table class="t"><tbody>${d.modes.map(m=>`<tr><td>${esc(MODE[m.mode]||m.mode)}</td><td class="num">${m.n}問</td><td class="num">${pct(m.ok,m.n)}</td></tr>`).join('')}</tbody></table></details>`:''}
     <label class="f">名前<input id="sd-name" value="${esc(s.name)}" maxlength="40"></label>
     <p class="err"></p>
@@ -357,6 +387,74 @@ function editGoro(g){
 $('#g-add').onclick=()=>editGoro(null);
 $('#g-list').addEventListener('click',e=>{const r=e.target.closest('[data-g]');if(r)editGoro(GORO.find(g=>g.id===+r.dataset.g))});
 $('#g-list').addEventListener('keydown',e=>{const r=e.target.closest('[data-g]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();editGoro(GORO.find(g=>g.id===+r.dataset.g))}});
+
+/* ---------- 人物 ---------- */
+let PEO=[];
+const lv=t=>{const m=/(前)?(\d{1,4})(世紀)?/.exec(t||'');if(!m)return 0;const v=m[3]?+m[2]*100-50:+m[2];return m[1]?-v:v};
+async function loadPeople(){PEO=(await api('people')).people.sort((a,b)=>lv(a.life)-lv(b.life)||a.id-b.id);drawPeople()}
+function drawPeople(){
+  const q=$('#p-q').value.trim(),e=$('#p-era').value,r=$('#p-reg').value;
+  const rows=PEO.filter(p=>(!e||p.era===e)&&(!r||p.r===r)&&(!q||(p.name+p.al+p.life+p.role+p.feats).includes(q)));
+  $('#p-n').textContent=`${rows.length} / ${PEO.length}人`;
+  $('#p-list').innerHTML=rows.length?rows.map(p=>`<tr class="click" data-p="${p.id}" tabindex="0"><td>${p.img?`<img class="pth" src="${esc(p.img)}" alt="" loading="lazy">`:'<span class="muted">なし</span>'}</td><td style="white-space:nowrap">${esc(p.life)}</td><td>${esc(p.era)}</td><td><span class="tag">${esc(p.r)}</span></td><td><b>${esc(p.name)}</b><br><small class="muted">${esc(p.role)}</small></td><td>${p.feats.split('\n').map(esc).join('<br>')}</td><td class="num">${p.n?pct(p.ok,p.n)+`<br><small class="muted">${p.n}回</small>`:'—'}</td></tr>`).join(''):`<tr><td colspan="7" class="empty">${PEO.length?'見つかりませんでした':'まだ人物がいません。「人物を追加」から足せます。'}</td></tr>`;
+}
+['#p-q','#p-era','#p-reg'].forEach(s=>$(s).addEventListener('input',drawPeople));
+function editPerson(p){
+  const isNew=!p;p=p||{era:'',r:'',name:'',al:'',life:'',role:'',feats:'',img:'',img_credit:'',img_page:''};
+  const opts=(list,v)=>'<option value="">選んでください</option>'+list.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+  open(`<h2>${isNew?'人物を追加':'人物を直す'}</h2>
+    <div class="grid2"><label class="f">人物名<input id="pe-name" value="${esc(p.name)}" maxlength="60"></label>
+    <label class="f">時代<small>おもに活躍した時代</small><select id="pe-era">${opts(META.eras,p.era)}</select></label>
+    <label class="f">地域<select id="pe-r">${opts(META.regions,p.r)}</select></label></div>
+    <div class="grid2"><label class="f">生没年・在位<small>1769〜1821 / 在位 1643〜1715 / 前563頃〜前483頃。最初の年の順に並びます</small><input id="pe-life" value="${esc(p.life)}" maxlength="60"></label>
+    <label class="f">肩書き<small>例：フランス王（ブルボン朝）</small><input id="pe-role" value="${esc(p.role)}" maxlength="80"></label></div>
+    <label class="f">主な業績<small>1行に1つ、8つまで。カードの裏にこの順で出ます。</small><textarea id="pe-feats" style="min-height:130px">${esc(p.feats)}</textarea></label>
+    <label class="f">別名（なくてもよい）<small>／で区切ります。人物名か別名が出来事名に入っているゴロは、カードの裏に「かかわる年号ゴロ」として出ます（名前のすぐあとに数字や＝、カタカナが続くものは別のものとみなします）。</small><input id="pe-al" value="${esc(p.al)}"></label>
+    <div class="pimgbox"><div class="ph" id="pe-ph"></div><div style="display:grid;gap:8px">
+      <b>画像（肖像画・銅像・写真など）</b>
+      <div class="bar-row"><button class="btn alt sm" id="pe-find" type="button">Wikipedia から探す</button><button class="btn alt sm" id="pe-noimg" type="button">画像を外す</button><span class="muted" id="pe-fmsg" style="font-size:13px"></span></div>
+      <label class="f">画像のアドレス<input id="pe-img" value="${esc(p.img)}" placeholder="https://upload.wikimedia.org/…"></label>
+      <label class="f">作者・ライセンスの表示<small>カードの画像の下に出ます。画像を使うときは必ず入れてください。</small><input id="pe-credit" value="${esc(p.img_credit)}" maxlength="200"></label>
+      <label class="f">出典ページ<input id="pe-page" value="${esc(p.img_page)}"></label>
+    </div></div>
+    ${isNew?'':'<p class="hint" style="margin:0">人物名を直しても、生徒の「まだ覚えていない」リストや記録はそのまま引き継がれます。</p>'}
+    <p class="err"></p>
+    <div class="act">${isNew?'':'<button class="btn red left" id="pe-del">削除</button>'}<button class="btn alt" id="pe-cancel">やめる</button><button class="btn" id="pe-save">保存</button></div>`,true);
+  const ph=()=>{const u=$('#pe-img').value.trim();$('#pe-ph').innerHTML=u?`<img src="${esc(u)}" alt="">`:'画像なし'};
+  ph();$('#pe-img').addEventListener('input',ph);
+  $('#pe-noimg').onclick=()=>{$('#pe-img').value=$('#pe-credit').value=$('#pe-page').value='';ph()};
+  $('#pe-find').onclick=e=>busy(e.target,async()=>{
+    $('#pe-fmsg').textContent='探しています…';
+    try{const f=await send('people-find-image','POST',{name:$('#pe-name').value,al:$('#pe-al').value});
+      $('#pe-img').value=f.img;$('#pe-credit').value=f.img_credit;$('#pe-page').value=f.img_page;ph();
+      $('#pe-fmsg').textContent=`記事「${f.title}」の画像です。合っていれば保存してください`;
+    }catch(er){$('#pe-fmsg').textContent='';throw er}
+  });
+  $('#pe-cancel').onclick=close;
+  $('#pe-save').onclick=e=>busy(e.target,async()=>{
+    const data={name:$('#pe-name').value,era:$('#pe-era').value,r:$('#pe-r').value,life:$('#pe-life').value,role:$('#pe-role').value,feats:$('#pe-feats').value,al:$('#pe-al').value,img:$('#pe-img').value,img_credit:$('#pe-credit').value,img_page:$('#pe-page').value};
+    if(isNew)await send('people','POST',data);else await send('people/'+p.id,'PUT',data);
+    toast('保存しました');close();loadPeople();
+  });
+  if(!isNew)$('#pe-del').onclick=e=>{if(!confirm(`「${p.name}」を削除します。生徒の記録からも消えます。よろしいですか？`))return;busy(e.target,async()=>{await send('people/'+p.id,'DELETE');toast('削除しました');close();loadPeople()})};
+}
+$('#p-add').onclick=()=>editPerson(null);
+$('#p-imgs').onclick=async e=>{
+  const b=e.target,todo=PEO.filter(p=>!p.img).map(p=>p.id),msg=$('#p-imgmsg');
+  if(!todo.length){toast('画像のない人物はいません');return}
+  b.disabled=true;let found=0;const miss=[];
+  try{
+    for(let i=0;i<todo.length;i+=8){
+      msg.textContent=`画像を探しています…（${Math.min(i+8,todo.length)} / ${todo.length}人）`;
+      const r=await send('people-images','POST',{ids:todo.slice(i,i+8)});
+      r.results.forEach(x=>x.found?found++:miss.push(x.name));
+    }
+    msg.textContent=`${found}人の画像が見つかりました。`+(miss.length?`見つからなかった人：${miss.join('、')}（行を押して、画像のアドレスを自分で入れることもできます）`:'')+'　ちがう人や肖像でない画像がないか、一覧で確かめてください。';
+  }catch(er){msg.textContent=er.message}
+  b.disabled=false;loadPeople();
+};
+$('#p-list').addEventListener('click',e=>{const r=e.target.closest('[data-p]');if(r)editPerson(PEO.find(p=>p.id===+r.dataset.p))});
+$('#p-list').addEventListener('keydown',e=>{const r=e.target.closest('[data-p]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();editPerson(PEO.find(p=>p.id===+r.dataset.p))}});
 
 /* ---------- 年表 ---------- */
 const TLS={chs:[],sel:0,data:null,dirty:false};
@@ -519,7 +617,7 @@ $('#set-save').onclick=async e=>{
   b.disabled=false;
 };
 
-const LOAD={stats:loadStats,students:loadStudents,goro:loadGoro,tl:()=>loadTl(false),settings:loadSettings};
+const LOAD={stats:loadStats,students:loadStudents,goro:loadGoro,people:loadPeople,tl:()=>loadTl(false),settings:loadSettings};
 (async()=>{
   try{
     META=await api('me');
@@ -527,6 +625,8 @@ const LOAD={stats:loadStats,students:loadStudents,goro:loadGoro,tl:()=>loadTl(fa
     if(META.mode==='password'){const b=document.createElement('button');b.className='btn alt sm';b.style.cssText='margin-left:10px;color:var(--chalk);border-color:var(--chalk2)';b.textContent='ログアウト';b.onclick=async()=>{await fetch('/admin/logout',{method:'POST',headers:{'x-goro':'1'}}).catch(()=>{});location.href='/admin/login'};$('.who').append(b)}
     $('#g-era').insertAdjacentHTML('beforeend',META.eras.map(e=>`<option>${esc(e)}</option>`).join(''));
     $('#g-reg').insertAdjacentHTML('beforeend',META.regions.map(e=>`<option>${esc(e)}</option>`).join(''));
+    $('#p-era').insertAdjacentHTML('beforeend',META.eras.map(e=>`<option>${esc(e)}</option>`).join(''));
+    $('#p-reg').insertAdjacentHTML('beforeend',META.regions.map(e=>`<option>${esc(e)}</option>`).join(''));
   }catch(e){toast(e.message)}
   const h=location.hash.slice(1);
   show(LOAD[h]?h:'stats');

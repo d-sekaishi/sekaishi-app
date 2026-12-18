@@ -1,6 +1,7 @@
 // データベース（D1）の表づくりと初期データの投入。
 // マイグレーションのコマンドを打たなくて済むよう、Worker が起動したときに自分で表を作る。
 import { GORO, TIMELINE } from './seed-data.js';
+import { PEOPLE } from './seed-people.js';
 
 export const ERAS = ['古代', '中世', '近世', '近代', '現代'];
 export const REGIONS = ['東アジア', '東南アジア', '南アジア', '西アジア', 'アフリカ', 'ヨーロッパ', '南北アメリカ', '世界', '中央アジア'];
@@ -32,6 +33,28 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS answers_at ON answers(at)`,
   `CREATE TABLE IF NOT EXISTS admin_sessions(token TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS wrong(student_id INTEGER NOT NULL, goro_id INTEGER NOT NULL, PRIMARY KEY(student_id, goro_id))`,
+  // 人物カード
+  `CREATE TABLE IF NOT EXISTS people(
+    id INTEGER PRIMARY KEY,
+    key TEXT NOT NULL UNIQUE,        -- 作ったときの人物名。あとで名前を直しても変えない（復習リストの目印）
+    era TEXT NOT NULL, r TEXT NOT NULL, name TEXT NOT NULL,
+    al TEXT NOT NULL DEFAULT '',     -- 別名（／区切り）。出来事名にこれが入っているゴロをカードに出す
+    life TEXT NOT NULL,              -- 生没年・在位（並べる順番もここの最初の年で決める）
+    role TEXT NOT NULL DEFAULT '',   -- 肩書き
+    feats TEXT NOT NULL DEFAULT '',  -- 主な業績（1行に1つ）
+    img TEXT NOT NULL DEFAULT '',        -- 肖像画・銅像などの画像の URL（ふつうは Wikimedia Commons）
+    img_credit TEXT NOT NULL DEFAULT '', -- 画像の作者・ライセンスの表示
+    img_page TEXT NOT NULL DEFAULT '',   -- 画像の出典ページ
+    updated_at INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS person_answers(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, person_id INTEGER NOT NULL, ok INTEGER NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS person_answers_student ON person_answers(student_id, at)`,
+  `CREATE INDEX IF NOT EXISTS person_answers_person ON person_answers(person_id)`,
+  `CREATE INDEX IF NOT EXISTS person_answers_at ON person_answers(at)`,
+  `CREATE TABLE IF NOT EXISTS person_wrong(student_id INTEGER NOT NULL, person_id INTEGER NOT NULL, PRIMARY KEY(student_id, person_id))`,
+  // 利用状況の集計用：ゴロの解答と人物カードの解答をまとめて見る
+  `CREATE VIEW IF NOT EXISTS all_answers AS
+    SELECT student_id, ok, mode, at FROM answers
+    UNION ALL SELECT student_id, ok, 'person' AS mode, at FROM person_answers`,
 ];
 
 export const keyOf = (y, ev) => y.replace(/頃$/, '') + '|' + ev;
@@ -45,7 +68,25 @@ export function ensureDb(env) {
 async function init(db) {
   await db.batch(SCHEMA.map(s => db.prepare(s)));
   const seeded = await db.prepare(`SELECT v FROM settings WHERE k='seeded'`).first('v');
-  if (seeded) return;
+  if (!seeded) await seedFirst(db);
+  const seededPeople = await db.prepare(`SELECT v FROM settings WHERE k='seeded_people'`).first('v');
+  if (!seededPeople) await seedPeople(db);
+}
+
+// 人物カードは後から足したので、すでに動いている本番にも1回だけ入れる
+async function seedPeople(db) {
+  const now = Date.now();
+  const st = PEOPLE.map(([era, r, name, al, life, role, feats]) =>
+    db.prepare(`INSERT OR IGNORE INTO people(key,era,r,name,al,life,role,feats,updated_at) VALUES(?,?,?,?,?,?,?,?,?)`)
+      .bind(name, era, r, name, al, life, role, feats.join('\n'), now));
+  for (let i = 0; i < st.length; i += 100) await db.batch(st.slice(i, i + 100));
+  await db.batch([
+    db.prepare(`INSERT OR REPLACE INTO settings(k,v) VALUES('seeded_people',?)`).bind(String(now)),
+    bumpDataVer(db),
+  ]);
+}
+
+async function seedFirst(db) {
   const now = Date.now();
   const st = [];
   for (const [era, y, ev, g, r, al] of GORO) {
