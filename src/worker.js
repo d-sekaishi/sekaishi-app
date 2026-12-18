@@ -25,6 +25,10 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     try {
+      if ((p.startsWith('/api/') || p.startsWith('/admin/api/')) && !env.DB) {
+        // プレビューではデータベースをつないでいない
+        return fail(503, 'このアドレス（プレビュー）ではデータベースを使えません');
+      }
       if (p.startsWith('/api/')) {
         if (!sameApp(req)) return fail(403, 'forbidden');
         await ensureDb(env);
