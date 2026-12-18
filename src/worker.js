@@ -3,12 +3,13 @@
 import { ensureDb, getSettings, bumpDataVer, keyOf, ERAS, REGIONS } from './db.js';
 import {
   hashPassword, verifyPassword, newPassword, createSession, clearCookie,
-  currentStudent, endSession, checkAdmin,
+  currentStudent, endSession, checkAdmin, adminMode, adminLogin, adminLogout,
 } from './auth.js';
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
 const fail = (status, message) => json({ error: message }, status);
+const html = (s, status = 200) => new Response(s, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 const bad = msg => { throw new HttpError(400, msg); };
@@ -35,11 +36,30 @@ export default {
         return await studentApi(req, env, p.slice(5));
       }
       if (p === '/admin' || p.startsWith('/admin/')) {
+        if (!env.DB) return html(PAGE('管理者画面は使えません', '<h1>管理者画面は使えません</h1><p>このアドレス（プレビュー）にはデータベースをつないでいないので、管理者画面は開けません。</p>'), 503);
+        await ensureDb(env);
+        // パスワードでのログイン（Cloudflare Access を使わないとき）
+        if (p === '/admin/login' || p === '/admin/logout') {
+          const mode = adminMode(env);
+          if (p === '/admin/logout' && req.method === 'POST') {
+            if (!sameApp(req)) return fail(403, 'forbidden');
+            return json({ ok: true }, 200, { 'set-cookie': await adminLogout(req, env.DB) });
+          }
+          if (mode !== 'password') return Response.redirect(new URL('/admin/', url), 302);
+          if (req.method === 'POST') {
+            if (!sameApp(req)) return fail(403, 'forbidden');
+            const b = await body(req);
+            const r = await adminLogin(env.DB, env, b.password);
+            return r.error ? fail(r.status, r.error) : json({ ok: true }, 200, { 'set-cookie': r.cookie });
+          }
+          return html(LOGIN_PAGE);
+        }
         const a = await checkAdmin(req, env);
         const isApi = p.startsWith('/admin/api/');
         if (a.error) {
           if (isApi) return fail(401, a.error);
-          return new Response(a.error === 'setup' ? SETUP_PAGE : DENIED_PAGE, { status: a.error === 'setup' ? 503 : 403, headers: { 'content-type': 'text/html; charset=utf-8' } });
+          if (a.error === 'password') return Response.redirect(new URL('/admin/login', url), 302);
+          return html(a.error === 'login' ? DENIED_PAGE : a.error === 'short' ? SHORT_PAGE : SETUP_PAGE, a.error === 'login' ? 403 : 503);
         }
         if (!isApi) {
           if (p !== '/admin/') return Response.redirect(new URL('/admin/', url), 302);
@@ -203,7 +223,7 @@ async function adminApi(req, env, path, email) {
   if (id !== null && !Number.isInteger(id)) return fail(404, 'not found');
   const now = Date.now();
 
-  if (path === 'me') return json({ email, eras: ERAS, regions: REGIONS });
+  if (path === 'me') return json({ email, mode: adminMode(env), eras: ERAS, regions: REGIONS });
 
   // ---- 設定・お知らせ ----
   if (path === 'settings') {
@@ -396,5 +416,9 @@ async function adminApi(req, env, path, email) {
 
 const PAGE = (title, body) => `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2b5243;color:#f3f0e6;font:16px/1.7 system-ui,sans-serif}main{max-width:560px;padding:32px 24px}h1{color:#ffd84a;font-size:22px}code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:4px}</style></head><body><main>${body}</main></body></html>`;
-const SETUP_PAGE = PAGE('管理者画面の準備がまだです', `<h1>管理者画面の準備がまだです</h1><p>管理者画面は Cloudflare Access でログインした人だけが開けます。Worker の変数 <code>ACCESS_TEAM_DOMAIN</code> と <code>ACCESS_AUD</code> が設定されるまでは、だれも入れないようにしています。</p><p>設定のしかたは README の「管理者画面」を見てください。</p>`);
+const SETUP_PAGE = PAGE('管理者画面の準備がまだです', `<h1>管理者画面の準備がまだです</h1><p>管理者のパスワードがまだ決まっていないので、だれも入れないようにしています。</p><p>Cloudflare のダッシュボードで、この Worker の「設定（Settings）」→「変数とシークレット（Variables and Secrets）」に、種類「シークレット（Secret）」、名前 <code>ADMIN_PASSWORD</code> で管理者のパスワード（10文字以上）を足してください。</p>`);
+const SHORT_PAGE = PAGE('管理者のパスワードが短すぎます', `<h1>管理者のパスワードが短すぎます</h1><p>シークレット <code>ADMIN_PASSWORD</code> は10文字以上にしてください。短いあいだは、だれも入れないようにしています。</p>`);
+const LOGIN_PAGE = PAGE('管理者ログイン', `<h1>管理者ログイン</h1><form id="f"><label for="pw">管理者のパスワード</label><input id="pw" type="password" autocomplete="current-password" required autofocus><p id="e" role="alert"></p><button>ログイン</button></form>
+<style>form{display:grid;gap:10px}label{font-weight:700}input{min-height:48px;font-size:16px;padding:8px 12px;border-radius:10px;border:0}button{justify-self:start;min-height:48px;padding:10px 24px;border-radius:24px;border:0;background:#ffd84a;color:#1d3a2f;font-weight:700;font-size:16px;cursor:pointer}#e{margin:0;min-height:1.4em;color:#ffb3a8;font-weight:700}</style>
+<script>document.getElementById('f').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button'),m=document.getElementById('e');b.disabled=true;m.textContent='';try{const r=await fetch('/admin/login',{method:'POST',headers:{'x-goro':'1','content-type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});if(r.ok){location.href='/admin/';return}m.textContent=(await r.json().catch(()=>({}))).error||'ログインできませんでした'}catch(x){m.textContent='通信できませんでした'}b.disabled=false}</script>`);
 const DENIED_PAGE = PAGE('管理者画面に入れません', `<h1>管理者画面に入れません</h1><p>Cloudflare Access のログインを確認できませんでした。管理者として登録したメールアドレスでログインし直してください。</p>`);

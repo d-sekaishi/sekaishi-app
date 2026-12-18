@@ -25,15 +25,24 @@
 - 年表：章ごとにマス・行・列を直す、章の追加・削除・並べ替え
 - お知らせ・設定：アプリの上に出すお知らせ、ログインを必須にするかどうか
 
-管理者画面は Cloudflare Access でログインした人だけが開けます。最初に一度だけ、次の設定が必要です。
+管理者画面に入る方法は2つあります。かんたんなのはパスワードです。
 
-1. Cloudflare のダッシュボードで **Zero Trust** を開き（初めてなら無料プランで有効にする）、**Access → Applications → Add an application → Self-hosted** を選ぶ。
-2. 公開するアドレスに、このアプリの `workers.dev` のホスト名（例 `sekaishi-app.<サブドメイン>.workers.dev`）と、パス `admin` を入れる。
-3. ポリシーで「Include → Emails」に管理者のメールアドレスを入れて保存する。
-4. できたアプリケーションの **Application Audience (AUD) Tag** と、Zero Trust の **Settings → Team name**（`<チーム名>.cloudflareaccess.com`）を控える。
-5. `wrangler.jsonc` の `vars` の `ACCESS_AUD` に AUD Tag を、`ACCESS_TEAM_DOMAIN` にチーム名を書いてデプロイする。
+### パスワードで入る（かんたん）
 
-この2つが空のあいだは、管理者画面にはだれも入れません（「準備がまだです」と出ます）。Worker も Access の印（JWT）を自分で確かめているので、Access を通らない道（プレビュー用のアドレスなど）からは入れません。
+1. Cloudflare のダッシュボードで **Workers & Pages → sekaishi-app → Settings（設定）→ Variables and Secrets（変数とシークレット）** を開く。
+2. **Add（追加）** を押し、種類を **Secret（シークレット）**、名前を `ADMIN_PASSWORD`、値を管理者のパスワード（10文字以上）にして保存（Deploy）する。
+3. `https://<アプリのアドレス>/admin/` を開き、そのパスワードでログインする（12時間でログアウトされます）。
+
+パスワードを5回まちがえると、15分間ログインできなくなります。パスワードを変えたいときは、同じ場所でシークレットを書き換えます。
+
+### Cloudflare Access で入る（メールアドレスでログイン）
+
+`wrangler.jsonc` の `ACCESS_TEAM_DOMAIN` と `ACCESS_AUD` を書くと、パスワードの代わりに Cloudflare Access を使います（両方あるときは Access が優先）。
+
+1. **Zero Trust → Access → Applications → Add an application → Self-hosted** で、アプリの `workers.dev` のホスト名とパス `admin` を守るアプリケーションを作り、ポリシーで管理者のメールアドレスだけを許可する。
+2. できたアプリケーションの **Application Audience (AUD) Tag** を `ACCESS_AUD` に、Zero Trust の **Team name** を `ACCESS_TEAM_DOMAIN` に書いてデプロイする。
+
+どちらも設定していないあいだは、管理者画面にはだれも入れません（「準備がまだです」と出ます）。プルリクエストのプレビューにはデータベースをつないでいないので、プレビューでは管理者画面は開けません。
 
 ## 手元で動かす
 
@@ -41,4 +50,4 @@
 npx wrangler dev
 ```
 
-`http://localhost:8787/` で生徒用、`http://localhost:8787/admin/` で管理者画面が開きます。手元では D1 も手元に作られます。管理者画面に Access なしで入るには、`.dev.vars`（git には入れない）に `DEV_ADMIN_EMAIL=自分のメール` と書いておきます。これは localhost からのときだけ効きます。
+`http://localhost:8787/` で生徒用、`http://localhost:8787/admin/` で管理者画面が開きます。手元では D1 も手元に作られます。管理者画面に Access なしで入るには、`.dev.vars`（git には入れない）に `DEV_ADMIN_EMAIL=自分のメール` と書いておきます。これは localhost からのときだけ効きます。パスワードでのログインを試すときは、代わりに `ADMIN_PASSWORD=...` と書きます。
