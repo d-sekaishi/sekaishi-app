@@ -79,7 +79,8 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
     <button class="seg" id="m-card" data-mode="card" aria-pressed="true">暗記カード</button>
     <button class="seg" id="m-year" data-mode="year" aria-pressed="false">出来事→年号</button>
     <button class="seg" id="m-event" data-mode="event" aria-pressed="false">年号→出来事</button>
-    <button class="seg" id="m-sort" data-mode="sort" aria-pressed="false">並べ替え</button>
+    <button class="seg" id="m-sortr" data-mode="sortr" aria-pressed="false">並べ替え（地域ごと）</button>
+    <button class="seg" id="m-sortx" data-mode="sortx" aria-pressed="false">並べ替え（地域をまたぐ）</button>
     <button class="seg" id="m-same" data-mode="same" aria-pressed="false">同時代はどれ？</button>
   </div>
   <div class="row" id="eras"><span class="lab">時代</span></div>
@@ -885,10 +886,13 @@ function makeSame(d){
   st.ans=p;
   return shuffle([p,...pickSpread(far,3,[d,p])]);
 }
-function makeSort(d){
+const isSort=m=>m==='sortr'||m==='sortx';
+function makeSort(d,same){
   for(let W=100;;W*=2){
-    const s=pickSpread(shuffle(DATA.filter(x=>x!==d&&x.v!==d.v&&Math.abs(x.v-d.v)<=W)),3,[d]);
-    if(s.length>=3||W>3000)return shuffle([d,...s.slice(0,3)]);
+    const c=shuffle(DATA.filter(x=>x!==d&&x.v!==d.v&&Math.abs(x.v-d.v)<=W&&(same?x.r===d.r:x.r!==d.r)));
+    const s=[],ys=new Set([d.v]),rs=new Set([d.r]);
+    for(const x of c){if(s.length>=3)break;if(ys.has(x.v)||(!same&&rs.has(x.r)))continue;s.push(x);ys.add(x.v);rs.add(x.r)}
+    if(s.length>=3||W>6000)return shuffle([d,...s]);
   }
 }
 function makeOpts(d){
@@ -908,7 +912,7 @@ function drawTally(s){
   }
   box.innerHTML=h;shown=s;
 }
-const MODE={card:'暗記カード',year:'出来事→年号',event:'年号→出来事',sort:'並べ替え',same:'同時代はどれ？'};
+const MODE={card:'暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
 function syncSum(){
   const e=st.eras.size===ERAS.length?'全時代':st.eras.size?ERAS.filter(x=>st.eras.has(x)).join('・'):'時代なし';
   $('#sum').textContent=`${MODE[st.mode]}・${e}・${st.count?st.count+'問':'全問'}`;
@@ -937,7 +941,7 @@ function start(review){
 function load(){
   st.pick=null;st.sel=[];st.checked=false;
   if(st.i>=st.q.length)st.done=true;
-  else{const d=st.q[st.i];if(st.mode==='sort')st.items=makeSort(d);else if(st.mode==='same')st.opts=makeSame(d);else st.opts=makeOpts(d)}
+  else{const d=st.q[st.i];if(isSort(st.mode))st.items=makeSort(d,st.mode==='sortr');else if(st.mode==='same')st.opts=makeSame(d);else st.opts=makeOpts(d)}
   render();
 }
 const miss=d=>{wrong.add(d.k);if(!st.missed.includes(d))st.missed.push(d)};
@@ -974,9 +978,9 @@ function draw(){
       `<p class="key">スペース／Enter で「覚えた」、← で前のカード</p>`;
     return;
   }
-  if(st.mode==='sort'){
+  if(isSort(st.mode)){
     const o=st.items.slice().sort((a,b)=>a.v-b.v),ok=st.checked&&sortOk();
-    c.innerHTML=ring+`<p class="ask">年代整序：古い順にタップしよう</p><h2 class="big sm">いちばん古いものから順に選んでください</h2>`+
+    c.innerHTML=ring+`<p class="ask">${st.mode==='sortr'?`地域ごとの並べ替え（${esc(d.r)}）`:'地域をまたぐ並べ替え'}</p><h2 class="big sm">いちばん古いものから順に選んでください</h2>`+
       `<div class="sl">${st.items.map((x,k)=>{const pos=st.sel.indexOf(k);const good=st.checked&&o[pos]===x;return `<button class="si ${pos>=0?'on':''} ${st.checked?(good?'good':'bad'):''}" data-s="${k}" ${st.checked?'aria-disabled="true"':''}><span class="sn">${pos>=0?pos+1:''}</span><span class="stx">${tag(x)}${esc(x.ev)}</span>${st.checked?`<span class="sy">${esc(yr(x))}${good?'':`<small>正しくは${o.indexOf(x)+1}番目</small>`}</span>`:''}</button>`}).join('')}</div>`+
       (st.checked?`<div class="fb"><p class="verdict ${ok?'ok':'ng'}">${ok?'正解！':'ざんねん'}</p><p class="ask" style="margin-left:0">正しい順番</p><ol class="nl ord">${o.map(x=>`<li><span class="ny">${esc(yr(x))}</span>${tag(x)}<span>${esc(x.ev)}</span><span class="ngo">${fmtG(x.g)}</span></li>`).join('')}</ol><div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`
         :`<div class="act" style="margin-top:18px"><button class="btn alt" id="sreset" ${st.sel.length?'':'disabled'}>やり直す</button><button class="btn" id="scheck" ${st.sel.length===st.items.length?'':'disabled'}>判定する</button></div><p class="key">タップした順に番号が付きます。もう一度タップすると外せます。</p>`);
@@ -1062,7 +1066,7 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '||e.key==='Enter'){
     if(e.target.closest('button'))return;
     if(st.mode==='card')judge(true);
-    else if(st.mode==='sort'){if(st.checked)advance();else check()}
+    else if(isSort(st.mode)){if(st.checked)advance();else check()}
     else if(st.pick!==null)advance();
     else return;
     e.preventDefault();
