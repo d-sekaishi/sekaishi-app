@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="pre">
 <div class="wrap">
 
 <style>
@@ -32,6 +32,8 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
 h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 .sub{margin:0 0 20px;color:var(--chalk2)}
 .brand{display:flex;align-items:center;gap:clamp(8px,1.5vw,14px)}.brand h1{margin:0;min-width:auto;line-height:0}.ttl{filter:drop-shadow(0 0 1px #f3f0e6) drop-shadow(0 0 1px #f3f0e6) drop-shadow(0 0 5px rgba(243,240,230,.45));display:block;height:clamp(40px,6.4vw,64px);width:auto;max-width:100%;object-fit:contain;object-position:left center}.logo{flex:none;width:clamp(20px,2.6vw,26px);height:auto;aspect-ratio:1;border-radius:50%;background:#fff}
+.pre #rev,.pre .prog,.pre #card,.pre details.list,.pre .note,body:not(.pre) .go{display:none!important}
+.gobtn{min-height:48px;padding:10px 28px;border-radius:24px;border:0;background:var(--yellow);color:#1d3a2f;font-weight:700;font-size:16px}
 .hint{margin:0 0 8px;color:var(--yellow);font-weight:700;font-size:15px}.hint::before{content:"▼";display:inline-block;margin-right:6px;font-size:.8em}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
 .tlbtn{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:2px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--yellow);background:transparent;color:var(--yellow);font-weight:700}
@@ -89,6 +91,7 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
     <button class="seg" id="c-20" data-count="20" aria-pressed="false">20問</button>
     <button class="seg" id="c-0" data-count="0" aria-pressed="false">全部</button>
   </div>
+  <div class="row go"><button class="btn gobtn" id="go-start">この設定ではじめる</button></div>
 </div>
 </details>
 <p class="rev" id="rev"></p>
@@ -1030,12 +1033,14 @@ document.addEventListener('click',e=>{
   if(t.classList.contains('te')){if(t.tagName==='BUTTON'&&!t.closest('.lg')){t.classList.toggle('open');t.setAttribute('aria-expanded',t.classList.contains('open'))}return}
   if(t.dataset.ch!==undefined){drawTl(+t.dataset.ch);return}
   if(t.classList.contains('nrow')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);return}
-  if(t.dataset.mode){st.mode=t.dataset.mode;if(!wide.matches)$('#set').open=false;start(false);return}
-  if(t.dataset.count!==undefined){st.count=+t.dataset.count;start(false);return}
+  const pre=document.body.classList.contains('pre');
+  if(t.id==='go-start'){document.body.classList.remove('pre');if(!wide.matches)$('#set').open=false;start(false);$('#card').scrollIntoView({behavior:smooth(),block:'center'});return}
+  if(t.dataset.mode){st.mode=t.dataset.mode;if(pre){syncCtl();return}if(!wide.matches)$('#set').open=false;start(false);return}
+  if(t.dataset.count!==undefined){st.count=+t.dataset.count;if(pre){syncCtl();return}start(false);return}
   if(t.dataset.era){
     if(t.dataset.era==='all')st.eras=new Set(st.eras.size===ERAS.length?[]:ERAS);
     else st.eras.has(t.dataset.era)?st.eras.delete(t.dataset.era):st.eras.add(t.dataset.era);
-    start(false);return;
+    if(pre){syncCtl();return}start(false);return;
   }
   if(t.dataset.k!==undefined){answer(+t.dataset.k);return}
   if(t.dataset.s!==undefined){if(st.checked)return;const k=+t.dataset.s,i=st.sel.indexOf(k);if(i>=0)st.sel.splice(i,1);else st.sel.push(k);render();return}
@@ -1059,7 +1064,7 @@ tld.addEventListener('close',()=>{if(history.state&&history.state.tl)history.bac
 tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
 addEventListener('popstate',()=>{if(tld.open)tld.close()});
 document.addEventListener('keydown',e=>{
-  if(tld.open)return;
+  if(tld.open||document.body.classList.contains('pre'))return;
   if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||st.done)return;
   if(['year','event','same'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
   if(st.mode==='card'&&e.key==='ArrowLeft'&&st.i>0){st.i--;load();e.preventDefault();return}
