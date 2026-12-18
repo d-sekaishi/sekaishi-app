@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance;color:var(--yellow)}
 h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 .sub{margin:0 0 20px;color:var(--chalk2)}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
 .tlbtn{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:2px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--yellow);background:transparent;color:var(--yellow);font-weight:700}
 .tlbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(hover:hover){.tlbtn:hover{background:color-mix(in srgb,var(--yellow) 14%,transparent)}}
@@ -55,13 +55,13 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
   .tlbtn svg{display:none}
 }
 @media(max-width:600px){
-  .sub{margin-bottom:10px;font-size:13px}
+  .top{margin-bottom:12px}
   .set{margin-bottom:6px}
-  .set>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--yellow) 75%,transparent);list-style:none;cursor:pointer}
+  .set>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:3px dashed var(--yellow);background:color-mix(in srgb,var(--yellow) 12%,transparent);list-style:none;cursor:pointer}
   .set>summary::-webkit-details-marker{display:none}
-  .set>summary::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--chalk);border-bottom:2px solid var(--chalk);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+  .set>summary::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border-right:3px solid var(--yellow);border-bottom:3px solid var(--yellow);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
   .set[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
-  .set .sk{flex:none;font-size:13px;color:var(--chalk2)}
+  .set .sk{flex:none;font-size:14px;font-weight:700;color:var(--chalk)}
   #sum{color:var(--yellow);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .set .ctl{margin:14px 0 8px}
   .lab{width:100%}
@@ -69,7 +69,6 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 }
 </style>
 <div class="top"><h1>世界史 年号ゴロ道場</h1><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>年表</button></div>
-<p class="sub">大学入試によく出る496の出来事を、ゴロ合わせで覚えよう。</p>
 <details class="set" id="set">
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
 <div class="ctl">
