@@ -950,7 +950,7 @@ function syncCtl(){
   document.querySelectorAll('[data-era]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.era==='all'?st.eras.size===ERAS.length:st.eras.has(b.dataset.era)));
   const n=DATA.filter(d=>wrong.has(d.k)).length;
   $('#rev').classList.toggle('idle',!n);
-  $('#rev').innerHTML=n?`復習リスト ${n}問<button id="go-rev">復習する</button><button id="clr-rev">消す</button>`:'間違えた問題はここにたまります';
+  $('#rev').innerHTML=n?`まだ覚えていないリスト ${n}問<button id="go-rev">復習する</button><button id="clr-rev">消す</button>`:'間違えた問題はここにたまります';
 }
 function start(review){
   st.review=!!review;
