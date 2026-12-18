@@ -1,10 +1,25 @@
 {
-  // 世界史 年号ゴロ道場：public フォルダの静的ファイルをそのまま公開する設定
+  // 世界史 年号ゴロ道場：public フォルダの画面を配り、/api/* と /admin* は src/worker.js で受け持つ
   "name": "sekaishi-app",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   // workers.dev のアドレスで公開する
   "workers_dev": true,
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    // この道だけは静的ファイルより先に Worker を通す（管理者画面はログインを確かめてから出す）
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+  },
+  // ゴロ・年表・生徒アカウント・解いた記録を入れるデータベース。
+  // database_id を書いていないので、最初のデプロイで自動的に作られる。表は Worker が自分で作る。
+  "d1_databases": [{ "binding": "DB" }],
+  "vars": {
+    // 管理者画面（/admin）を守る Cloudflare Access の設定。README の「管理者画面」を参照
+    // 例: "your-team" または "https://your-team.cloudflareaccess.com"
+    "ACCESS_TEAM_DOMAIN": "",
+    // Access アプリケーションの「Application Audience (AUD) Tag」
+    "ACCESS_AUD": ""
+  },
+  "observability": { "enabled": true }
 }
