@@ -356,6 +356,11 @@ html:has(.tld[open]){overflow:hidden}
 .gch{margin:20px 0 10px;font:600 18px/1.3 "Klee One",serif;color:var(--chalk)}
 .gcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .gcgrid>.gcp{grid-column:1/-1}
+.etabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}.etabs[hidden]{display:none}
+.etab{position:relative;display:grid;justify-items:center;gap:2px;min-height:52px;padding:6px 2px;border-radius:10px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk);font:600 16px/1.2 "Klee One",serif;cursor:pointer}
+.etab small{font:500 11px/1.2 system-ui,sans-serif;color:var(--chalk2)}
+.etab[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:#1d3a2f}.etab[aria-pressed="true"] small{color:#1d3a2f}
+.etab b{position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--red);color:#fff;font:700 12px/20px system-ui,sans-serif}
 .pcm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:center;min-height:60px;padding:8px 10px;border-radius:10px;border:0;background:var(--paper);color:var(--ink);text-align:left}
 .pcm i{width:10px;height:10px;border-radius:50%}
 .pcm .mn{font-weight:700;font-size:14px;line-height:1.35}
@@ -383,6 +388,7 @@ html:has(.tld[open]){overflow:hidden}
 <dialog class="tld gcd" id="gcd" aria-labelledby="gcd-h">
   <div class="tlhead"><h2 id="gcd-h">カード</h2><button class="x" id="close-gc">閉じる</button></div>
   <div class="gcbody">
+    <div class="etabs" id="gc-eras" hidden></div>
     <p class="gcp" id="gc-prog"></p>
     <button class="btn gcgo" id="gc-pull">ガチャを回す</button>
     <div class="stage" id="gc-stage" aria-live="polite"></div>
@@ -549,21 +555,22 @@ const THEMES=[
 ];
 const THEME_OF=new Map();THEMES.forEach(t=>t.k.forEach(k=>THEME_OF.set(k,t)));
 /* 人物カード：id・名前・生没年・地域・レア度(1〜3)・ひとこと・関係する年号（「年|出来事」でデータと一致させる） */
+// 人物カード。並びは [id・名前・生没年・地域・レア度・ひとこと・関係する年号・時代]。時代は ERAS のどれか（ガチャは時代ごとに分かれる）
 const PEOPLE=[
-['shi','始皇帝','前259〜前210','東アジア',3,'中国をはじめて統一し、「皇帝」の称号を使った。','前221|秦の始皇帝が中国統一'],
-['bok','冒頓単于','?〜前174','中央アジア',1,'匈奴を強大にし、漢の高祖を破った。','前209|匈奴の冒頓単于が即位'],
-['wu','武帝（漢）','前156〜前87','東アジア',2,'匈奴と戦い、張騫を西方へ送って漢の最盛期を築いた。','前141|漢の武帝が即位'],
-['ale','アレクサンドロス大王','前356〜前323','ヨーロッパ',3,'東方遠征でアケメネス朝を倒し、インダス川まで進んだ。','前334|アレクサンドロスの東方遠征'],
-['han','ハンニバル','前247〜前183','アフリカ',2,'カルタゴの将軍。象を連れてアルプスを越え、ローマを追いつめた。','前264|ポエニ戦争の開始'],
-['spa','スパルタクス','?〜前71','ヨーロッパ',1,'剣闘士を率いて、ローマに対する大反乱を起こした。','前73|スパルタクスの反乱'],
-['cae','カエサル','前100〜前44','ヨーロッパ',3,'ガリアを征服し、独裁官となったが暗殺された。','前44|カエサル暗殺'],
-['aug','アウグストゥス','前63〜後14','ヨーロッパ',2,'アクティウムの海戦に勝ち、ローマの帝政を始めた。','前27|オクタウィアヌスがアウグストゥスの称号を得る（帝政開始）'],
-['kob','光武帝','前6〜後57','東アジア',1,'漢を復興して後漢を建て、都を洛陽においた。','25|後漢の建国（光武帝）'],
-['con','コンスタンティヌス帝','?〜337','ヨーロッパ',2,'キリスト教を公認し、都をコンスタンティノープルに移した。','313|ミラノ勅令（キリスト教公認）'],
-['clo','クローヴィス','466頃〜511','ヨーロッパ',1,'フランク王国を建て、正統派のキリスト教に改宗した。','481|クローヴィスがフランク王国を建国'],
-['jus','ユスティニアヌス帝','483〜565','ヨーロッパ',2,'ローマ帝国の旧領を取り戻し、『ローマ法大全』をまとめさせた。','527|ユスティニアヌス帝の即位'],
-['inn','インノケンティウス3世','1161〜1216','ヨーロッパ',2,'教皇権の絶頂期の教皇。「教皇は太陽、皇帝は月」と言い、第4回十字軍をよびかけた。','1202|第4回十字軍'],
-].map(([id,n,life,r,rar,d,k])=>({id,n,life,r,rar,d,k}));
+['shi','始皇帝','前259〜前210','東アジア',3,'中国をはじめて統一し、「皇帝」の称号を使った。','前221|秦の始皇帝が中国統一','古代'],
+['bok','冒頓単于','?〜前174','中央アジア',1,'匈奴を強大にし、漢の高祖を破った。','前209|匈奴の冒頓単于が即位','古代'],
+['wu','武帝（漢）','前156〜前87','東アジア',2,'匈奴と戦い、張騫を西方へ送って漢の最盛期を築いた。','前141|漢の武帝が即位','古代'],
+['ale','アレクサンドロス大王','前356〜前323','ヨーロッパ',3,'東方遠征でアケメネス朝を倒し、インダス川まで進んだ。','前334|アレクサンドロスの東方遠征','古代'],
+['han','ハンニバル','前247〜前183','アフリカ',2,'カルタゴの将軍。象を連れてアルプスを越え、ローマを追いつめた。','前264|ポエニ戦争の開始','古代'],
+['spa','スパルタクス','?〜前71','ヨーロッパ',1,'剣闘士を率いて、ローマに対する大反乱を起こした。','前73|スパルタクスの反乱','古代'],
+['cae','カエサル','前100〜前44','ヨーロッパ',3,'ガリアを征服し、独裁官となったが暗殺された。','前44|カエサル暗殺','古代'],
+['aug','アウグストゥス','前63〜後14','ヨーロッパ',2,'アクティウムの海戦に勝ち、ローマの帝政を始めた。','前27|オクタウィアヌスがアウグストゥスの称号を得る（帝政開始）','古代'],
+['kob','光武帝','前6〜後57','東アジア',1,'漢を復興して後漢を建て、都を洛陽においた。','25|後漢の建国（光武帝）','古代'],
+['con','コンスタンティヌス帝','?〜337','ヨーロッパ',2,'キリスト教を公認し、都をコンスタンティノープルに移した。','313|ミラノ勅令（キリスト教公認）','古代'],
+['clo','クローヴィス','466頃〜511','ヨーロッパ',1,'フランク王国を建て、正統派のキリスト教に改宗した。','481|クローヴィスがフランク王国を建国','古代'],
+['jus','ユスティニアヌス帝','483〜565','ヨーロッパ',2,'ローマ帝国の旧領を取り戻し、『ローマ法大全』をまとめさせた。','527|ユスティニアヌス帝の即位','中世'],
+['inn','インノケンティウス3世','1161〜1216','ヨーロッパ',2,'教皇権の絶頂期の教皇。「教皇は太陽、皇帝は月」と言い、第4回十字軍をよびかけた。','1202|第4回十字軍','中世'],
+].map(([id,n,life,r,rar,d,k,era])=>({id,n,life,r,rar,d,k,era}));
 // 絵のあるカード：public/cards/<id>.webp（864×1152、送ってもらった絵をそのまま）と <id>-s.webp（一覧用 96×128）
 const CARD_IMG=new Set(['shi','bok','wu','ale','han','spa','cae','aug','kob','con','clo','jus','inn']);
 // 暗記カードのガチャで出る世界遺産カード（クイズの人物カードとは別）。
@@ -625,25 +632,41 @@ SITES.forEach(x=>CARD_IMG.add(x.id)); // 世界遺産カードはすべて絵の
 // ガチャは2種類。記録は別々の localStorage に持つ（quiz は以前からの goro-gacha をそのまま使う）
 const G={
   quiz:{key:'goro-gacha',per:100,P:PEOPLE,bar:'#open-gc',name:'人物カード',thing:'人物',cntw:'人',cnt:s=>s.c,unit:'問',lab:'クイズの正解 合計',
-    note:'クイズ（4択・並べ替え・同時代）で正解した合計が100問ごとに、ガチャを1回回せます。暗記カードの「覚えた」は数えません。',
-    out:s=>({c:s.c,used:s.used,own:s.own})},
+    note:'クイズ（4択・並べ替え・同時代）で正解すると、その問題の時代に回数がたまります。同じ時代で100問正解するごとに、その時代の人物ガチャを1回回せます。暗記カードの「覚えた」は数えません。',
+    out:s=>({c:s.c,used:s.used,own:s.own,e:s.e,u:s.u,free:s.free})},
   card:{key:'goro-gacha-card',per:10,P:SITES,bar:'#open-gc-c',name:'世界遺産カード',thing:'世界遺産',cntw:'枚',cnt:s=>s.seen.length,unit:'個',lab:'暗記カードで覚えた年号',
     note:'暗記カードで「覚えた」を押した年号が10個ふえるごとに、ガチャを1回回せます。同じ年号は何度「覚えた」を押しても1個と数えます。クイズの正解は数えません。',
     out:s=>({seen:s.seen,used:s.used,own:s.own})}
 };
 for(const g of Object.values(G)){
-  g.s={c:0,seen:[],used:0,own:[]};g.got=false;
+  g.s={c:0,seen:[],used:0,own:[],e:{},u:{},free:0};g.got=false;
   try{const o=JSON.parse(localStorage.getItem(g.key)||'{}');if(o&&typeof o==='object'){g.s.c=+o.c||0;g.s.used=+o.used||0;
     g.s.seen=Array.isArray(o.seen)?[...new Set(o.seen.filter(x=>typeof x==='string'))]:[];
-    g.s.own=Array.isArray(o.own)?o.own.filter(id=>g.P.some(p=>p.id===id)):[]}}catch(e){}
+    g.s.own=Array.isArray(o.own)?o.own.filter(id=>g.P.some(p=>p.id===id)):[];
+    if(g===G.quiz){const num=x=>{const r={};if(x&&typeof x==='object')for(const e of ERAS)r[e]=Math.max(0,+x[e]||0);return r};
+      // 時代別にする前の記録：そのとき残っていたガチャの回数は「どの時代でも回せる回数」にする
+      if(o.e&&typeof o.e==='object'){g.s.e=num(o.e);g.s.u=num(o.u);g.s.free=Math.max(0,+o.free||0)}
+      else g.s.free=Math.max(0,Math.floor(g.s.c/g.per)-g.s.used)}}}catch(e){}
+  if(g===G.quiz){for(const e of ERAS){g.s.e[e]=g.s.e[e]||0;g.s.u[e]=g.s.u[e]||0}g.s.free=g.s.free||0}
 }
+// 人物ガチャは時代ごと：e[時代]＝その時代の正解数、u[時代]＝その時代で回した回数、free＝どの時代でも回せる回数
+const eraP=e=>PEOPLE.filter(p=>p.era===e);
+const eraLeft=e=>eraP(e).some(p=>!G.quiz.s.own.includes(p.id));
+const ePulls=e=>{const q=G.quiz;return Math.max(0,Math.floor(q.s.e[e]/q.per)-q.s.u[e])};
+const eUse=e=>eraLeft(e)?ePulls(e)+G.quiz.s.free:0; // その時代で今回せる回数
+const eNext=e=>G.quiz.per-G.quiz.s.e[e]%G.quiz.per;
 const saveGc=g=>{try{localStorage.setItem(g.key,JSON.stringify(g.out(g.s)))}catch(e){}};
-const pulls=g=>Math.max(0,Math.floor(g.cnt(g.s)/g.per)-g.s.used);
-const leftTo=g=>g.per-g.cnt(g.s)%g.per;
-function addCorrect(){const g=G.quiz,b=Math.floor(g.s.c/g.per);g.s.c++;saveGc(g);if(Math.floor(g.s.c/g.per)>b)g.got=true}
+const pulls=g=>g===G.quiz?ERAS.reduce((a,e)=>a+ePulls(e),0)+g.s.free:Math.max(0,Math.floor(g.cnt(g.s)/g.per)-g.s.used);
+const leftTo=g=>g===G.quiz?Math.min(...ERAS.map(eNext)):g.per-g.cnt(g.s)%g.per;
+// 正解した問題の時代に1問たす（並べ替えは、いちばん多い時代。同じ数なら古い方）
+function addCorrect(ds){const g=G.quiz,es=ds.map(d=>d.era).filter(e=>ERAS.includes(e));if(!es.length)return;
+  const era=ERAS.reduce((a,e)=>es.filter(x=>x===e).length>es.filter(x=>x===a).length?e:a,es[0]);
+  const b=Math.floor(g.s.e[era]/g.per);g.s.c++;g.s.e[era]++;saveGc(g);if(Math.floor(g.s.e[era]/g.per)>b){g.got=true;g.gotEra=era}}
 function addLearned(k){const g=G.card;if(g.s.seen.includes(k))return;const b=Math.floor(g.s.seen.length/g.per);g.s.seen.push(k);saveGc(g);if(Math.floor(g.s.seen.length/g.per)>b)g.got=true}
 const gcBanner=id=>{const g=G[id];if(!g.got)return '';const n=g.cnt(g.s);
-  const what=id==='quiz'?`クイズの正解が合計${n}問`:`覚えた年号が${n}個`;
+  if(id==='quiz'){const e=g.gotEra,ok=eraP(e).length>0;
+    return `<div class="gcnew"><p>${e}の問題の正解が合計${g.s.e[e]}問になりました。${g.name}（${e}）のガチャを1回回せます。${ok?'':`（${e}のカードは準備中です。用意できたら回せます）`}</p>${ok?`<button class="btn gcgo" data-gc="quiz" data-era="${e}">ガチャを回す</button>`:''}</div>`}
+  const what=`覚えた年号が${n}個`;
   return `<div class="gcnew"><p>${what}になりました。${g.name}のガチャを1回回せます。${g.P.length?'':'（カードは準備中です。用意できたら回せます）'}</p>${g.P.length?`<button class="btn gcgo" data-gc="${id}">ガチャを回す</button>`:''}</div>`};
 const evOf=p=>DATA.find(x=>x.k===p.k);
 function pcard(p){const d=evOf(p),ev=d?`<div class="pce"><p class="pcy">${esc(fy(d.v))}年　${esc(d.ev)}</p><p class="pcg">${fmtG(d.g)}</p></div>`:'',hd=`<div class="pch"><span class="rg r${REG.indexOf(p.r)}">${esc(p.r)}</span><span class="stars" aria-label="レア度 ${p.rar}">${'★'.repeat(p.rar)}</span></div>`;
@@ -651,29 +674,37 @@ function pcard(p){const d=evOf(p),ev=d?`<div class="pce"><p class="pcy">${esc(fy
   return `<article class="pc s${p.rar}">${hd}<h4 class="pcn">${esc(p.n)}</h4><p class="pcl">${esc(p.life)}</p><p class="pcd">${esc(p.d)}</p>${ev}</article>`}
 function syncCbar(){
   for(const g of Object.values(G)){
-    const n=pulls(g),all=g.P.length>0&&g.s.own.length>=g.P.length,b=$(g.bar);if(!b)continue;
+    const b=$(g.bar);if(!b)continue;
+    if(g===G.quiz){const all=g.s.own.length>=g.P.length,can=ERAS.filter(e=>eUse(e)),n=pulls(g);
+      b.querySelector('.cb-own').textContent=g.s.own.length;b.querySelector('.cb-all').textContent=g.P.length;
+      b.querySelector('.cb-m').textContent=can.length?`${can.join('・')}のガチャを回せます`:n?`たまったガチャ ${n}回（カードは準備中）`:all?'今あるカードは全部そろいました':`次のガチャまで あと${leftTo(g)}問（いちばん近い時代）`;
+      b.querySelector('.cb-bar i').style.width=(can.length?100:(g.per-leftTo(g))/g.per*100)+'%';b.classList.toggle('ready',can.length>0);continue}
+    const n=pulls(g),all=g.P.length>0&&g.s.own.length>=g.P.length;
     b.querySelector('.cb-own').textContent=g.s.own.length;b.querySelector('.cb-all').textContent=g.P.length;
     b.querySelector('.cb-m').textContent=all?'全部そろいました':!g.P.length?`カードは準備中（たまったガチャ ${n}回）`:n?`ガチャを${n}回回せます`:`次のガチャまであと${leftTo(g)}${g.unit}`;
     b.querySelector('.cb-bar i').style.width=(n||all?100:(g.per-leftTo(g))/g.per*100)+'%';b.classList.toggle('ready',!!n&&!all&&g.P.length>0);
   }
 }
-let gcShow=null,pulling=false,gcCur='quiz',gcFresh=null,gcT=0;
+let gcShow=null,pulling=false,gcCur='quiz',gcFresh=null,gcT=0,gcEra='古代';
 function drawGc(){
-  const g=G[gcCur],P=g.P,n=pulls(g),all=P.length>0&&g.s.own.length>=P.length;
-  $('#gcd-h').textContent=g.name;$('#gc-note').textContent=g.note+'記録はこの端末のブラウザにだけ保存されます。';
-  $('#gc-prog').innerHTML=`${g.lab}<b>${g.cnt(g.s)}</b>${g.unit}　集めたカード <b>${g.s.own.length}</b> / ${P.length}枚`+(all?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${leftTo(g)}${g.unit}`);
-  const pb=$('#gc-pull');pb.disabled=!n||all||!P.length;pb.textContent=!P.length?'カードは準備中です':all?`${P.length}${g.cntw}すべて集めました`:n?`ガチャを回す（あと${n}回）`:'まだ回せません';
-  $('#gc-grid').innerHTML=P.length?P.map(p=>g.s.own.includes(p.id)?`<button class="pcm${CARD_IMG.has(p.id)?' th':''}${gcFresh===p.id?' fresh':''}" data-pc="${p.id}" aria-pressed="${gcShow===p.id}">${CARD_IMG.has(p.id)?`<img src="cards/${p.id}-s.webp" width="36" height="48" alt="" loading="lazy">`:`<i class="r${REG.indexOf(p.r)}"></i>`}<span class="mn">${esc(p.n)}</span><span class="ms">${'★'.repeat(p.rar)}　${esc(p.life)}</span></button>`:'<div class="pcm no" aria-label="まだ持っていないカード">？</div>').join(''):'<p class="gcp">このガチャのカードは準備中です。ガチャの回数はたまっていくので、カードがそろったら回せます。</p>';
+  const g=G[gcCur],q=g===G.quiz,P=q?eraP(gcEra):g.P,own=g.s.own.filter(id=>P.some(p=>p.id===id)),n=q?eUse(gcEra):pulls(g),all=P.length>0&&own.length>=P.length;
+  $('#gcd-h').textContent=g.name;$('#gc-note').textContent=g.note+(q&&g.s.free?`前からためていたガチャ（あと${g.s.free}回）は、どの時代でも回せます。`:'')+'記録はこの端末のブラウザにだけ保存されます。';
+  const et=$('#gc-eras');et.hidden=!q;
+  if(q)et.innerHTML=ERAS.map(e=>{const k=eUse(e);return `<button class="etab" data-era="${e}" aria-pressed="${e===gcEra}">${e}${k?`<b>${k}</b>`:''}<small>${eraP(e).length?`${g.s.own.filter(id=>eraP(e).some(p=>p.id===id)).length}/${eraP(e).length}`:'準備中'}</small></button>`}).join('');
+  $('#gc-prog').innerHTML=q?`${gcEra}の問題の正解 合計<b>${g.s.e[gcEra]}</b>問`+(P.length?`　集めたカード <b>${own.length}</b> / ${P.length}枚`:'')+(all||!P.length?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${eNext(gcEra)}問`)
+    :`${g.lab}<b>${g.cnt(g.s)}</b>${g.unit}　集めたカード <b>${g.s.own.length}</b> / ${P.length}枚`+(all?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${leftTo(g)}${g.unit}`);
+  const pb=$('#gc-pull');pb.disabled=!n||all||!P.length||pulling;pb.textContent=!P.length?(q?`${gcEra}のカードは準備中です`:'カードは準備中です'):all?`${P.length}${g.cntw}すべて集めました`:n?`ガチャを回す（あと${n}回）`:'まだ回せません';
+  $('#gc-grid').innerHTML=P.length?P.map(p=>g.s.own.includes(p.id)?`<button class="pcm${CARD_IMG.has(p.id)?' th':''}${gcFresh===p.id?' fresh':''}" data-pc="${p.id}" aria-pressed="${gcShow===p.id}">${CARD_IMG.has(p.id)?`<img src="cards/${p.id}-s.webp" width="36" height="48" alt="" loading="lazy">`:`<i class="r${REG.indexOf(p.r)}"></i>`}<span class="mn">${esc(p.n)}</span><span class="ms">${'★'.repeat(p.rar)}　${esc(p.life)}</span></button>`:'<div class="pcm no" aria-label="まだ持っていないカード">？</div>').join(''):(q?`<p class="gcp">${gcEra}の人物カードは準備中です。${gcEra}の問題で正解した回数はたまっていくので、カードがそろったら回せます。</p>`:'<p class="gcp">このガチャのカードは準備中です。ガチャの回数はたまっていくので、カードがそろったら回せます。</p>');
   syncCbar();
 }
 async function pull(){
-  const gg=G[gcCur];
-  if(!pulls(gg)||pulling)return;const left=gg.P.filter(p=>!gg.s.own.includes(p.id));if(!left.length)return;
+  const gg=G[gcCur],q=gg===G.quiz;
+  if(pulling||!(q?eUse(gcEra):pulls(gg)))return;const left=(q?eraP(gcEra):gg.P).filter(p=>!gg.s.own.includes(p.id));if(!left.length)return;
   const W={1:60,2:30,3:10},gs=[1,2,3].filter(r=>left.some(p=>p.rar===r));
   let x=Math.random()*gs.reduce((a,r)=>a+W[r],0),rar=gs[gs.length-1];
   for(const r of gs){if((x-=W[r])<0){rar=r;break}}
   const g=left.filter(p=>p.rar===rar),p=g[Math.floor(Math.random()*g.length)];
-  gg.s.used++;gg.s.own.push(p.id);saveGc(gg);gcShow=p.id;
+  gg.s.used++;if(q){if(ePulls(gcEra))gg.s.u[gcEra]++;else gg.s.free--}gg.s.own.push(p.id);saveGc(gg);gcShow=p.id;
   if(CARD_IMG.has(p.id)){pulling=true;$('#gc-pull').disabled=true;const im=new Image();im.src=`cards/${p.id}.webp`;await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);pulling=false}
   // 粒は放射状に散らす（★が多いほど多く・遠くへ）
   const sn=p.rar===1?10:18,sp=Array.from({length:sn},(_,i)=>`<i style="--a:${Math.round(i*360/sn+Math.random()*12)}deg;--d:${(p.rar===3?170:130)+Math.round(Math.random()*70)}px;--w:${(Math.random()*.15).toFixed(2)}s"></i>`).join('');
@@ -851,7 +882,7 @@ function answer(k){
   if(st.pick!==null||st.done||!['year','event','same'].includes(st.mode))return;
   const d=st.q[st.i],tgt=st.mode==='same'?st.ans:d;st.pick=k;
   rec(d,st.opts[k]===tgt);
-  if(st.opts[k]===tgt){st.score++;wrong.delete(d.k);addCorrect()}else{miss(d);if(st.mode==='same')miss(tgt)}
+  if(st.opts[k]===tgt){st.score++;wrong.delete(d.k);addCorrect([d])}else{miss(d);if(st.mode==='same')miss(tgt)}
   saveWrong();scrollTo_='fb';render();
 }
 function check(){
@@ -859,7 +890,7 @@ function check(){
   st.checked=true;
   const o=st.items.slice().sort((a,b)=>a.v-b.v);
   st.items.forEach((x,k)=>rec(x,o[st.sel.indexOf(k)]===x));
-  if(sortOk()){st.score++;st.items.forEach(x=>wrong.delete(x.k));addCorrect()}
+  if(sortOk()){st.score++;st.items.forEach(x=>wrong.delete(x.k));addCorrect(st.items)}
   else st.sel.forEach((k,i)=>{if(o[i]!==st.items[k])miss(st.items[k])});
   saveWrong();scrollTo_='fb';render();
 }
@@ -877,7 +908,8 @@ document.addEventListener('click',e=>{
   if(t.classList.contains('te')){if(t.tagName==='BUTTON'&&!t.closest('.lg')){t.classList.toggle('open');t.setAttribute('aria-expanded',t.classList.contains('open'))}return}
   if(t.dataset.ch!==undefined){drawTl(+t.dataset.ch);return}
   if(t.classList.contains('nrow')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);return}
-  if(t.dataset.gc){openGc(t.dataset.gc);return}
+  if(t.dataset.gc){openGc(t.dataset.gc,t.dataset.era);return}
+  if(t.classList.contains('etab')){if(pulling)return;gcEra=t.dataset.era;gcShow=null;gcFresh=null;$('#gc-stage').innerHTML='';drawGc();return}
   if(t.dataset.pc){showPc(t.dataset.pc);return}
   const pre=document.body.classList.contains('pre');
   if(t.id==='go-start'){document.body.classList.remove('pre');if(!wide.matches)$('#set').open=false;start(false);$('#card').scrollIntoView({behavior:smooth(),block:'center'});return}
@@ -913,7 +945,8 @@ tld.addEventListener('close',()=>{if(history.state&&history.state.tl)history.bac
 tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
 addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close()});
 const gcd=$('#gcd');
-function openGc(id){if(gcd.open||!G[id])return;gcCur=id;pulling=false;clearTimeout(gcT);$('#gc-stage').innerHTML='';gcShow=null;gcFresh=null;drawGc();gcd.showModal();try{history.pushState({gc:1},'')}catch(e){}}
+// 人物ガチャは、指定がなければ今回せる時代→カードのある時代の順に選ぶ
+function openGc(id,era){if(gcd.open||!G[id])return;gcCur=id;if(id==='quiz')gcEra=ERAS.includes(era)?era:ERAS.find(eUse)||ERAS.find(e=>eraLeft(e))||ERAS[0];pulling=false;clearTimeout(gcT);$('#gc-stage').innerHTML='';gcShow=null;gcFresh=null;drawGc();gcd.showModal();try{history.pushState({gc:1},'')}catch(e){}}
 gcd.addEventListener('close',()=>{if(history.state&&history.state.gc)history.back();$(G[gcCur].bar).focus({preventScroll:true})});
 gcd.addEventListener('click',e=>{if(e.target===gcd)gcd.close();else if(e.target.closest('.gfx'))gcDone(true)}); // 演出中にタップするととばせる
 document.addEventListener('keydown',e=>{
