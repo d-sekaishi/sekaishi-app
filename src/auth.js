@@ -96,12 +96,71 @@ export function teamDomain(env) {
   return t;
 }
 
-// 戻り値: { email } または { error }
+// ---------- 管理者（パスワード） ----------
+// Access を使わないときは、Worker のシークレット ADMIN_PASSWORD を知っている人だけが入れる。
+export const ADMIN_COOKIE = 'goro_admin';
+const ADMIN_HOURS = 12;
+const MIN_ADMIN_PW = 10;
+
+// 'access'（Cloudflare Access） / 'password'（ADMIN_PASSWORD） / 'short'（パスワードが短すぎる） / 'setup'（どちらもない）
+export function adminMode(env) {
+  if (teamDomain(env) && (env.ACCESS_AUD || '').trim()) return 'access';
+  const pw = env.ADMIN_PASSWORD || '';
+  if (pw.length >= MIN_ADMIN_PW) return 'password';
+  return pw ? 'short' : 'setup';
+}
+
+const sameBytes = (a, b) => {
+  a = new Uint8Array(a); b = new Uint8Array(b);
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
+  return d === 0;
+};
+
+// 戻り値: { cookie } または { error, status }
+export async function adminLogin(db, env, password) {
+  const now = Date.now();
+  const s = Object.fromEntries((await db.prepare(`SELECT k,v FROM settings WHERE k IN ('admin_fails','admin_locked_until')`).all()).results.map(r => [r.k, r.v]));
+  const locked = +(s.admin_locked_until || 0);
+  if (locked > now) return { status: 429, error: `何度もまちがえたので、${Math.ceil((locked - now) / 60000)}分ほど待ってからもう一度ためしてください` };
+  const ok = sameBytes(await crypto.subtle.digest('SHA-256', enc.encode(String(password || ''))), await crypto.subtle.digest('SHA-256', enc.encode(env.ADMIN_PASSWORD || '')));
+  if (!ok) {
+    const f = +(s.admin_fails || 0) + 1;
+    await db.batch([
+      db.prepare(`INSERT OR REPLACE INTO settings(k,v) VALUES('admin_fails',?)`).bind(String(f >= 5 ? 0 : f)),
+      db.prepare(`INSERT OR REPLACE INTO settings(k,v) VALUES('admin_locked_until',?)`).bind(String(f >= 5 ? now + 15 * 60e3 : 0)),
+    ]);
+    return { status: 401, error: 'パスワードがちがいます' };
+  }
+  const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  await db.batch([
+    db.prepare(`DELETE FROM admin_sessions WHERE expires_at<?`).bind(now),
+    db.prepare(`INSERT INTO admin_sessions(token,expires_at) VALUES(?,?)`).bind(await sha256(token), now + ADMIN_HOURS * 3600e3),
+    db.prepare(`INSERT OR REPLACE INTO settings(k,v) VALUES('admin_fails','0')`),
+  ]);
+  return { cookie: `${ADMIN_COOKIE}=${token}; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${ADMIN_HOURS * 3600}` };
+}
+
+export async function adminLogout(req, db) {
+  const t = cookie(req, ADMIN_COOKIE);
+  if (t) await db.prepare(`DELETE FROM admin_sessions WHERE token=?`).bind(await sha256(t)).run();
+  return `${ADMIN_COOKIE}=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
+}
+
+// 戻り値: { email, mode } または { error }（error は 'setup' / 'short' / 'password' / 'login'）
 export async function checkAdmin(req, env) {
   const host = new URL(req.url).hostname;
-  if (env.DEV_ADMIN_EMAIL && (host === 'localhost' || host === '127.0.0.1')) return { email: env.DEV_ADMIN_EMAIL };
+  if (env.DEV_ADMIN_EMAIL && (host === 'localhost' || host === '127.0.0.1')) return { email: env.DEV_ADMIN_EMAIL, mode: 'dev' };
+  const mode = adminMode(env);
+  if (mode === 'setup' || mode === 'short') return { error: mode };
+  if (mode === 'password') {
+    const t = cookie(req, ADMIN_COOKIE);
+    if (!t) return { error: 'password' };
+    const row = await env.DB.prepare(`SELECT 1 FROM admin_sessions WHERE token=? AND expires_at>?`).bind(await sha256(t), Date.now()).first();
+    return row ? { email: '管理者', mode } : { error: 'password' };
+  }
   const team = teamDomain(env), aud = (env.ACCESS_AUD || '').trim();
-  if (!team || !aud) return { error: 'setup' };
   const jwt = req.headers.get('cf-access-jwt-assertion') || cookie(req, 'CF_Authorization');
   if (!jwt) return { error: 'login' };
   try {
@@ -117,7 +176,7 @@ export async function checkAdmin(req, env) {
     const auds = Array.isArray(body.aud) ? body.aud : [body.aud];
     const now = Date.now() / 1000;
     if (!ok || !auds.includes(aud) || body.iss !== team || !(body.exp > now) || (body.nbf && body.nbf > now + 60)) return { error: 'login' };
-    return { email: body.email || body.common_name || '管理者' };
+    return { email: body.email || body.common_name || '管理者', mode };
   } catch {
     return { error: 'login' };
   }

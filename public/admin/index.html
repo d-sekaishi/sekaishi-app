@@ -220,7 +220,7 @@ let META={eras:[],regions:[]};
 async function api(path,opt={}){
   const r=await fetch('/admin/api/'+path,{credentials:'same-origin',...opt,headers:{'x-goro':'1',...(opt.body?{'content-type':'application/json'}:{})}});
   const j=await r.json().catch(()=>({}));
-  if(r.status===401)throw new Error('ログインの期限が切れました。ページを読み込み直してください。');
+  if(r.status===401){if(j.error==='password'){location.href='/admin/login';return new Promise(()=>{})}throw new Error('ログインの期限が切れました。ページを読み込み直してください。')}
   if(!r.ok)throw new Error(j.error||'うまくいきませんでした（'+r.status+'）');
   return j;
 }
@@ -524,6 +524,7 @@ const LOAD={stats:loadStats,students:loadStudents,goro:loadGoro,tl:()=>loadTl(fa
   try{
     META=await api('me');
     $('#who').textContent=META.email+' でログイン中';
+    if(META.mode==='password'){const b=document.createElement('button');b.className='btn alt sm';b.style.cssText='margin-left:10px;color:var(--chalk);border-color:var(--chalk2)';b.textContent='ログアウト';b.onclick=async()=>{await fetch('/admin/logout',{method:'POST',headers:{'x-goro':'1'}}).catch(()=>{});location.href='/admin/login'};$('.who').append(b)}
     $('#g-era').insertAdjacentHTML('beforeend',META.eras.map(e=>`<option>${esc(e)}</option>`).join(''));
     $('#g-reg').insertAdjacentHTML('beforeend',META.regions.map(e=>`<option>${esc(e)}</option>`).join(''));
   }catch(e){toast(e.message)}

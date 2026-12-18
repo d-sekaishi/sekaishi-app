@@ -30,6 +30,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS answers_student ON answers(student_id, at)`,
   `CREATE INDEX IF NOT EXISTS answers_goro ON answers(goro_id, at)`,
   `CREATE INDEX IF NOT EXISTS answers_at ON answers(at)`,
+  `CREATE TABLE IF NOT EXISTS admin_sessions(token TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS wrong(student_id INTEGER NOT NULL, goro_id INTEGER NOT NULL, PRIMARY KEY(student_id, goro_id))`,
 ];
 
