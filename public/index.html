@@ -948,7 +948,7 @@ function syncCtl(){
   document.querySelectorAll('[data-era]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.era==='all'?st.eras.size===ERAS.length:st.eras.has(b.dataset.era)));
   const n=DATA.filter(d=>wrong.has(d.k)).length;
   $('#rev').classList.toggle('idle',!n);
-  $('#rev').innerHTML=n?`まだ覚えていないリスト ${n}問<button id="go-rev">復習する</button><button id="clr-rev">消す</button>`:'間違えた問題はここにたまります';
+  $('#rev').innerHTML=n?`まだ覚えていないリスト ${n}問<button id="go-rev">まだ覚えていない問題に挑戦</button><button id="clr-rev">消す</button>`:'間違えた問題はここにたまります';
 }
 function start(review){
   st.review=!!review;
@@ -981,14 +981,14 @@ function render(){draw();settle()}
 function draw(){
   syncCtl();
   const n=st.q.length,c=$('#card');
-  $('#pt').textContent=st.done||!n?(st.review?'復習モード':''):`${st.i+1} / ${n}問`+(st.review?'（復習）':'');
+  $('#pt').textContent=st.done||!n?(st.review?'まだ覚えていない問題':''):`${st.i+1} / ${n}問`+(st.review?'（まだ覚えていない問題）':'');
   $('#ps').textContent=n?(st.mode==='card'?`覚えた ${st.score}`:`正解 ${st.score}`):'';
   drawTally(n?st.score:0);
   if(!n){c.innerHTML=ring+'<p class="ask">出題できる問題がありません</p><h2 class="big">時代を1つ以上選んでください。</h2>';return}
   if(st.done){
     const pct=Math.round(st.score/n*100);
     c.innerHTML=ring+`<p class="ask">結果</p><h2 class="big yr">${st.score} / ${n}</h2><p class="ans">正答率 ${pct}%</p>`+
-      `<div class="act res-act"><button class="btn" id="again">もう一度</button>${st.missed.length?`<button class="btn red" id="go-rev2">間違えた${st.missed.length}問を復習</button>`:''}</div>`+
+      `<div class="act res-act"><button class="btn" id="again">もう一度</button>${st.missed.length?`<button class="btn red" id="go-rev2">まだ覚えていない${st.missed.length}問に挑戦</button>`:''}</div>`+
       (st.missed.length?`<p class="ask" style="margin-left:0">間違えた問題</p><ul class="miss">${st.missed.map(d=>`<li><span class="y">${esc(yr(d))}</span>${tag(d)}${esc(d.ev)}<br><span class="goro">${fmtG(d.g)}</span></li>`).join('')}</ul>`:'<p class="goro">全問正解。お見事！</p>');
     return;
   }
