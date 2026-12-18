@@ -301,7 +301,7 @@ html:has(.tld[open]){overflow:hidden}
 .gcp{margin:0 0 10px;color:var(--chalk2)}.gcp b{color:var(--yellow)}
 .gcgo{background:var(--yellow);color:#1d3a2f;box-shadow:inset 0 0 0 1.5px var(--yellow-edge),0 2px 0 var(--yellow-edge)}
 .gcgo:disabled{background:var(--chip);color:var(--chalk2);box-shadow:none}
-.stage{display:grid;justify-items:center;gap:10px;margin:16px 0 8px}
+.stage{display:grid;justify-items:center;gap:10px;margin:16px 0 8px;scroll-margin:80px 0 16px}
 .stage:empty{display:none}
 .stage .new{margin:0;font:600 22px/1.3 "Klee One",serif;color:var(--yellow)}
 .flip{perspective:1200px;width:min(320px,100%)}
@@ -320,6 +320,11 @@ html:has(.tld[open]){overflow:hidden}
 .pce{padding:10px 12px;border-radius:10px;background:var(--hl)}
 .pcy{margin:0 0 2px;font-weight:700;font-size:14px}
 .pcg{margin:0;font-size:14px}.pcg b{color:var(--red)}
+.pc.im{padding:0;overflow:hidden;background:var(--paper)}
+.pci{display:block;width:100%;height:auto;aspect-ratio:3/4}
+.pcb{padding:12px 16px 16px}.pc.im .pcl{margin:8px 0 10px;color:var(--ink);font-size:14px}.pc.im .pcl b{font-size:16px}
+.flip:has(.im){width:min(380px,100%)}
+.pcm.th{grid-template-columns:36px minmax(0,1fr);padding:6px 10px 6px 6px}.pcm.th img{grid-row:span 2;width:36px;height:48px;border-radius:4px;object-fit:cover}
 .gch{margin:20px 0 10px;font:600 18px/1.3 "Klee One",serif;color:var(--chalk)}
 .gcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .pcm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:center;min-height:60px;padding:8px 10px;border-radius:10px;border:0;background:var(--paper);color:var(--ink);text-align:left}
@@ -521,6 +526,7 @@ const PEOPLE=[
 ['wu','武帝（漢）','前156〜前87','東アジア',2,'匈奴と戦い、張騫を西方へ送って漢の最盛期を築いた。','前141|漢の武帝が即位'],
 ['cho','張騫','?〜前114','東アジア',1,'武帝の命で大月氏に向かい、西域のようすを漢に伝えた。','前139|張騫を大月氏に派遣'],
 ['ale','アレクサンドロス大王','前356〜前323','ヨーロッパ',3,'東方遠征でアケメネス朝を倒し、インダス川まで進んだ。','前334|アレクサンドロスの東方遠征'],
+['han','ハンニバル','前247〜前183','アフリカ',2,'カルタゴの将軍。象を連れてアルプスを越え、ローマを追いつめた。','前264|ポエニ戦争の開始'],
 ['spa','スパルタクス','?〜前71','ヨーロッパ',1,'剣闘士を率いて、ローマに対する大反乱を起こした。','前73|スパルタクスの反乱'],
 ['cae','カエサル','前100〜前44','ヨーロッパ',3,'ガリアを征服し、独裁官となったが暗殺された。','前44|カエサル暗殺'],
 ['aug','アウグストゥス','前63〜後14','ヨーロッパ',2,'アクティウムの海戦に勝ち、ローマの帝政を始めた。','前27|オクタウィアヌスがアウグストゥスの称号を得る（帝政開始）'],
@@ -533,6 +539,7 @@ const PEOPLE=[
 ['kar','カール大帝','742〜814','ヨーロッパ',3,'西ヨーロッパの大半を統一し、教皇から帝冠を受けた。','800|カールの戴冠'],
 ['ott','オットー1世','912〜973','ヨーロッパ',1,'マジャール人を破り、教皇から帝冠を受けた。神聖ローマ帝国の始まりとされる。','962|神聖ローマ帝国の成立（オットー1世戴冠）'],
 ['sal','サラーフ＝アッディーン','1138〜1193','西アジア',2,'アイユーブ朝を開き、十字軍からイェルサレムを取り戻した。','1187|サラーフ＝アッディーン（サラディン）がイェルサレム奪回'],
+['inn','インノケンティウス3世','1161〜1216','ヨーロッパ',2,'教皇権の絶頂期の教皇。「教皇は太陽、皇帝は月」と言い、第4回十字軍をよびかけた。','1202|第4回十字軍'],
 ['chi','チンギス＝カン','1162頃〜1227','中央アジア',3,'モンゴル高原を統一し、大モンゴル国を建てた。','1206|チンギス＝カンの即位'],
 ['bat','バトゥ','1207〜1256','中央アジア',1,'ヨーロッパ遠征でロシアや東欧を攻め、キプチャク＝ハン国を建てた。','1236|バトゥの西征'],
 ['khu','フビライ','1215〜1294','東アジア',2,'国号を元とし、南宋を滅ぼして中国全土を支配した。','1271|元（国号）の成立'],
@@ -565,6 +572,8 @@ const PEOPLE=[
 ['gor','ゴルバチョフ','1931〜2022','ヨーロッパ',2,'ペレストロイカを進め、マルタ会談で冷戦の終結を宣言した。','1989|ベルリンの壁崩壊・マルタ会談（冷戦終結）'],
 ['man','マンデラ','1918〜2013','アフリカ',3,'アパルトヘイトと闘い、南アフリカ初の黒人大統領となった。','1994|マンデラが南アフリカ大統領に就任']
 ].map(([id,n,life,r,rar,d,k])=>({id,n,life,r,rar,d,k}));
+// 絵のあるカード：public/cards/<id>.webp（864×1152、送ってもらった絵をそのまま）と <id>-s.webp（一覧用 96×128）
+const CARD_IMG=new Set(['han','cae','jus','inn']);
 const GK='goro-gacha';let gc={c:0,used:0,own:[]};
 try{const g=JSON.parse(localStorage.getItem(GK)||'{}');if(g&&typeof g==='object'){gc.c=+g.c||0;gc.used=+g.used||0;gc.own=Array.isArray(g.own)?g.own.filter(id=>PEOPLE.some(p=>p.id===id)):[]}}catch(e){}
 const saveGc=()=>{try{localStorage.setItem(GK,JSON.stringify(gc))}catch(e){}};
@@ -573,28 +582,31 @@ let gotPull=false;
 function addCorrect(){const b=Math.floor(gc.c/100);gc.c++;saveGc();if(Math.floor(gc.c/100)>b)gotPull=true}
 const gcBanner=()=>gotPull?`<div class="gcnew"><p>クイズの正解が合計${gc.c}問になりました。人物カードのガチャを1回回せます。</p><button class="btn gcgo" id="open-gc2">ガチャを回す</button></div>`:'';
 const evOf=p=>DATA.find(x=>x.k===p.k);
-function pcard(p){const d=evOf(p);return `<article class="pc s${p.rar}"><div class="pch"><span class="rg r${REG.indexOf(p.r)}">${esc(p.r)}</span><span class="stars" aria-label="レア度 ${p.rar}">${'★'.repeat(p.rar)}</span></div><h4 class="pcn">${esc(p.n)}</h4><p class="pcl">${esc(p.life)}</p><p class="pcd">${esc(p.d)}</p>${d?`<div class="pce"><p class="pcy">${esc(fy(d.v))}年　${esc(d.ev)}</p><p class="pcg">${fmtG(d.g)}</p></div>`:''}</article>`}
+function pcard(p){const d=evOf(p),ev=d?`<div class="pce"><p class="pcy">${esc(fy(d.v))}年　${esc(d.ev)}</p><p class="pcg">${fmtG(d.g)}</p></div>`:'',hd=`<div class="pch"><span class="rg r${REG.indexOf(p.r)}">${esc(p.r)}</span><span class="stars" aria-label="レア度 ${p.rar}">${'★'.repeat(p.rar)}</span></div>`;
+  if(CARD_IMG.has(p.id))return `<article class="pc im s${p.rar}"><img class="pci" src="cards/${p.id}.webp" width="864" height="1152" alt="${esc(p.n)}のカード：${esc(p.d)}" decoding="async"><div class="pcb">${hd}<p class="pcl"><b>${esc(p.n)}</b>　${esc(p.life)}</p>${ev}</div></article>`;
+  return `<article class="pc s${p.rar}">${hd}<h4 class="pcn">${esc(p.n)}</h4><p class="pcl">${esc(p.life)}</p><p class="pcd">${esc(p.d)}</p>${ev}</article>`}
 function syncCbar(){
   const n=pulls(),all=gc.own.length>=PEOPLE.length,b=$('#open-gc');
   $('#cb-own').textContent=gc.own.length;$('#cb-all').textContent=PEOPLE.length;
   $('#cb-msg').textContent=all?'全員そろいました':n?`ガチャを${n}回回せます`:`次のガチャまであと${100-gc.c%100}問`;
   $('#cb-fill').style.width=(n||all?100:gc.c%100)+'%';b.classList.toggle('ready',!!n&&!all);
 }
-let gcShow=null;
+let gcShow=null,pulling=false;
 function drawGc(){
   const n=pulls(),all=gc.own.length>=PEOPLE.length;
   $('#gc-prog').innerHTML=`クイズの正解 合計<b>${gc.c}</b>問　集めたカード <b>${gc.own.length}</b> / ${PEOPLE.length}枚`+(all?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${100-gc.c%100}問`);
   const pb=$('#gc-pull');pb.disabled=!n||all;pb.textContent=all?`${PEOPLE.length}人すべて集めました`:n?`ガチャを回す（あと${n}回）`:'まだ回せません';
-  $('#gc-grid').innerHTML=PEOPLE.map(p=>gc.own.includes(p.id)?`<button class="pcm" data-pc="${p.id}" aria-pressed="${gcShow===p.id}"><i class="r${REG.indexOf(p.r)}"></i><span class="mn">${esc(p.n)}</span><span class="ms">${'★'.repeat(p.rar)}　${esc(p.life)}</span></button>`:'<div class="pcm no" aria-label="まだ持っていないカード">？</div>').join('');
+  $('#gc-grid').innerHTML=PEOPLE.map(p=>gc.own.includes(p.id)?`<button class="pcm${CARD_IMG.has(p.id)?' th':''}" data-pc="${p.id}" aria-pressed="${gcShow===p.id}">${CARD_IMG.has(p.id)?`<img src="cards/${p.id}-s.webp" width="36" height="48" alt="" loading="lazy">`:`<i class="r${REG.indexOf(p.r)}"></i>`}<span class="mn">${esc(p.n)}</span><span class="ms">${'★'.repeat(p.rar)}　${esc(p.life)}</span></button>`:'<div class="pcm no" aria-label="まだ持っていないカード">？</div>').join('');
   syncCbar();
 }
-function pull(){
-  if(!pulls())return;const left=PEOPLE.filter(p=>!gc.own.includes(p.id));if(!left.length)return;
+async function pull(){
+  if(!pulls()||pulling)return;const left=PEOPLE.filter(p=>!gc.own.includes(p.id));if(!left.length)return;
   const W={1:60,2:30,3:10},gs=[1,2,3].filter(r=>left.some(p=>p.rar===r));
   let x=Math.random()*gs.reduce((a,r)=>a+W[r],0),rar=gs[gs.length-1];
   for(const r of gs){if((x-=W[r])<0){rar=r;break}}
   const g=left.filter(p=>p.rar===rar),p=g[Math.floor(Math.random()*g.length)];
   gc.used++;gc.own.push(p.id);saveGc();gcShow=p.id;
+  if(CARD_IMG.has(p.id)){pulling=true;$('#gc-pull').disabled=true;const im=new Image();im.src=`cards/${p.id}.webp`;await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);pulling=false}
   $('#gc-stage').innerHTML=`<p class="new">${p.rar===3?'★3 が出ました！':'新しい人物カード！'}</p><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${pcard(p)}</div></div>`;
   drawGc();
 }
