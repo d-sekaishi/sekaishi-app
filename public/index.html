@@ -32,6 +32,7 @@ h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;marg
 h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 .sub{margin:0 0 20px;color:var(--chalk2)}
 .brand{display:flex;align-items:center;gap:clamp(8px,1.5vw,14px)}.brand h1{margin:0;min-width:auto;line-height:0}.ttl{filter:drop-shadow(0 0 1px #f3f0e6) drop-shadow(0 0 1px #f3f0e6) drop-shadow(0 0 5px rgba(243,240,230,.45));display:block;height:clamp(40px,6.4vw,64px);width:auto;max-width:100%;object-fit:contain;object-position:left center}.logo{flex:none;width:clamp(20px,2.6vw,26px);height:auto;aspect-ratio:1;border-radius:50%;background:#fff}
+.hint{margin:0 0 8px;color:var(--yellow);font-weight:700;font-size:15px}.hint::before{content:"▼";display:inline-block;margin-right:6px;font-size:.8em}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
 .tlbtn{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:2px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--yellow);background:transparent;color:var(--yellow);font-weight:700}
 .tlbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -70,6 +71,7 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 }
 </style>
 <div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" alt="世界史 年号ゴロ道場"></h1><img class="logo" src="logo.webp" width="96" height="96" alt="だいすけ"></div><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>年表</button></div>
+<p class="hint">まずはここで設定</p>
 <details class="set" id="set">
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
 <div class="ctl">
