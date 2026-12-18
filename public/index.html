@@ -40,6 +40,8 @@ body:not(.pre) .motto{display:none}
 .hint{margin:0 0 8px;color:var(--yellow);font-weight:700;font-size:15px}.hint::before{content:"▼";display:inline-block;margin-right:6px;font-size:.8em}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
 .tlbtn{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:2px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--yellow);background:transparent;color:var(--yellow);font-weight:700}
+.tbtns{flex:none;display:flex;gap:8px}.pre #go-top,body:not(.pre) .hint{display:none}
+.pre .set>summary{display:none!important}
 .tlbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(hover:hover){.tlbtn:hover{background:color-mix(in srgb,var(--yellow) 14%,transparent)}}
 .ctl{display:grid;gap:12px;margin-bottom:28px}
@@ -75,7 +77,7 @@ body:not(.pre) .motto{display:none}
   .rev:empty,.rev.idle{display:none}
 }
 </style>
-<div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" alt="世界史 年号ゴロ道場"></h1><img class="logo" src="logo.webp" width="96" height="96" alt="だいすけ"></div><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>年表</button></div>
+<div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" alt="世界史 年号ゴロ道場"></h1><img class="logo" src="logo.webp" width="96" height="96" alt="だいすけ"></div><div class="tbtns"><button class="tlbtn" id="go-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>トップ</button><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>年表</button></div></div>
 <p class="hint">まずはここで設定</p>
 <details class="set" id="set">
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
@@ -939,7 +941,7 @@ function syncSum(){
   $('#sum').textContent=`${MODE[st.mode]}・${e}・${st.count?st.count+'問':'全問'}`;
 }
 const wide=matchMedia('(min-width:601px)');
-const fitSet=()=>{if(wide.matches)$('#set').open=true};
+const fitSet=()=>{if(wide.matches||document.body.classList.contains('pre'))$('#set').open=true};
 fitSet();wide.addEventListener('change',fitSet);
 function syncCtl(){
   syncSum();
@@ -1073,6 +1075,7 @@ document.addEventListener('click',e=>{
     case 'again':scrollTo_='top';start(st.review);break;
     case 'go-rev':case 'go-rev2':scrollTo_='top';start(true);break;
     case 'open-tl':openTl();break;
+    case 'go-top':document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
     case 'close-tl':tld.close();break;
     case 'clr-rev':wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
   }
