@@ -85,6 +85,7 @@ body:not(.pre) .motto{display:none}
 <div class="ctl">
   <div class="row"><span class="lab">モード</span>
     <button class="seg" id="m-card" data-mode="card" aria-pressed="true">暗記カード</button>
+    <div class="mbar"><button class="cbar" id="open-gc" data-gc="quiz" aria-haspopup="dialog"><span class="cb-t">人物カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div><!-- 人物カード欄：暗記カードとクイズのモードのあいだに置く -->
     <button class="seg" id="m-year" data-mode="year" aria-pressed="false">出来事→年号</button>
     <button class="seg" id="m-event" data-mode="event" aria-pressed="false">年号→出来事</button>
     <button class="seg" id="m-sortr" data-mode="sortr" aria-pressed="false">並べ替え（地域ごと）</button>
@@ -100,7 +101,7 @@ body:not(.pre) .motto{display:none}
   <div class="row go"><button class="btn gobtn" id="go-start">この設定ではじめる</button></div>
 </div>
 </details>
-<div class="cbars"><button class="cbar" id="open-gc" data-gc="quiz" aria-haspopup="dialog"><span class="cb-t">人物カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button><button class="cbar" id="open-gc-c" data-gc="card" aria-haspopup="dialog"><span class="cb-t">世界遺産カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div>
+<div class="cbars"><button class="cbar" id="open-gc-c" data-gc="card" aria-haspopup="dialog"><span class="cb-t">世界遺産カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div>
 <p class="rev" id="rev"></p>
 
 <style>
@@ -295,6 +296,8 @@ html:has(.tld[open]){overflow:hidden}
 .cbar.ready .cb-m{color:var(--yellow);font-weight:700}
 .cbar .cb-bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
 .cbar .cb-bar i{display:block;height:100%;background:var(--yellow)}
+.mbar{flex-basis:100%;padding-left:calc(63px + 8px)}.mbar .cbar{max-width:560px;margin:0}
+@media (max-width:600px){.mbar{padding-left:0}}
 @media(hover:hover){.cbar:hover{border-color:var(--yellow)}}
 .cbars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 10px}
 .gcd{width:min(820px,96vw)}
