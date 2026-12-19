@@ -85,7 +85,7 @@ body:not(.pre) .motto{display:none}
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
 <div class="ctl">
   <h2 class="sethd">▼まずはここで設定</h2>
-  <div class="row"><span class="lab">モード</span>
+  <div class="row"><span class="lab wl">モード（６つの中から１つ選びタップ）</span>
     <button class="seg gk-card" id="m-card" data-mode="card" aria-pressed="true">年号暗記カード</button>
     <div class="mbar gk-card"><button class="cbar" id="open-gc-c" data-gc="card" aria-haspopup="dialog"><span class="cb-t">世界遺産カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div><!-- 世界遺産カード欄：年号暗記カードとクイズのモードのあいだに置く（年号暗記カードでたまる） -->
     <button class="seg gk-quiz" id="m-year" data-mode="year" aria-pressed="false">出来事→年号</button>
@@ -301,8 +301,8 @@ html:has(.tld[open]){overflow:hidden}
 .gk-card{--gk:#8fd3ff}.gk-quiz{--gk:#ffa8c5} /* 年号暗記カード＋世界遺産カード＝水色、クイズ＋人物カード＝桃色 */
 .seg.gk-card,.seg.gk-quiz{border-color:color-mix(in srgb,var(--gk) 75%,transparent)}
 .seg.gk-card[aria-pressed=true],.seg.gk-quiz[aria-pressed=true]{background:var(--gk);border-color:var(--gk);color:#1d3a2f}
-.mbar{flex-basis:100%;padding-left:calc(63px + 8px)}.mbar .cbar{max-width:560px;margin:0}
-@media (max-width:600px){.mbar{padding-left:0}}
+.lab.wl{width:100%} /* 長い見出しは1行まるごと使う */
+.mbar{flex-basis:100%}.mbar .cbar{max-width:560px;margin:0}
 @media(hover:hover){.cbar:hover{border-color:var(--gk,var(--yellow))}}
 .gcd{width:min(820px,96vw)}
 .gcbody{flex:1;min-height:0;overflow:auto;padding:8px 20px 20px}
