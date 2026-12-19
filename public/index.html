@@ -380,6 +380,14 @@ html:has(.tld[open]){overflow:hidden}
 .stage:has(.skip) .new.go.n3,.stage:has(.skip) .new.go.n2{animation:none;opacity:1}
 .gfx.skip,.gfx.skip .flip.go .bk,.gfx.skip .wave,.gfx.skip .rain b,.gfx.skip .sheen{animation:none}
 .gfx.skip .aura{animation:none;opacity:1}
+/* 世界遺産カード：光や粒は出さず、カードがふわっと出てめくれるだけ */
+.stage:has(.plain),.gfx.plain{--t:.3s}
+.gfx.plain .rays,.gfx.plain .flash,.gfx.plain .sparks{display:none}
+.gfx.plain .flip.go{animation:fadein .3s ease-out both}
+.gfx.plain .flip.go .bk{animation:none}
+.stage .gfx.plain~.new.go{animation:fadein .4s calc(var(--t) + .6s) ease-out both}
+.gfx.plain.skip .flip.go,.stage .gfx.plain.skip~.new.go{animation:none;opacity:1}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* ランクの枠とバッジ（ガチャのあとも、一覧から開いたときも同じ） */
 .pc.rk3,.pc.rk2,.pc.rk1{border:6px solid transparent;border-radius:14px;background-origin:border-box}
 .pc.rk3{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#fff6c8,#d4a017 25%,#fff3b0 50%,#b8860b 75%,#ffe27a) border-box;box-shadow:0 0 0 1px #8a6208,0 0 28px rgba(255,200,0,.55),0 10px 24px rgba(0,0,0,.3)}
@@ -968,17 +976,18 @@ async function pull(){
   gg.s.used++;if(q){if(ePulls(gcEra))gg.s.u[gcEra]++;else gg.s.free--}gg.s.own.push(p.id);saveGc(gg);gcShow=p.id;
   if(CARD_IMG.has(p.id)){pulling=true;$('#gc-pull').disabled=true;const im=new Image();im.src=`cards/${p.id}.webp`;await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);pulling=false}
   // 粒は放射状に散らす（★が多いほど多く・遠くへ。人物カードのゴールドはさらに多く）
-  const R=q?p.rar:0,sn=R===3?32:R===2?22:p.rar===1?10:18,far=R===3?210:R===2?150:R===1?110:p.rar===3?170:130;
+  // 世界遺産カードは★に関係なく、カードがめくれるだけの落ち着いた演出にする
+  const R=q?p.rar:0,sn=!q?0:R===3?32:R===2?22:10,far=R===3?210:R===2?150:110;
   const sp=Array.from({length:sn},(_,i)=>`<i style="--a:${Math.round(i*360/sn+Math.random()*12)}deg;--d:${far+Math.round(Math.random()*70)}px;--w:${(Math.random()*.15).toFixed(2)}s"></i>`).join('');
   // ゴールドは金の紙吹雪を降らせる
   const rain=R===3?`<div class="rain" aria-hidden="true">${Array.from({length:36},()=>`<b style="--x:${(Math.random()*100).toFixed(1)}%;--s:${6+Math.round(Math.random()*6)}px;--dl:${(Math.random()*1.4).toFixed(2)}s;--f:${(1.8+Math.random()*1.2).toFixed(2)}s;--r:${Math.round(Math.random()*720-360)}deg;--sw:${Math.round(Math.random()*80-40)}px"></b>`).join('')}</div>`:'';
   const fx=R===3?'<div class="aura"></div><div class="wave"></div><div class="wave w2"></div><div class="flash f2"></div>':R===2?'<div class="wave"></div>':'';
-  const msg=R===3?'ゴールドが出た！':R===2?'シルバーが出た！':R===1?'ブロンズの人物カード':p.rar===3?'★3 が出ました！':`新しい${gg.thing}カード！`;
-  $('#gc-stage').innerHTML=`<div class="gfx k${p.rar}${R?' rk':''}" title="タップで演出をとばす">${fx}<div class="rays"></div><div class="flash"></div><div class="sparks" aria-hidden="true">${sp}</div><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${pcard(p)}${R>=2?'<span class="sheen" aria-hidden="true"></span>':''}</div></div>${rain}</div><p class="new go${R?` n${R}`:p.rar===3?' s3':''}">${msg}</p>`;
-  $('#gc-grid').style.setProperty('--tf',(R===3?2.3:R===2?1.85:1.6)+'s');
+  const msg=R===3?'ゴールドが出た！':R===2?'シルバーが出た！':R===1?'ブロンズの人物カード':`新しい${gg.thing}カード！`;
+  $('#gc-stage').innerHTML=`<div class="gfx ${q?`k${p.rar} rk`:'plain'}" title="タップで演出をとばす">${fx}<div class="rays"></div><div class="flash"></div><div class="sparks" aria-hidden="true">${sp}</div><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${pcard(p)}${R>=2?'<span class="sheen" aria-hidden="true"></span>':''}</div></div>${rain}</div><p class="new go${R?` n${R}`:''}">${msg}</p>`;
+  $('#gc-grid').style.setProperty('--tf',(R===3?2.3:R===2?1.85:q?1.6:1.1)+'s');
   gcFresh=p.id;drawGc();
   // 演出が終わるまでは次を回せないようにする（動きを減らす設定のときは待たない）
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){pulling=true;$('#gc-pull').disabled=true;clearTimeout(gcT);gcT=setTimeout(gcDone,R===3?3600:R===2?2700:2200)}
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){pulling=true;$('#gc-pull').disabled=true;clearTimeout(gcT);gcT=setTimeout(gcDone,R===3?3600:R===2?2700:q?2200:1500)}
 }
 function gcDone(skip){clearTimeout(gcT);if(!pulling)return;pulling=false;gcFresh=null;const f=$('#gc-stage .gfx');if(f&&skip)f.classList.add('skip');drawGc()}
 function showPc(id){const p=G[gcCur].P.find(x=>x.id===id);if(!p)return;gcDone();gcShow=id;gcFresh=null;$('#gc-stage').innerHTML=`<div class="flip">${pcard(p)}</div>`;drawGc();$('#gc-stage').scrollIntoView({block:'nearest'})}
