@@ -990,7 +990,7 @@ for(const g of Object.values(G)){
   g.s={c:0,seen:[],used:0,own:[],e:{},u:{},free:0};g.got=false;
   try{const o=JSON.parse(localStorage.getItem(g.key)||'{}');if(o&&typeof o==='object'){g.s.c=+o.c||0;g.s.used=+o.used||0;
     g.s.seen=Array.isArray(o.seen)?[...new Set(o.seen.filter(x=>typeof x==='string'))]:[];
-    g.s.own=Array.isArray(o.own)?o.own.filter(id=>g.P.some(p=>p.id===id)):[];
+    g.s.own=Array.isArray(o.own)?[...new Set(o.own)].filter(id=>g.P.some(p=>p.id===id)):[]; // 同じカードが2回入っていても1枚にする
     if(g===G.quiz){const num=x=>{const r={};if(x&&typeof x==='object')for(const e of ERAS)r[e]=Math.max(0,+x[e]||0);return r};
       // 時代別にする前の記録：そのとき残っていたガチャの回数は「どの時代でも回せる回数」にする
       if(o.e&&typeof o.e==='object'){g.s.e=num(o.e);g.s.u=num(o.u);g.s.free=Math.max(0,+o.free||0)}
@@ -1063,6 +1063,7 @@ async function pull(){
   let x=Math.random()*gs.reduce((a,r)=>a+W[r],0),rar=gs[gs.length-1];
   for(const r of gs){if((x-=W[r])<0){rar=r;break}}
   const g=left.filter(p=>p.rar===rar),p=g[Math.floor(Math.random()*g.length)];
+  if(gg.s.own.includes(p.id))return; // 持っているカードは出さない（念のため）
   gg.s.used++;if(q){if(ePulls(gcEra))gg.s.u[gcEra]++;else gg.s.free--}gg.s.own.push(p.id);saveGc(gg);gcShow=p.id;
   if(CARD_IMG.has(p.id)){pulling=true;$('#gc-pull').disabled=true;const im=new Image();im.src=`cards/${p.id}.webp`;await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);pulling=false}
   // 粒は放射状に散らす（★が多いほど多く・遠くへ。人物カードのゴールドはさらに多く）
