@@ -219,7 +219,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmtG=g=>esc(g).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const pct=(ok,n)=>n?Math.round(ok/n*100)+'%':'—';
 const day=ms=>{if(!ms)return '—';const d=new Date(ms);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
-const MODE={card:'暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
+const MODE={card:'年号暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
 let META={eras:[],regions:[]};
 
 async function api(path,opt={}){
@@ -260,7 +260,7 @@ async function loadStats(){
     ['生徒アカウント',t.active_accounts,t.students>t.active_accounts?`停止中 ${t.students-t.active_accounts}人`:'使えるアカウント'],
     ['この7日に使った生徒',w.users,'人'],
     ['この7日に解いた問題',w.n,`これまでの合計 ${t.answers}`],
-    ['この7日の正解率',pct(w.ok,w.n),'暗記カードの「覚えた」を含む'],
+    ['この7日の正解率',pct(w.ok,w.n),'年号暗記カードの「覚えた」を含む'],
   ].map(([l,v,s])=>`<div class="kpi"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
   // 14日分の棒グラフ（日本時間の日付ごと）
   const today=Math.floor((Date.now()+9*3600e3)/864e5),by=new Map(s.days.map(d=>[d.day,d]));
