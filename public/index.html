@@ -899,13 +899,20 @@ for(const g of Object.values(G)){
       else g.s.free=Math.max(0,Math.floor(g.s.c/g.per)-g.s.used)}}}catch(e){}
   if(g===G.quiz){for(const e of ERAS){g.s.e[e]=g.s.e[e]||0;g.s.u[e]=g.s.u[e]||0}g.s.free=g.s.free||0}
 }
+// ためし引き（/?try=1。管理者画面のボタンから開く）：空の状態から10回ずつ引けて、記録は何も残さない
+const TRY=new URLSearchParams(location.search).get('try')==='1';
+if(TRY){for(const g of Object.values(G)){g.s={c:0,seen:[],used:g===G.card?-10:0,own:[],e:{},u:{},free:g===G.quiz?10:0};g.got=false;
+  if(g===G.quiz)for(const e of ERAS){g.s.e[e]=0;g.s.u[e]=0}}
+  const b=document.createElement('div');b.className='notice';b.setAttribute('role','note');
+  b.innerHTML='<span class="nlab">ためし引きモード</span>人物カード・世界遺産カードのガチャを10回ずつ引けます。記録は残りません（ページを開き直すと元に戻ります）。';
+  document.getElementById('notice').before(b)}
 // 人物ガチャは時代ごと：e[時代]＝その時代の正解数、u[時代]＝その時代で回した回数、free＝どの時代でも回せる回数
 const eraP=e=>PEOPLE.filter(p=>p.era===e);
 const eraLeft=e=>eraP(e).some(p=>!G.quiz.s.own.includes(p.id));
 const ePulls=e=>{const q=G.quiz;return Math.max(0,Math.floor(q.s.e[e]/q.per)-q.s.u[e])};
 const eUse=e=>eraLeft(e)?ePulls(e)+G.quiz.s.free:0; // その時代で今回せる回数
 const eNext=e=>G.quiz.per-G.quiz.s.e[e]%G.quiz.per;
-const saveGc=g=>{try{localStorage.setItem(g.key,JSON.stringify(g.out(g.s)))}catch(e){}};
+const saveGc=g=>{if(TRY)return;try{localStorage.setItem(g.key,JSON.stringify(g.out(g.s)))}catch(e){}};
 const pulls=g=>g===G.quiz?ERAS.reduce((a,e)=>a+ePulls(e),0)+g.s.free:Math.max(0,Math.floor(g.cnt(g.s)/g.per)-g.s.used);
 const leftTo=g=>g===G.quiz?Math.min(...ERAS.map(eNext)):g.per-g.cnt(g.s)%g.per;
 // 正解した問題の時代に1問たす（並べ替えは、いちばん多い時代。同じ数なら古い方）
