@@ -44,6 +44,12 @@ export function ensureDb(env) {
 
 async function init(db) {
   await db.batch(SCHEMA.map(s => db.prepare(s)));
+  // students.welcome：初回ログイン記念ガチャを回した時刻（まだなら 0）。あとから足した列なので、なければ足す（同時に足そうとしたときの重複エラーは無視）
+  const cols = (await db.prepare(`PRAGMA table_info(students)`).all()).results;
+  if (!cols.some(c => c.name === 'welcome')) {
+    try { await db.prepare(`ALTER TABLE students ADD COLUMN welcome INTEGER NOT NULL DEFAULT 0`).run(); }
+    catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e; }
+  }
   const seeded = await db.prepare(`SELECT v FROM settings WHERE k='seeded'`).first('v');
   if (seeded) return;
   const now = Date.now();
