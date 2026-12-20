@@ -48,11 +48,110 @@ body:not(.pre) .motto{display:none}
 .setx{display:flex;gap:clamp(10px,3vw,28px);align-items:center}.setl{flex:0 1 auto;min-width:0;display:grid;gap:12px}
 .eg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,232px)}.eg .seg{padding-inline:4px;white-space:nowrap} /* 時代は「全部・古代・中世」「近世・近代・現代」の2行 */
 .setl .seg{white-space:nowrap}
+/* ===== 初回ログイン記念ガチャ（ゴージャス版）。既定の見た目＝演出が終わったあとの姿にしてあるので、動きを減らす設定でもカードと文字は見える ===== */
+.tld.wgd{width:min(560px,96vw);height:min(94vh,900px);overflow:hidden;color:#fff8e0;border:2px solid #e9c25a;
+  background:radial-gradient(120% 70% at 50% 0%,#3a2a7a 0%,#1d1548 45%,#0c0a24 100%);
+  box-shadow:0 0 0 4px #3b2a10,0 0 0 6px #f3d37a,0 0 60px rgba(255,214,90,.55),0 30px 80px rgba(0,0,0,.6)}
+.tld.wgd::backdrop{background:radial-gradient(circle at 50% 40%,rgba(60,40,120,.75),rgba(0,0,0,.85))}
+.tld.wgd .tlhead{position:relative;z-index:5;justify-content:flex-end;padding:10px 12px 0}
+.tld.wgd .x{white-space:nowrap;border-color:#e9c25a;color:#ffe9a8;background:rgba(0,0,0,.25)}
+.wg-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wg-rays{position:absolute;left:50%;top:46%;width:240%;aspect-ratio:1;translate:-50% -50%;opacity:.55;
+  background:repeating-conic-gradient(from 0deg,rgba(255,226,140,.28) 0 6deg,transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 0,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 0,#000 18%,transparent 62%);animation:wgspin 40s linear infinite}
+.wg-stars i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px #fff,0 0 12px #ffe58a;animation:wgtw var(--f) var(--dl) ease-in-out infinite}
+.wg-leaves b{position:absolute;top:-30px;left:var(--x);width:var(--s);height:var(--s);opacity:0;
+  background:radial-gradient(circle at 50% 100%,transparent 18%,#ffd54a 19%,#f2b316 70%,transparent 71%);clip-path:polygon(50% 100%,0 25%,20% 5%,50% 18%,80% 5%,100% 25%);
+  animation:wgleaf var(--f) var(--dl) linear infinite}
+.wg-body{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 18px 18px;text-align:center;overflow:auto}
+.wg-rib{margin:0;padding:4px 26px;font:700 13px/1.4 system-ui,sans-serif;letter-spacing:.5em;text-indent:.5em;color:#3b2405;
+  background:linear-gradient(90deg,#b8860b,#ffe9a0,#f6c445,#fff3c4,#b8860b);background-size:200% 100%;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);animation:wgsh 3s linear infinite}
+.wg-ttl{margin:0!important;font:700 clamp(24px,7.4vw,36px)/1.25 "Klee One",serif!important;white-space:nowrap;
+  background:linear-gradient(100deg,#c8901a 0%,#fff6c8 20%,#ffd24a 35%,#fff 50%,#f0b52a 65%,#fff3b8 80%,#c8901a 100%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 2px 0 #5a3a06) drop-shadow(0 0 14px rgba(255,210,90,.6));animation:wgsh 4s linear infinite}
+.wgt{margin:0;font-size:clamp(15px,4.3vw,18px);line-height:1.8;color:#fff3cf;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.wgt b{color:#ffd54a}
+.wg-stage{position:relative;width:min(64vw,300px,40vh);aspect-ratio:3/4;flex:none;margin:6px 0;perspective:1200px}
+.wg-halo{position:absolute;inset:-22%;border-radius:50%;background:conic-gradient(#ff5f6d,#ffc371,#fff36b,#6bff95,#5fd3ff,#a77bff,#ff6bd6,#ff5f6d);filter:blur(26px);opacity:.75;animation:wgspin 6s linear infinite}
+.wg-card{position:absolute;inset:0;transform-style:preserve-3d}
+.wg-back,.wg-face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden}
+.wg-back{display:grid;place-items:center;border:3px solid #f6d77a;background:radial-gradient(circle at 50% 40%,#fff4c4 0,#f3c84b 18%,#a8740f 46%,#3a2560 47%,#1c1240 100%);
+  box-shadow:inset 0 0 0 6px #1c1240,inset 0 0 0 8px #e9c25a,0 0 30px rgba(255,214,90,.7);overflow:hidden}
+.wg-back::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,240,180,.18) 0 8deg,transparent 8deg 20deg);animation:wgspin 12s linear infinite}
+.wg-back span{position:relative;font:900 clamp(56px,18vw,96px)/1 serif;color:#fffbe6;text-shadow:0 0 12px #fff,0 0 30px #ffd54a,0 4px 0 #8a5a00}
+.wg-back small{position:absolute;bottom:9%;left:0;right:0;font:700 11px/1 system-ui,sans-serif;letter-spacing:.35em;color:#ffe7a0}
+.wg-face .pc{margin:0;height:100%}.wg-face .pc.im{background:none!important;border:0!important;padding:0;box-shadow:none!important}
+.wg-face img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 14px rgba(255,230,140,.85))}
+.wg-shine{position:absolute;inset:0;border-radius:12px;overflow:hidden;pointer-events:none}
+.wg-shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:45%;left:-60%;transform:skewX(-18deg);opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.15) 20%,rgba(255,120,200,.35) 35%,rgba(255,255,150,.55) 50%,rgba(120,220,255,.35) 65%,rgba(255,255,255,.15) 80%,transparent)}
+.wg-idle .wg-card{animation:wgfloat 3s ease-in-out infinite}.wg-idle .wg-face{display:none}.wg-idle .wg-halo{opacity:.45;inset:-12%}
+.wg-go{position:relative;z-index:3;min-height:56px;padding:12px 44px;border:0;border-radius:30px;font:800 clamp(18px,5.2vw,22px)/1.2 system-ui,sans-serif;color:#3b2405;cursor:pointer;
+  background:linear-gradient(180deg,#fff6c8,#ffd54a 45%,#e7a514);box-shadow:0 0 0 3px #7a4f05,0 0 0 5px #ffe9a0,0 6px 0 #7a4f05,0 0 30px rgba(255,214,90,.85);animation:wgpulse 1.6s ease-in-out infinite}
+.wg-go:disabled{filter:grayscale(.3) brightness(.85);animation:none}
+.wg-ur{margin:0;font:900 clamp(26px,8.4vw,40px)/1.1 system-ui,sans-serif;letter-spacing:.08em;white-space:nowrap}
+.wg-ur i{display:inline-block;font-style:normal;background:linear-gradient(90deg,#ff5f6d,#ffc371,#fff36b,#6bff95,#5fd3ff,#a77bff,#ff6bd6,#ff5f6d);background-size:400% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,255,255,.7));animation:wgsh 2.5s linear infinite}
+.wg-msg{margin:0;font:800 clamp(20px,6.2vw,28px)/1.3 "Klee One",serif;white-space:nowrap;color:#fff;text-shadow:0 0 10px #ff6bd6,0 0 22px #ffd54a,0 2px 0 #5a3a06}
+.wg-note{margin:0;font-size:14px;line-height:1.7;color:#ffeec0}
+.wg-fx{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.wg-fx>*{position:absolute}
+.wf-dark{inset:0;background:#000;opacity:0}
+.wf-flash{inset:0;background:radial-gradient(circle at 50% 45%,#fff 0,#fff8d0 40%,rgba(255,240,180,.0) 75%);opacity:0}
+.wf-ring{left:50%;top:44%;width:40px;height:40px;margin:-20px;border-radius:50%;border:6px solid #fff3b0;box-shadow:0 0 30px #ffd54a,inset 0 0 20px #ffd54a;opacity:0}
+.wf-burst{left:50%;top:44%;width:260%;aspect-ratio:1;translate:-50% -50%;opacity:0;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,95,109,.55) 0 4deg,transparent 4deg 10deg,rgba(255,243,107,.55) 10deg 14deg,transparent 14deg 20deg,rgba(95,211,255,.55) 20deg 24deg,transparent 24deg 30deg,rgba(167,123,255,.55) 30deg 34deg,transparent 34deg 40deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%)}
+.wf-in,.wf-sp{left:50%;top:44%;width:0;height:0}
+.wf-in i,.wf-sp i,.wf-fw i{position:absolute;left:0;top:0;width:var(--s,7px);height:var(--s,7px);margin:calc(var(--s,7px)/-2);border-radius:50%;background:var(--c,#fff);box-shadow:0 0 8px var(--c,#fff),0 0 16px var(--c,#fff);opacity:0}
+.wf-fw{left:var(--x);top:var(--y);width:0;height:0}
+.wf-rain b{position:absolute;top:-20px;left:var(--x);width:var(--s);height:calc(var(--s)*1.5);border-radius:2px;background:var(--c);opacity:0}
+.wf-rain b.lf{height:var(--s);border-radius:0;background:radial-gradient(circle at 50% 100%,transparent 18%,#ffd54a 19%,#f2b316 70%,transparent 71%);clip-path:polygon(50% 100%,0 25%,20% 5%,50% 18%,80% 5%,100% 25%)}
+/* 回したあとの流れ：ためる(0〜1.7s)→はじける(1.7s)→めくれる(1.8〜2.9s)→虹の光が走る→花火・紙吹雪・イチョウ→文字 */
+.wg-run .wg-card{animation:wgshake 1.7s cubic-bezier(.5,0,1,1) both,wgpop 1.1s 1.75s cubic-bezier(.2,1.4,.4,1) forwards}
+.wg-run .wg-back{opacity:0;animation:wgback .5s 1.7s ease-in both}
+.wg-run .wg-face{animation:wgface .9s 2.0s cubic-bezier(.2,1.2,.4,1) both}
+.wg-run .wg-halo{animation:wghalo 1.6s 1.7s ease-out both,wgspin 6s linear infinite}
+.wg-run .wg-shine::after{animation:wgsweep 1.2s 2.9s ease-in-out both,wgsweep 1.4s 6s ease-in-out infinite}
+.wg-run .wf-dark{animation:wgdark 2.4s ease both}
+.wg-run .wf-flash{animation:wgflash 1s 1.65s ease-out both}
+.wg-run .wf-ring{animation:wgring 1.3s calc(1.7s + var(--dl,0s)) cubic-bezier(.1,.8,.3,1) both}
+.wg-run .wf-burst{animation:wgburst 2.6s 1.7s ease-out both}
+.wg-run .wf-in i{animation:wgin .9s var(--dl) cubic-bezier(.6,0,1,.6) both}
+.wg-run .wf-sp i{animation:wgout 1.5s calc(1.72s + var(--dl)) cubic-bezier(.1,.7,.3,1) both}
+.wg-run .wf-fw i{animation:wgfw 1.6s var(--dl) cubic-bezier(.1,.7,.3,1) both}
+.wg-run .wf-rain b{animation:wgfall var(--f) var(--dl) linear infinite}
+.wg-run .wg-ur i{animation:wgletter .5s calc(3s + var(--i)*.07s) cubic-bezier(.2,1.6,.4,1) both,wgsh 2.5s linear infinite}
+.wg-run .wg-msg{animation:wgup .6s 3.9s cubic-bezier(.2,1.4,.4,1) both}
+.wg-run .wg-note{animation:wgfade .6s 4.4s ease both}
+.wgd.skip .wg-run *,.wgd.skip .wg-run{animation-delay:-30s!important}
+@keyframes wgspin{to{rotate:360deg}}
+@keyframes wgsh{to{background-position:-200% 0}}
+@keyframes wgtw{0%,100%{opacity:.15;scale:.6}50%{opacity:1;scale:1.2}}
+@keyframes wgleaf{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.9}100%{opacity:.7;transform:translate(var(--sw),110vh) rotate(var(--r))}}
+@keyframes wgfloat{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+@keyframes wgpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 0 0 3px #7a4f05,0 0 0 5px #ffe9a0,0 6px 0 #7a4f05,0 0 50px rgba(255,230,120,1)}}
+@keyframes wgshake{0%{transform:none;filter:brightness(1)}20%{transform:translateX(-3px) rotate(-1deg)}30%{transform:translateX(4px) rotate(1deg)}40%{transform:translateX(-5px) rotate(-2deg) scale(1.02)}50%{transform:translateX(6px) rotate(2deg) scale(1.03)}60%{transform:translateX(-8px) rotate(-3deg) scale(1.05);filter:brightness(1.4)}70%{transform:translateX(9px) rotate(3deg) scale(1.07)}80%{transform:translateX(-10px) rotate(-4deg) scale(1.09);filter:brightness(1.9)}90%{transform:translateX(10px) rotate(4deg) scale(1.11)}100%{transform:scale(1.14);filter:brightness(3)}}
+@keyframes wgpop{0%{transform:scale(.55);filter:brightness(3)}60%{transform:scale(1.08);filter:brightness(1.3)}100%{transform:none;filter:none}}
+@keyframes wgback{0%{opacity:1;transform:rotateY(0)}100%{opacity:0;transform:rotateY(90deg)}}
+@keyframes wgface{0%{opacity:0;transform:rotateY(-540deg)}100%{opacity:1;transform:none}}
+@keyframes wghalo{0%{opacity:0;scale:.2}40%{opacity:1;scale:1.25}100%{opacity:.75;scale:1}}
+@keyframes wgsweep{0%{opacity:0;left:-60%}15%{opacity:1}85%{opacity:1}100%{opacity:0;left:130%}}
+@keyframes wgdark{0%{opacity:0}60%{opacity:.6}72%{opacity:.6}100%{opacity:0}}
+@keyframes wgflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+@keyframes wgring{0%{opacity:1;transform:scale(.2);border-width:10px}100%{opacity:0;transform:scale(22);border-width:1px}}
+@keyframes wgburst{0%{opacity:0;rotate:0deg;scale:.3}15%{opacity:1}100%{opacity:0;rotate:120deg;scale:1}}
+@keyframes wgin{0%{opacity:0;transform:rotate(var(--a)) translateX(var(--d))}20%{opacity:1}100%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(.3)}}
+@keyframes wgout{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.4)}}
+@keyframes wgfw{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1.3)}60%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) translateY(30px) scale(.3)}}
+@keyframes wgfall{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:1}100%{opacity:.85;transform:translate(var(--sw),105vh) rotate(var(--r))}}
+@keyframes wgletter{0%{opacity:0;transform:translateY(30px) scale(.2) rotate(-30deg)}100%{opacity:1;transform:none}}
+@keyframes wgup{0%{opacity:0;transform:translateY(20px) scale(.6)}100%{opacity:1;transform:none}}
+@keyframes wgfade{from{opacity:0}to{opacity:1}}
 @media(max-width:380px){.setl .row .seg{padding-inline:10px}.eg .seg{padding-inline:2px}}
 @media(max-width:360px){.todai{width:78px}.setx{gap:8px}.setl .gobtn{padding-inline:14px}}
 .todai{flex:none;width:clamp(88px,30vw,170px);aspect-ratio:3/4;padding:0;border:0;background:none;border-radius:8px;cursor:pointer;filter:drop-shadow(0 0 10px rgba(255,214,90,.45))}
 .todai img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto}
-.wgd .tlhead h2{font-size:clamp(17px,5vw,22px)}.wgd .x{white-space:nowrap}.wgd .new{white-space:nowrap;font-size:clamp(20px,6.4vw,30px)}.wgd .stage{min-height:0}.wgd .wgt{margin:0 0 12px;line-height:1.7}.wgd .gcbody{text-align:center}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lab{width:4.5em;color:var(--chalk2);font-size:14px}
 .seg{min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk)}
@@ -500,8 +599,8 @@ html:has(.tld[open]){overflow:hidden}
 .pcm .ms{grid-column:2;font-size:12px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
 .pcm.no{display:grid;place-items:center;grid-template-columns:1fr;background:transparent;border:1.5px dashed var(--chalk2);color:var(--chalk2);font:600 22px/1 "Klee One",serif}
 /* まだ持っていないカードの点線は、ゴールド・シルバー・ブロンズ（世界遺産は★3・★2・★1）の色にする */
-.nk4{--nk:#e98bff}.nk3{--nk:#e6b422}.nk2{--nk:#c0c8d2}.nk1{--nk:#c98a55}
-.pcm.no.nk3,.pcm.no.nk2,.pcm.no.nk1{border:2px dashed var(--nk);color:var(--nk)}
+.nk4{--nk:#ff8fc8}.nk3{--nk:#e6b422}.nk2{--nk:#c0c8d2}.nk1{--nk:#c98a55}
+.pcm.no.nk4,.pcm.no.nk3,.pcm.no.nk2,.pcm.no.nk1{border:2px dashed var(--nk);color:var(--nk)}
 .gcleg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px;font-size:13px;color:var(--chalk2)}
 .gcleg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.gcleg b{color:var(--nk)}
 .gcleg i{width:18px;height:12px;border:2px dashed var(--nk);border-radius:3px}
@@ -527,13 +626,18 @@ html:has(.tld[open]){overflow:hidden}
   <p class="nzinfo" id="nzinfo" aria-live="polite"></p>
   </div>
 </dialog>
-<dialog class="tld gcd wgd" id="wgd" aria-labelledby="wgd-h">
-  <div class="tlhead"><h2 id="wgd-h">初回ログイン記念ガチャ</h2><button class="x" id="close-wg">閉じる</button></div>
-  <div class="gcbody">
+<dialog class="tld wgd" id="wgd" aria-labelledby="wgd-h">
+  <div class="wg-bg" aria-hidden="true"><div class="wg-rays"></div><div class="wg-stars" id="wg-stars"></div><div class="wg-leaves" id="wg-leaves"></div></div>
+  <div class="tlhead"><button class="x" id="close-wg">閉じる</button></div>
+  <div class="wg-body" id="wg-body">
+    <p class="wg-rib" id="wg-rib">WELCOME</p>
+    <h2 class="wg-ttl" id="wgd-h">初回ログイン記念ガチャ</h2>
     <p class="wgt" id="wg-t"></p>
-    <button class="btn gcgo" id="wg-pull">ガチャを回す</button>
-    <div class="stage" id="wg-stage" aria-live="polite"></div>
+    <div class="wg-stage" id="wg-stage"></div>
+    <div id="wg-after" aria-live="polite"></div>
+    <button class="wg-go" id="wg-pull" type="button">ガチャを回す</button>
   </div>
+  <div class="wg-fx" id="wg-fx" aria-hidden="true"></div>
 </dialog>
 <dialog class="tld gcd" id="gcd" aria-labelledby="gcd-h">
   <div class="tlhead"><h2 id="gcd-h">カード</h2><button class="x" id="close-gc">閉じる</button></div>
@@ -1220,22 +1324,41 @@ function showPc(id){const p=G[gcCur].P.find(x=>x.id===id);if(!p)return;gcDone();
 const TODAI=`<article class="pc im"><img class="pci" src="cards/todai.webp" width="864" height="1152" alt="東京大学カード（ウルトラレア・UUR）：1877年に東京開成学校と東京医学校を合わせてできた、日本でいちばん古い総合国立大学。多くのノーベル賞受賞者や首相、世界的な研究者を生み出してきた学問の最高峰。" decoding="async"></article>`;
 let hasTodai=!TRY&&!!(me&&me.welcome);
 const wgd=$('#wgd'),showTodai=()=>{$('#todai').hidden=!hasTodai};
+const R_=(a,b)=>a+Math.random()*(b-a),rgb=['#ff5f6d','#ffc371','#fff36b','#6bff95','#5fd3ff','#a77bff','#ff6bd6','#ffffff','#ffd54a'],pickC=()=>rgb[Math.floor(Math.random()*rgb.length)];
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+// 背景の星とイチョウの葉は一度だけ作る
+$('#wg-stars').innerHTML=many(46,()=>`<i style="--x:${R_(0,100).toFixed(1)}%;--y:${R_(0,100).toFixed(1)}%;--s:${R_(1.5,3.6).toFixed(1)}px;--f:${R_(1.6,3.6).toFixed(2)}s;--dl:-${R_(0,3).toFixed(2)}s"></i>`);
+$('#wg-leaves').innerHTML=many(12,()=>`<b style="--x:${R_(0,100).toFixed(1)}%;--s:${Math.round(R_(14,24))}px;--f:${R_(7,12).toFixed(1)}s;--dl:-${R_(0,12).toFixed(1)}s;--sw:${Math.round(R_(-80,80))}px;--r:${Math.round(R_(-540,540))}deg"></b>`);
+const wgCard=`<div class="wg-halo"></div><div class="wg-card"><div class="wg-back"><span>？</span><small>ULTRA RARE</small></div><div class="wg-face">${TODAI}<div class="wg-shine"></div></div></div>`;
 function openWg(first){
+  wgd.classList.remove('skip','wg-run');$('#wg-body').classList.remove('wg-run');$('#wg-fx').classList.remove('wg-run');
   $('#wgd-h').textContent=first?'初回ログイン記念ガチャ':'東京大学カード';
-  $('#wg-t').textContent=first?'はじめてのログイン、おめでとう！ 記念のガチャを1回だけ回せます。':'ウルトラレア（UUR）のカード。初回ログイン記念ガチャで手に入れました。';
-  $('#wg-t').hidden=false;$('#wg-pull').hidden=!first;$('#wg-pull').disabled=false;$('#wg-stage').innerHTML=first?'':`<div class="flip">${TODAI}</div>`;
+  $('#wg-rib').textContent=first?'WELCOME':'ULTRA RARE';
+  $('#wg-t').innerHTML=first?'はじめてのログイン、おめでとう！<br>記念ガチャを<b>1回だけ</b>回せます。':'初回ログイン記念ガチャで手に入れた、ウルトラレア（UUR）のカード。';
+  $('#wg-t').hidden=false;$('#wg-after').innerHTML='';$('#wg-fx').innerHTML='';
+  $('#wg-pull').hidden=!first;$('#wg-pull').disabled=false;
+  const stg=$('#wg-stage');stg.className='wg-stage'+(first?' wg-idle':'');stg.innerHTML=first?wgCard:`<div class="wg-halo"></div><div class="wg-card"><div class="wg-face">${TODAI}<div class="wg-shine"></div></div></div>`;
   wgd.showModal();
 }
+let wgBusy=false;
 async function wgPull(){
-  const b=$('#wg-pull');b.disabled=true;
-  if(!TRY){try{const r=await api('welcome',{method:'POST',body:'{}'});if(!r.ok)throw 0}catch(e){$('#wg-t').textContent='通信できませんでした。電波のよいところで、もう一度「ガチャを回す」を押してください。';b.disabled=false;return}}
+  const b=$('#wg-pull');if(wgBusy)return;wgBusy=true;b.disabled=true;
+  if(!TRY){try{const r=await api('welcome',{method:'POST',body:'{}'});if(!r.ok)throw 0}catch(e){$('#wg-t').textContent='通信できませんでした。電波のよいところで、もう一度「ガチャを回す」を押してください。';b.disabled=false;wgBusy=false;return}}
   const im=new Image();im.src='cards/todai.webp';await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
   b.hidden=true;$('#wg-t').hidden=true;
-  const sn=48,sp=Array.from({length:sn},(_,i)=>`<i style="--a:${Math.round(i*360/sn+Math.random()*12)}deg;--d:${250+Math.round(Math.random()*70)}px;--w:${(Math.random()*.15).toFixed(2)}s"></i>`).join('');
-  const rain=`<div class="rain" aria-hidden="true">${Array.from({length:40},()=>`<b style="--x:${(Math.random()*100).toFixed(1)}%;--s:${6+Math.round(Math.random()*6)}px;--dl:${(Math.random()*1.4).toFixed(2)}s;--f:${(1.8+Math.random()*1.2).toFixed(2)}s;--r:${Math.round(Math.random()*720-360)}deg;--sw:${Math.round(Math.random()*80-40)}px"></b>`).join('')}</div>`;
-  $('#wg-stage').innerHTML=`<div class="gfx k3 rk sr"><div class="aura"></div><div class="wave"></div><div class="wave w2"></div><div class="flash f2"></div><div class="rays"></div><div class="flash"></div><div class="sparks" aria-hidden="true">${sp}</div><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${TODAI}<span class="sheen" aria-hidden="true"></span></div></div>${rain}</div><p class="new go n4">ウルトラレアが出た！！</p><p class="wgt">東京大学カードは、トップの「この設定ではじめる」の横にかざられます。</p>`;
-  hasTodai=true;showTodai();
+  // ためる：光の粒が中心へ吸いこまれる → はじける：閃光・衝撃波・虹の光・粒 → 花火を何発も・紙吹雪とイチョウが降りつづける
+  const pin=many(36,i=>`<i style="--a:${Math.round(i*10+R_(0,8))}deg;--d:${Math.round(R_(160,300))}px;--dl:${R_(0,.9).toFixed(2)}s;--c:${pickC()};--s:${Math.round(R_(4,8))}px"></i>`);
+  const pout=many(90,i=>`<i style="--a:${Math.round(i*4+R_(0,4))}deg;--d:${Math.round(R_(180,460))}px;--dl:${R_(0,.18).toFixed(2)}s;--c:${pickC()};--s:${Math.round(R_(5,11))}px"></i>`);
+  const fw=many(9,k=>`<div class="wf-fw" style="--x:${R_(12,88).toFixed(0)}%;--y:${R_(8,62).toFixed(0)}%">${(()=>{const c=pickC(),t=2.3+k*.55+R_(0,.3),n=26;return many(n,i=>`<i style="--a:${Math.round(i*360/n)}deg;--d:${Math.round(R_(60,110))}px;--dl:${t.toFixed(2)}s;--c:${Math.random()<.25?'#fff':c};--s:${Math.round(R_(4,7))}px"></i>`)})()}</div>`);
+  const rain=`<div class="wf-rain" style="inset:0">${many(70,i=>`<b class="${i%4===0?'lf':''}" style="--x:${R_(0,100).toFixed(1)}%;--s:${Math.round(R_(7,14))}px;--c:${pickC()};--f:${R_(2.4,4.2).toFixed(2)}s;--dl:${(2.1+R_(0,3)).toFixed(2)}s;--sw:${Math.round(R_(-90,90))}px;--r:${Math.round(R_(-720,720))}deg"></b>`)}</div>`;
+  $('#wg-fx').innerHTML=`<div class="wf-dark"></div><div class="wf-burst"></div><div class="wf-in">${pin}</div><div class="wf-flash"></div><div class="wf-ring"></div><div class="wf-ring" style="--dl:.15s"></div><div class="wf-ring" style="--dl:.32s"></div><div class="wf-sp">${pout}</div>${fw}${rain}`;
+  $('#wg-after').innerHTML=`<p class="wg-ur" aria-label="ULTRA RARE">${[...'ULTRA RARE'].map((c,i)=>c===' '?' ':`<i style="--i:${i}">${c}</i>`).join('')}</p><p class="wg-msg">ウルトラレアが出た！！</p><p class="wg-note">東京大学カードは、トップの「この設定ではじめる」の横にかざられます。</p>`;
+  const stg=$('#wg-stage');stg.classList.remove('wg-idle');
+  wgd.classList.add('wg-run');$('#wg-body').classList.add('wg-run');$('#wg-fx').classList.add('wg-run');
+  hasTodai=true;showTodai();wgBusy=false;
 }
+// 演出中にタップすると、終わりまで飛ばす
+$('#wg-fx').parentElement.addEventListener('pointerdown',e=>{if($('#wg-fx').innerHTML&&!e.target.closest('#close-wg'))wgd.classList.add('skip')});
 $('#wg-pull').addEventListener('click',wgPull);
 $('#close-wg').addEventListener('click',()=>wgd.close());
 wgd.addEventListener('click',e=>{if(e.target===wgd)wgd.close()});
