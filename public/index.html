@@ -291,12 +291,13 @@ button.te:not(.h){background:color-mix(in srgb,var(--yellow) 8%,transparent)}
 .tld .tlbody{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 20px 16px}
 .tld .tlw{flex:1;min-height:0;max-height:none}
 html:has(.tld[open]){overflow:hidden}
-.cbar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px;width:100%;min-height:48px;margin:0 0 8px;padding:8px 14px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--gk,var(--yellow)) 60%,transparent);background:transparent;color:var(--chalk);text-align:left}
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;min-height:48px;margin:0 0 8px;padding:8px 14px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--gk,var(--yellow)) 60%,transparent);background:transparent;color:var(--chalk);text-align:left}
 .cbar .cb-t{font-weight:700;white-space:nowrap}.cbar .cb-t b{color:var(--gk,var(--yellow))}
-.cbar .cb-m{font-size:14px;color:var(--chalk2);text-align:right}
+.cbar .cb-m{flex:1 1 0;min-width:0;margin-left:auto;font-size:14px;color:var(--chalk2);text-align:right}
+#open-gc-c .cb-m{flex:0 0 auto;white-space:nowrap} /* 世界遺産カードの「次のガチャまであと〇個」は1行に（入らなければ下の行へ） */
 .cbar.ready{background:color-mix(in srgb,var(--gk,var(--yellow)) 16%,transparent);border-color:var(--gk,var(--yellow))}
 .cbar.ready .cb-m{color:var(--gk,var(--yellow));font-weight:700}
-.cbar .cb-bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
+.cbar .cb-bar{flex:0 0 100%;height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
 .cbar .cb-bar i{display:block;height:100%;background:var(--gk,var(--yellow))}
 .gk-card{--gk:#8fd3ff}.gk-quiz{--gk:#ffa8c5} /* 年号暗記カード＋世界遺産カード＝水色、クイズ＋人物カード＝桃色 */
 .seg.gk-card,.seg.gk-quiz{border-color:color-mix(in srgb,var(--gk) 75%,transparent)}
@@ -1036,7 +1037,7 @@ function syncCbar(){
     const b=$(g.bar);if(!b)continue;
     if(g===G.quiz){const all=g.s.own.length>=g.P.length,can=ERAS.filter(e=>eUse(e)),n=pulls(g);
       b.querySelector('.cb-own').textContent=g.s.own.length;b.querySelector('.cb-all').textContent=g.P.length;
-      b.querySelector('.cb-m').textContent=can.length?`${can.join('・')}のガチャを回せます`:n?`たまったガチャ ${n}回（カードは準備中）`:all?'今あるカードは全部そろいました':`次のガチャまで あと${leftTo(g)}問（いちばん近い時代）`;
+      b.querySelector('.cb-m').textContent=can.length?`${can.join('・')}のガチャを回せます`:n?`たまったガチャ ${n}回（カードは準備中）`:all?'今あるカードは全部そろいました':`次のガチャまで あと${leftTo(g)}問`;
       b.querySelector('.cb-bar i').style.width=(can.length?100:(g.per-leftTo(g))/g.per*100)+'%';b.classList.toggle('ready',can.length>0);continue}
     const n=pulls(g),all=g.P.length>0&&g.s.own.length>=g.P.length;
     b.querySelector('.cb-own').textContent=g.s.own.length;b.querySelector('.cb-all').textContent=g.P.length;
