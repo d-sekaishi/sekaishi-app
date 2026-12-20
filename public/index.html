@@ -45,6 +45,14 @@ body:not(.pre) .motto{display:none}
 .tlbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(hover:hover){.tlbtn:hover{background:color-mix(in srgb,var(--yellow) 14%,transparent)}}
 .ctl{display:grid;gap:12px;margin-bottom:28px}
+.setx{display:flex;gap:clamp(10px,3vw,28px);align-items:center}.setl{flex:0 1 auto;min-width:0;display:grid;gap:12px}
+.eg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,232px)}.eg .seg{padding-inline:4px;white-space:nowrap} /* 時代は「全部・古代・中世」「近世・近代・現代」の2行 */
+.setl .seg{white-space:nowrap}
+@media(max-width:380px){.setl .row .seg{padding-inline:10px}.eg .seg{padding-inline:2px}}
+@media(max-width:360px){.todai{width:78px}.setx{gap:8px}.setl .gobtn{padding-inline:14px}}
+.todai{flex:none;width:clamp(88px,30vw,170px);aspect-ratio:3/4;padding:0;border:0;background:none;border-radius:8px;cursor:pointer;filter:drop-shadow(0 0 10px rgba(255,214,90,.45))}
+.todai img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto}
+.wgd .tlhead h2{font-size:clamp(17px,5vw,22px)}.wgd .x{white-space:nowrap}.wgd .new{white-space:nowrap;font-size:clamp(20px,6.4vw,30px)}.wgd .stage{min-height:0}.wgd .wgt{margin:0 0 12px;line-height:1.7}.wgd .gcbody{text-align:center}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lab{width:4.5em;color:var(--chalk2);font-size:14px}
 .seg{min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk)}
@@ -95,13 +103,15 @@ body:not(.pre) .motto{display:none}
     <button class="seg gk-quiz" id="m-same" data-mode="same" aria-pressed="false">同時代はどれ？</button>
     <div class="mbar gk-quiz"><button class="cbar" id="open-gc" data-gc="quiz" aria-haspopup="dialog"><span class="cb-t">人物カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div><!-- 人物カード欄：クイズのモードの下に置く（クイズでたまる） -->
   </div>
-  <div class="row" id="eras"><span class="lab">時代</span></div>
+  <div class="setx"><div class="setl">
+  <div class="row" id="eras"><span class="lab">時代</span><span class="eg" id="eg"></span></div>
   <div class="row"><span class="lab">問題数</span>
     <button class="seg" id="c-10" data-count="10" aria-pressed="true">10問</button>
     <button class="seg" id="c-20" data-count="20" aria-pressed="false">20問</button>
     <button class="seg" id="c-0" data-count="0" aria-pressed="false">全部</button>
   </div>
   <div class="row go"><button class="btn gobtn" id="go-start">この設定ではじめる</button></div>
+  </div><button class="todai" id="todai" type="button" hidden aria-label="東京大学カード（ウルトラレア）を大きく見る"><img src="cards/todai-m.webp" width="360" height="480" alt="" decoding="async"></button></div><!-- 初回ログイン記念ガチャで出る東京大学カードは、時代・問題数・はじめるボタンの右に置く -->
 </div>
 </details>
 <p class="rev" id="rev"></p>
@@ -517,6 +527,14 @@ html:has(.tld[open]){overflow:hidden}
   <p class="nzinfo" id="nzinfo" aria-live="polite"></p>
   </div>
 </dialog>
+<dialog class="tld gcd wgd" id="wgd" aria-labelledby="wgd-h">
+  <div class="tlhead"><h2 id="wgd-h">初回ログイン記念ガチャ</h2><button class="x" id="close-wg">閉じる</button></div>
+  <div class="gcbody">
+    <p class="wgt" id="wg-t"></p>
+    <button class="btn gcgo" id="wg-pull">ガチャを回す</button>
+    <div class="stage" id="wg-stage" aria-live="polite"></div>
+  </div>
+</dialog>
 <dialog class="tld gcd" id="gcd" aria-labelledby="gcd-h">
   <div class="tlhead"><h2 id="gcd-h">カード</h2><button class="x" id="close-gc">閉じる</button></div>
   <div class="gcbody">
@@ -665,7 +683,7 @@ const st={mode:'card',eras:new Set(ERAS),count:10,review:false,q:[],i:0,score:0,
 const ring='<svg class="ring" viewBox="0 0 44 68" aria-hidden="true"><defs><linearGradient id="mt" x1="0" x2="1"><stop offset="0" stop-color="#8d939a"/><stop offset=".5" stop-color="#eef1f4"/><stop offset="1" stop-color="#7c8289"/></linearGradient></defs><ellipse cx="22" cy="34" rx="15" ry="30" fill="none" stroke="url(#mt)" stroke-width="5"/></svg><span class="hole"></span>';
 
 const eraBox=$('#eras');
-eraBox.insertAdjacentHTML('beforeend','<button class="seg" id="e-all" data-era="all" aria-pressed="true">全部</button>'+ERAS.map((e,i)=>`<button class="seg" id="e-${i}" data-era="${e}" aria-pressed="true">${e}</button>`).join(''));
+$('#eg').insertAdjacentHTML('beforeend','<button class="seg" id="e-all" data-era="all" aria-pressed="true">全部</button>'+ERAS.map((e,i)=>`<button class="seg" id="e-${i}" data-era="${e}" aria-pressed="true">${e}</button>`).join(''));
 
 const others=(d,f)=>DATA.filter(x=>x!==d&&x.r!==d.r&&f(x));
 function pickSpread(list,n,used){
@@ -1197,6 +1215,33 @@ async function pull(){
 }
 function gcDone(skip){clearTimeout(gcT);if(!pulling)return;pulling=false;gcFresh=null;const f=$('#gc-stage .gfx');if(f&&skip)f.classList.add('skip');drawGc()}
 function showPc(id){const p=G[gcCur].P.find(x=>x.id===id);if(!p)return;gcDone();gcShow=id;gcFresh=null;$('#gc-stage').innerHTML=`<div class="flip">${pcard(p)}</div>`;drawGc();$('#gc-stage').scrollIntoView({block:'nearest'})}
+/* 初回ログイン記念ガチャ：ログインして最初の1回だけ回せる。出るのは東京大学カード（ウルトラレア）だけ。
+   回したかどうかはサーバー（students.welcome）に残すので、ほかの端末でもカードが出て、ガチャは二度と出ない。ためし引き（?try=1）では毎回出して、記録しない */
+const TODAI=`<article class="pc im"><img class="pci" src="cards/todai.webp" width="864" height="1152" alt="東京大学カード（ウルトラレア・UUR）：1877年に東京開成学校と東京医学校を合わせてできた、日本でいちばん古い総合国立大学。多くのノーベル賞受賞者や首相、世界的な研究者を生み出してきた学問の最高峰。" decoding="async"></article>`;
+let hasTodai=!TRY&&!!(me&&me.welcome);
+const wgd=$('#wgd'),showTodai=()=>{$('#todai').hidden=!hasTodai};
+function openWg(first){
+  $('#wgd-h').textContent=first?'初回ログイン記念ガチャ':'東京大学カード';
+  $('#wg-t').textContent=first?'はじめてのログイン、おめでとう！ 記念のガチャを1回だけ回せます。':'ウルトラレア（UUR）のカード。初回ログイン記念ガチャで手に入れました。';
+  $('#wg-t').hidden=false;$('#wg-pull').hidden=!first;$('#wg-pull').disabled=false;$('#wg-stage').innerHTML=first?'':`<div class="flip">${TODAI}</div>`;
+  wgd.showModal();
+}
+async function wgPull(){
+  const b=$('#wg-pull');b.disabled=true;
+  if(!TRY){try{const r=await api('welcome',{method:'POST',body:'{}'});if(!r.ok)throw 0}catch(e){$('#wg-t').textContent='通信できませんでした。電波のよいところで、もう一度「ガチャを回す」を押してください。';b.disabled=false;return}}
+  const im=new Image();im.src='cards/todai.webp';await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
+  b.hidden=true;$('#wg-t').hidden=true;
+  const sn=48,sp=Array.from({length:sn},(_,i)=>`<i style="--a:${Math.round(i*360/sn+Math.random()*12)}deg;--d:${250+Math.round(Math.random()*70)}px;--w:${(Math.random()*.15).toFixed(2)}s"></i>`).join('');
+  const rain=`<div class="rain" aria-hidden="true">${Array.from({length:40},()=>`<b style="--x:${(Math.random()*100).toFixed(1)}%;--s:${6+Math.round(Math.random()*6)}px;--dl:${(Math.random()*1.4).toFixed(2)}s;--f:${(1.8+Math.random()*1.2).toFixed(2)}s;--r:${Math.round(Math.random()*720-360)}deg;--sw:${Math.round(Math.random()*80-40)}px"></b>`).join('')}</div>`;
+  $('#wg-stage').innerHTML=`<div class="gfx k3 rk sr"><div class="aura"></div><div class="wave"></div><div class="wave w2"></div><div class="flash f2"></div><div class="rays"></div><div class="flash"></div><div class="sparks" aria-hidden="true">${sp}</div><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${TODAI}<span class="sheen" aria-hidden="true"></span></div></div>${rain}</div><p class="new go n4">ウルトラレアが出た！！</p><p class="wgt">東京大学カードは、トップの「この設定ではじめる」の横にかざられます。</p>`;
+  hasTodai=true;showTodai();
+}
+$('#wg-pull').addEventListener('click',wgPull);
+$('#close-wg').addEventListener('click',()=>wgd.close());
+wgd.addEventListener('click',e=>{if(e.target===wgd)wgd.close()});
+$('#todai').addEventListener('click',()=>openWg(false));
+showTodai();
+if(TRY||(me&&!me.welcome))openWg(true);
 const fy=v=>v<0?'前'+(-v):String(v);
 const span=v=>{const a=v-30,b=v+30;return `${fy(a)}〜${a<0&&b>0?'後'+b:fy(b)}年`};
 const diffLab=n=>n===0?'同じ年':(n>0?'＋':'−')+Math.abs(n)+'年';
