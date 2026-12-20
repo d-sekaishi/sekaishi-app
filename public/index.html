@@ -294,7 +294,15 @@ button.te:not(.h){background:color-mix(in srgb,var(--yellow) 8%,transparent)}
 .nzb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 0}
 .nzb #nz-out,.nzb #nz-in{min-width:44px;padding:8px 0;font-size:20px;line-height:1}
 #nz-v{min-width:3.5em;text-align:center;color:var(--chalk);font-weight:700}
-.nzpdf{margin-left:auto;color:var(--yellow);font-size:14px;font-weight:700}
+.nzv .nzprb{margin-left:auto}
+#tld.nzprv .nzprb{background:var(--yellow);color:#1d3a2f}
+.nzpr{display:none;flex:1;min-height:0;margin-top:10px;overflow:auto}
+#tld.nzprv .nzpr{display:block}#tld.nzprv .nzw,#tld.nzprv .nzb,#tld.nzprv.nzvv .nzt,#tld.nzprv.nzvv .nzinfo{display:none}
+.nzprh{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--chalk)}
+.nzpr ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.nzpr a{display:flex;flex-direction:column;gap:2px;min-height:48px;padding:10px 14px;border:1.5px solid rgba(255,255,255,.35);border-radius:10px;color:var(--chalk);text-decoration:none;font-size:15px;line-height:1.45}
+.nzpr a:hover,.nzpr a:focus-visible{border-color:var(--yellow);background:rgba(255,255,255,.06)}
+.nzpr a span::before{content:"🖨 ";}.nzpr small{color:var(--yellow);font-size:12px}
 .nzw{flex:1;min-height:0;margin-top:10px;overflow:auto;border-radius:8px;background:#fff;-webkit-overflow-scrolling:touch}
 #nzi{display:block;width:100%;height:auto;max-width:none}
 .nzv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}.nzv .seg{min-height:40px;padding:6px 14px;font-size:14px}
@@ -321,7 +329,7 @@ button.nzbar.sel{outline:3px solid #ff6b3d;outline-offset:-1px;z-index:2}
 .nzbar small{display:block;font-size:10px;font-weight:400;color:#444}
 .nzbar.s1>span{font-size:11px}.nzbar.s1 small{font-size:9px}.nzbar.s2 small{display:none}.nzbar.s3>span{display:none}
 #tld .x{white-space:nowrap}
-@media(max-width:600px){.nzv{margin-top:6px}.nzv .seg,#tld .tlch .seg{min-height:36px}#tld .tlch{gap:6px}.nzinfo{font-size:13px}#tld h2{font-size:18px}#tld .tlch{display:grid;grid-template-columns:1fr 1fr;overflow:visible}#tld .tlch .seg{padding:6px 8px}.nzb{gap:6px}.nzpdf{font-size:13px}}
+@media(max-width:600px){.nzv{margin-top:6px}.nzv .seg,#tld .tlch .seg{min-height:36px}#tld .tlch{gap:6px}.nzinfo{font-size:13px}#tld h2{font-size:18px}#tld .tlch{display:grid;grid-template-columns:1fr 1fr;overflow:visible}#tld .tlch .seg{padding:6px 8px}.nzb{gap:6px}}
 html:has(.tld[open]){overflow:hidden}
 .cbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;min-height:48px;margin:0 0 8px;padding:8px 14px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--gk,var(--yellow)) 60%,transparent);background:transparent;color:var(--chalk);text-align:left}
 .cbar .cb-t{font-weight:700;white-space:nowrap}.cbar .cb-t b{color:var(--gk,var(--yellow))}
@@ -483,10 +491,11 @@ html:has(.tld[open]){overflow:hidden}
   <div class="tlhead"><h2 id="tld-h">世紀ごとの国家・王朝 一覧年表</h2><button class="x" id="close-tl">閉じる</button></div>
   <div class="tlbody">
   <div class="tlch" role="group" aria-label="ページを選ぶ"><button class="seg" data-pg="0" aria-pressed="true">① 前6〜5世紀</button><button class="seg" data-pg="1" aria-pressed="false">② 6〜15世紀</button><button class="seg" data-pg="2" aria-pressed="false">③ 16〜18世紀</button><button class="seg" data-pg="3" aria-pressed="false">④ 19〜20世紀</button></div>
-  <div class="nzv" role="group" aria-label="表示の向き"><button class="seg" data-nv="v" aria-pressed="false">縦型</button><button class="seg" data-nv="h" aria-pressed="false">横型（A3）</button><a class="nzpdf" href="nenpyo/nenpyo.pdf" target="_blank" rel="noopener">PDFで開く（印刷用・A3）</a></div>
+  <div class="nzv" role="group" aria-label="表示の向き"><button class="seg" data-nv="v" aria-pressed="false">縦型</button><button class="seg" data-nv="h" aria-pressed="false">横型（A3）</button><button class="seg nzprb" id="nz-pr" aria-expanded="false" aria-controls="nzpr">印刷</button></div>
   <div class="nzb"><button class="seg" id="nz-out" aria-label="小さくする">－</button><span id="nz-v">100%</span><button class="seg" id="nz-in" aria-label="大きくする">＋</button><button class="seg" id="nz-fit">画面の幅に合わせる</button></div>
   <div class="scroll nzw" id="nzw"><img id="nzi" src="nenpyo/1.webp" width="3971" height="2807" alt="世紀ごとの国家・王朝 一覧年表 ① 前6世紀〜5世紀" decoding="async"></div>
   <div class="scroll nzt" id="nzt"></div>
+  <div class="scroll nzpr" id="nzpr"><p class="nzprh">印刷したい年表を選ぶと、PDF が別の画面で開きます。そこで印刷してください（用紙は A3 横がおすすめ。A4 にすると縮小されます）。</p><ul><li><a href="nenpyo/nenpyo.pdf" target="_blank" rel="noopener"><span>世紀ごとの国家・王朝 一覧年表</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch01-04.pdf" target="_blank" rel="noopener"><span>第1〜4章　文明の成立と古代文明の特質 〜 西アジアと地中海周辺の国家形成</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch05-07.pdf" target="_blank" rel="noopener"><span>第5〜7章　イスラーム教の成立とヨーロッパ世界の形成 〜 ヨーロッパ世界の変容と展開</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch08-10.pdf" target="_blank" rel="noopener"><span>第8〜10章　東アジア世界の展開とモンゴル帝国 〜 アジア諸帝国の繁栄</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch11.pdf" target="_blank" rel="noopener"><span>第11章　近世ヨーロッパ世界の動向</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch12.pdf" target="_blank" rel="noopener"><span>第12章　産業革命と環大西洋革命</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch13.pdf" target="_blank" rel="noopener"><span>第13章　イギリスの優位と欧米国民国家の形成</span><small>A3横・2枚</small></a></li><li><a href="nenpyo/print/ch14.pdf" target="_blank" rel="noopener"><span>第14章　アジア諸地域の動揺</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch15.pdf" target="_blank" rel="noopener"><span>第15章　帝国主義とアジアの民族運動</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch16-17.pdf" target="_blank" rel="noopener"><span>第16〜17章　第一次世界大戦と世界の変容 〜 第二次世界大戦と新しい国際秩序の形成（戦前まで）</span><small>A3横・2枚</small></a></li><li><a href="nenpyo/print/ch18-19.pdf" target="_blank" rel="noopener"><span>第18〜19章　冷戦と第三世界の台頭 〜 冷戦の終結と今日の世界（戦後史）</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/zettai.pdf" target="_blank" rel="noopener"><span>絶対王政の変遷一覧（ヨーロッパ各国の盛衰）</span><small>A3横・2枚</small></a></li></ul></div>
   <p class="nzinfo" id="nzinfo" aria-live="polite"></p>
   </div>
 </dialog>
@@ -1308,7 +1317,8 @@ function advance(){st.i++;scrollTo_='top';load()}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.pg!==undefined){nzPage(+t.dataset.pg);return}
-  if(t.dataset.nv){nzView(t.dataset.nv);return}
+  if(t.dataset.nv){nzPr(false);nzView(t.dataset.nv);return}
+  if(t.id==='nz-pr'){nzPr(!tld.classList.contains('nzprv'));return}
   if(t.dataset.nb!==undefined){nzPick(t);return}
   if(t.id==='nz-in'||t.id==='nz-out'||t.id==='nz-fit'){nzZoom(t.id==='nz-fit'?1:NZ[Math.max(0,Math.min(NZ.length-1,NZ.indexOf(nzZ)+(t.id==='nz-in'?1:-1)))]);return}
   if(t.classList.contains('nrow')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);return}
@@ -1345,7 +1355,7 @@ document.addEventListener('click',e=>{
 });
 const tld=$('#tld');
 function openTl(){if(tld.open)return;tld.showModal();nzView(nzVw);try{history.pushState({tl:1},'')}catch(e){}}
-tld.addEventListener('close',()=>{if(history.state&&history.state.tl)history.back();$('#open-tl').focus({preventScroll:true})});
+tld.addEventListener('close',()=>{nzPr(false);if(history.state&&history.state.tl)history.back();$('#open-tl').focus({preventScroll:true})});
 tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
 addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close()});
 const gcd=$('#gcd');
@@ -1374,7 +1384,8 @@ let nzZ=matchMedia('(max-width:600px)').matches?3:1;
 function nzZoom(z){const w=$('#nzw'),cx=(w.scrollLeft+w.clientWidth/2)/w.scrollWidth,cy=(w.scrollTop+w.clientHeight/2)/w.scrollHeight;
   nzZ=z;$('#nzi').style.width=z*100+'%';$('#nz-v').textContent=Math.round(z*100)+'%';$('#nz-out').disabled=z<=NZ[0];$('#nz-in').disabled=z>=NZ[NZ.length-1];
   w.scrollLeft=cx*w.scrollWidth-w.clientWidth/2;w.scrollTop=cy*w.scrollHeight-w.clientHeight/2}
-function nzPage(k){nzK=k;if(nzVw==='v')nzDraw();const im=$('#nzi');im.src=`nenpyo/${k+1}.webp`;im.alt='世紀ごとの国家・王朝 一覧年表 '+NZT[k];
+function nzPr(on){tld.classList.toggle('nzprv',on);$('#nz-pr').setAttribute('aria-expanded',on);if(on)$('#nzpr').scrollTo(0,0)}
+function nzPage(k){nzPr(false);nzK=k;if(nzVw==='v')nzDraw();const im=$('#nzi');im.src=`nenpyo/${k+1}.webp`;im.alt='世紀ごとの国家・王朝 一覧年表 '+NZT[k];
   document.querySelectorAll('[data-pg]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pg===k));$('#nzw').scrollTo(0,0)}
 nzZoom(nzZ);
 // 縦型：PDF から取り出した data.json（地域・帯の位置・色・名前・年代）を描く
