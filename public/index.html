@@ -423,7 +423,15 @@ html:has(.tld[open]){overflow:hidden}
 .stage .new.go.n3{background-image:linear-gradient(90deg,#b8860b,#ffd34d,#fff6c8,#ffd34d,#b8860b);filter:drop-shadow(0 0 10px rgba(255,200,0,.7));animation:pop .6s calc(var(--t) + .75s) cubic-bezier(.3,1.8,.5,1) both,shine 1.6s calc(var(--t) + 1.3s) linear infinite}
 .stage .new.go.n2{background-image:linear-gradient(90deg,#8a96a3,#e4eaf1,#fff,#e4eaf1,#8a96a3);filter:drop-shadow(0 0 6px rgba(220,230,240,.6));animation:pop .5s calc(var(--t) + .75s) cubic-bezier(.3,1.6,.5,1) both,shine 2.6s calc(var(--t) + 1.3s) linear infinite}
 .stage .new.go.n1{color:#e3a978}
-.stage:has(.skip) .new.go.n3,.stage:has(.skip) .new.go.n2{animation:none;opacity:1}
+.stage:has(.skip) .new.go.n3,.stage:has(.skip) .new.go.n2,.stage:has(.skip) .new.go.n4{animation:none;opacity:1}
+/* 超レア：ゴールドの演出を虹色にする */
+.gfx.rk.sr{--fx:#ffb3f0}
+.gfx.rk.sr .rays{background:repeating-conic-gradient(from 0deg,#ff9fd2 0 7deg,transparent 7deg 12deg,#ffd84a 12deg 19deg,transparent 19deg 24deg,#9fffb0 24deg 31deg,transparent 31deg 36deg,#9fd0ff 36deg 43deg,transparent 43deg 48deg,#d59bff 48deg 55deg,transparent 55deg 60deg)}
+.gfx.rk.sr .aura{background:radial-gradient(circle at 50% 50%,rgba(255,180,240,.75),rgba(160,200,255,.3) 42%,transparent 72%)}
+.gfx.rk.sr .sparks i:nth-child(5n+1){background:#ff9fd2;box-shadow:0 0 10px #ff6fc0}.gfx.rk.sr .sparks i:nth-child(5n+2){background:#ffd84a;box-shadow:0 0 10px #ffb800}.gfx.rk.sr .sparks i:nth-child(5n+3){background:#9fffb0;box-shadow:0 0 10px #4fe07a}.gfx.rk.sr .sparks i:nth-child(5n+4){background:#9fd0ff;box-shadow:0 0 10px #4fa8ff}.gfx.rk.sr .sparks i:nth-child(5n){background:#d59bff;box-shadow:0 0 10px #b060ff}
+.gfx.rk.sr .rain b:nth-child(4n+1){background:#ff9fd2}.gfx.rk.sr .rain b:nth-child(4n+2){background:#9fffb0}.gfx.rk.sr .rain b:nth-child(4n+3){background:#9fd0ff}
+.gfx.rk.sr .wave{border-color:#d59bff;box-shadow:0 0 14px #ff9fd2}
+.stage .new.go.n4{font-size:32px;-webkit-background-clip:text;background-clip:text;color:transparent;background-image:linear-gradient(90deg,#ff9fd2,#ffd84a,#9fffb0,#9fd0ff,#d59bff,#ff9fd2);background-size:300% 100%;filter:drop-shadow(0 0 10px rgba(230,150,255,.7));animation:pop .6s calc(var(--t) + .75s) cubic-bezier(.3,1.6,.5,1) both,shine 2.4s calc(var(--t) + .75s) linear infinite}
 .gfx.skip,.gfx.skip .flip.go .bk,.gfx.skip .wave,.gfx.skip .rain b,.gfx.skip .sheen{animation:none}
 .gfx.skip .aura{animation:none;opacity:1}
 /* 世界遺産カード：光や粒は出さず、カードがふわっと出てめくれるだけ */
@@ -439,17 +447,20 @@ html:has(.tld[open]){overflow:hidden}
 .pc.rk3{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#fff6c8,#d4a017 25%,#fff3b0 50%,#b8860b 75%,#ffe27a) border-box;box-shadow:0 0 0 1px #8a6208,0 0 28px rgba(255,200,0,.55),0 10px 24px rgba(0,0,0,.3)}
 .pc.rk2{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#fff,#a8b3bf 25%,#f4f7fb 50%,#7d8894 75%,#e4eaf1) border-box;box-shadow:0 0 0 1px #5d6670,0 0 16px rgba(220,230,240,.4),0 10px 24px rgba(0,0,0,.3)}
 .pc.rk1{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#f0c49a,#a0612b 30%,#e3a978 55%,#7a4520) border-box;box-shadow:0 0 0 1px #5a3216,0 10px 24px rgba(0,0,0,.3)}
+.pc.rk4{border:6px solid transparent;border-radius:14px;background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#ff9fd2,#ffd84a,#9fffb0,#9fd0ff,#d59bff,#ff9fd2) border-box;box-shadow:0 0 0 1px #7a4c8a,0 0 32px rgba(220,150,255,.6),0 10px 24px rgba(0,0,0,.3)}
+.pc.im.rk4{padding:0;background:linear-gradient(135deg,#ff9fd2,#ffd84a,#9fffb0,#9fd0ff,#d59bff,#ff9fd2)}
 .pc.im.rk3,.pc.im.rk2,.pc.im.rk1{padding:0}
 .pc.im.rk3{background:linear-gradient(135deg,#fff6c8,#d4a017 25%,#fff3b0 50%,#b8860b 75%,#ffe27a);box-shadow:0 0 0 1px #8a6208,0 0 30px rgba(255,200,0,.6),0 10px 24px rgba(0,0,0,.35)}
 .pc.im.rk2{background:linear-gradient(135deg,#fff,#a8b3bf 25%,#f4f7fb 50%,#7d8894 75%,#e4eaf1);box-shadow:0 0 0 1px #5d6670,0 0 16px rgba(220,230,240,.45),0 10px 24px rgba(0,0,0,.35)}
 .pc.im.rk1{background:linear-gradient(135deg,#f0c49a,#a0612b 30%,#e3a978 55%,#7a4520)}
 .pc.im[class*=rk] .pci{border-radius:6px}
 .rkb{display:inline-block;padding:3px 10px;border-radius:10px;font:800 12px/1.2 "Zen Kaku Gothic New",sans-serif;letter-spacing:.06em;color:#2b1d00;white-space:nowrap}
+.rkb.rk4{background:linear-gradient(135deg,#ff9fd2,#ffd84a 30%,#9fffb0 55%,#9fd0ff 75%,#d59bff);color:#2b1d3a}
 .rkb.rk3{background:linear-gradient(135deg,#fff3b0,#e6b422 50%,#b8860b)}
 .rkb.rk2{background:linear-gradient(135deg,#fff,#c0c8d2 50%,#8a96a3);color:#1f262d}
 .rkb.rk1{background:linear-gradient(135deg,#f0c49a,#b87333 55%,#7a4520);color:#fff}
 .pcm .ms .rkb{padding:1px 7px;font-size:10.5px;margin-right:4px;vertical-align:1px}
-.pcm.rk3{box-shadow:inset 5px 0 0 #d4a017}.pcm.rk2{box-shadow:inset 5px 0 0 #a8b3bf}.pcm.rk1{box-shadow:inset 5px 0 0 #b87333}
+.pcm.rk4{box-shadow:inset 5px 0 0 #e98bff}.pcm.rk3{box-shadow:inset 5px 0 0 #d4a017}.pcm.rk2{box-shadow:inset 5px 0 0 #a8b3bf}.pcm.rk1{box-shadow:inset 5px 0 0 #b87333}
 .pc{position:relative;box-sizing:border-box;width:100%;padding:18px 18px 16px;border-radius:14px;background:var(--paper);color:var(--ink);text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .pc.s3{box-shadow:0 0 0 3px var(--yellow),0 0 30px color-mix(in srgb,var(--yellow) 55%,transparent)}
 .pch{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -467,8 +478,9 @@ html:has(.tld[open]){overflow:hidden}
 .gch{margin:20px 0 10px;font:600 18px/1.3 "Klee One",serif;color:var(--chalk)}
 .gcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .gcgrid>.gcp{grid-column:1/-1}
-.etabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}.etabs[hidden]{display:none}
+.etabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 12px}.etabs[hidden]{display:none}
 .etab{position:relative;display:grid;justify-items:center;gap:2px;min-height:52px;padding:6px 2px;border-radius:10px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk);font:600 16px/1.2 "Klee One",serif;cursor:pointer}
+.etab[data-era="超レア"]{font-size:clamp(12px,3.6vw,15px);white-space:nowrap;letter-spacing:-.04em;border-color:#e98bff}
 .etab small{font:500 11px/1.2 system-ui,sans-serif;color:var(--chalk2)}
 .etab[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:#1d3a2f}.etab[aria-pressed="true"] small{color:#1d3a2f}
 .etab b{position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--red);color:#fff;font:700 12px/20px system-ui,sans-serif}
@@ -478,7 +490,7 @@ html:has(.tld[open]){overflow:hidden}
 .pcm .ms{grid-column:2;font-size:12px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
 .pcm.no{display:grid;place-items:center;grid-template-columns:1fr;background:transparent;border:1.5px dashed var(--chalk2);color:var(--chalk2);font:600 22px/1 "Klee One",serif}
 /* まだ持っていないカードの点線は、ゴールド・シルバー・ブロンズ（世界遺産は★3・★2・★1）の色にする */
-.nk3{--nk:#e6b422}.nk2{--nk:#c0c8d2}.nk1{--nk:#c98a55}
+.nk4{--nk:#e98bff}.nk3{--nk:#e6b422}.nk2{--nk:#c0c8d2}.nk1{--nk:#c98a55}
 .pcm.no.nk3,.pcm.no.nk2,.pcm.no.nk1{border:2px dashed var(--nk);color:var(--nk)}
 .gcleg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px;font-size:13px;color:var(--chalk2)}
 .gcleg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.gcleg b{color:var(--nk)}
@@ -989,8 +1001,8 @@ const CARD_IMG=new Set(['zel','lsq','hgf','jzm','hjt','xjp','syr','pch','kys','k
 // 並びは PEOPLE と同じ [id・名前・国や場所・地域・レア度・ひとこと・関係する年号]（年号はなければ ''）。
 // 絵は public/cards/<id>.webp と <id>-s.webp。id は人物カードと重ならないように付け、CARD_IMG にも足す。
 const SITES=[
-['h-ver','ヴェルサイユ宮殿','フランス','ヨーロッパ',2,'ルイ14世が建てた、絶対王政を象徴するバロック様式の宮殿。',''],
-['h-ang','アンコール・ワット','カンボジア','東南アジア',2,'12世紀前半にクメール王朝のスールヤヴァルマン2世が建てた石造寺院。',''],
+['h-ver','ヴェルサイユ宮殿','フランス','ヨーロッパ',1,'ルイ14世が建てた、絶対王政を象徴するバロック様式の宮殿。',''],
+['h-ang','アンコール・ワット','カンボジア','東南アジア',1,'12世紀前半にクメール王朝のスールヤヴァルマン2世が建てた石造寺院。',''],
 ['h-msm','モン・サン・ミシェル','フランス','ヨーロッパ',1,'干潟に浮かぶ島の修道院。巡礼地や要塞として使われた。',''],
 ['h-mac','マチュ・ピチュ','ペルー','南北アメリカ',1,'アンデス山脈の尾根にあるインカ帝国の都市遺跡。',''],
 ['h-giz','ギザのピラミッド','エジプト','アフリカ',1,'古王国時代につくられたクフ王などの巨大なピラミッドとスフィンクス。',''],
@@ -1042,9 +1054,11 @@ const SITES=[
 ].map(([id,n,life,r,rar,d,k])=>({id,n,life,r,rar,d,k}));
 SITES.forEach(x=>CARD_IMG.add(x.id)); // 世界遺産カードはすべて絵のカード
 // ガチャは2種類。記録は別々の localStorage に持つ（quiz は以前からの goro-gacha をそのまま使う）
+// 超レア：時代を「全部」にして解いたクイズの正解でたまる、別枠の人物ガチャ（カードは rar:4。どの時代のガチャにも入らない）
+const SR='超レア',GERAS=[...ERAS,SR];
 const G={
   quiz:{key:'goro-gacha',per:100,P:PEOPLE,bar:'#open-gc',name:'人物カード',thing:'人物',cntw:'人',cnt:s=>s.c,unit:'問',lab:'クイズの正解 合計',
-    note:'クイズ（4択・並べ替え・同時代）で正解すると、その問題の時代に回数がたまります。同じ時代で100問正解するごとに、その時代の人物ガチャを1回回せます。年号暗記カードの「覚えた」は数えません。カードはゴールド・シルバー・ブロンズの3ランクで、出やすさはおよそ 1：3：6 です。',
+    note:'クイズ（4択・並べ替え・同時代）で正解すると、その問題の時代に回数がたまります。同じ時代で100問正解するごとに、その時代の人物ガチャを1回回せます。年号暗記カードの「覚えた」は数えません。カードはゴールド・シルバー・ブロンズの3ランクで、出やすさはおよそ 1：3：6 です。時代を「全部」にして解いたときは、50問正解するごとに「超レア」のガチャも1回回せます（超レアのカードは「超レア」のタブから回します）。',
     out:s=>({c:s.c,used:s.used,own:s.own,e:s.e,u:s.u,free:s.free})},
   card:{key:'goro-gacha-card',per:10,P:SITES,bar:'#open-gc-c',name:'世界遺産カード',thing:'世界遺産',cntw:'枚',cnt:s=>s.seen.length,unit:'個',lab:'年号暗記カードで覚えた年号',
     note:'年号暗記カードで「覚えた」を押した年号が10個ふえるごとに、ガチャを1回回せます。同じ年号は何度「覚えた」を押しても1個と数えます。クイズの正解は数えません。',
@@ -1055,41 +1069,45 @@ for(const g of Object.values(G)){
   try{const o=JSON.parse(localStorage.getItem(g.key)||'{}');if(o&&typeof o==='object'){g.s.c=+o.c||0;g.s.used=+o.used||0;
     g.s.seen=Array.isArray(o.seen)?[...new Set(o.seen.filter(x=>typeof x==='string'))]:[];
     g.s.own=Array.isArray(o.own)?[...new Set(o.own)].filter(id=>g.P.some(p=>p.id===id)):[]; // 同じカードが2回入っていても1枚にする
-    if(g===G.quiz){const num=x=>{const r={};if(x&&typeof x==='object')for(const e of ERAS)r[e]=Math.max(0,+x[e]||0);return r};
+    if(g===G.quiz){const num=x=>{const r={};if(x&&typeof x==='object')for(const e of GERAS)r[e]=Math.max(0,+x[e]||0);return r};
       // 時代別にする前の記録：そのとき残っていたガチャの回数は「どの時代でも回せる回数」にする
       if(o.e&&typeof o.e==='object'){g.s.e=num(o.e);g.s.u=num(o.u);g.s.free=Math.max(0,+o.free||0)}
       else g.s.free=Math.max(0,Math.floor(g.s.c/g.per)-g.s.used)}}}catch(e){}
-  if(g===G.quiz){for(const e of ERAS){g.s.e[e]=g.s.e[e]||0;g.s.u[e]=g.s.u[e]||0}g.s.free=g.s.free||0}
+  if(g===G.quiz){for(const e of GERAS){g.s.e[e]=g.s.e[e]||0;g.s.u[e]=g.s.u[e]||0}g.s.free=g.s.free||0}
 }
 // ためし引き（/?try=1。管理者画面のボタンから開く）：空の状態から10回ずつ引けて、記録は何も残さない
 const TRY=new URLSearchParams(location.search).get('try')==='1';
 if(TRY){for(const g of Object.values(G)){g.s={c:0,seen:[],used:g===G.card?-10:0,own:[],e:{},u:{},free:g===G.quiz?10:0};g.got=false;
-  if(g===G.quiz)for(const e of ERAS){g.s.e[e]=0;g.s.u[e]=0}}
+  if(g===G.quiz)for(const e of GERAS){g.s.e[e]=0;g.s.u[e]=0}}
   const b=document.createElement('div');b.className='notice';b.setAttribute('role','note');
   b.innerHTML='<span class="nlab">ためし引きモード</span>人物カード・世界遺産カードのガチャを10回ずつ引けます。記録は残りません（ページを開き直すと元に戻ります）。';
   document.getElementById('notice').before(b)}
 // 人物ガチャは時代ごと：e[時代]＝その時代の正解数、u[時代]＝その時代で回した回数、free＝どの時代でも回せる回数
-const eraP=e=>PEOPLE.filter(p=>p.era===e);
+const eraP=e=>e===SR?PEOPLE.filter(p=>p.rar===4):PEOPLE.filter(p=>p.era===e&&p.rar!==4);
+const perE=e=>e===SR?50:G.quiz.per; // 超レアは50問ごと、ほかは100問ごと
 const eraLeft=e=>eraP(e).some(p=>!G.quiz.s.own.includes(p.id));
-const ePulls=e=>{const q=G.quiz;return Math.max(0,Math.floor(q.s.e[e]/q.per)-q.s.u[e])};
-const eUse=e=>eraLeft(e)?ePulls(e)+G.quiz.s.free:0; // その時代で今回せる回数
-const eNext=e=>G.quiz.per-G.quiz.s.e[e]%G.quiz.per;
+const ePulls=e=>{const q=G.quiz;return Math.max(0,Math.floor(q.s.e[e]/perE(e))-q.s.u[e])};
+const eUse=e=>eraLeft(e)?ePulls(e)+(e===SR?0:G.quiz.s.free):0; // その時代で今回せる回数
+const eNext=e=>perE(e)-G.quiz.s.e[e]%perE(e);
 const saveGc=g=>{if(TRY)return;try{localStorage.setItem(g.key,JSON.stringify(g.out(g.s)))}catch(e){}};
-const pulls=g=>g===G.quiz?ERAS.reduce((a,e)=>a+ePulls(e),0)+g.s.free:Math.max(0,Math.floor(g.cnt(g.s)/g.per)-g.s.used);
+const pulls=g=>g===G.quiz?GERAS.reduce((a,e)=>a+ePulls(e),0)+g.s.free:Math.max(0,Math.floor(g.cnt(g.s)/g.per)-g.s.used);
 const leftTo=g=>g===G.quiz?Math.min(...ERAS.map(eNext)):g.per-g.cnt(g.s)%g.per;
 // 正解した問題の時代に1問たす（並べ替えは、いちばん多い時代。同じ数なら古い方）
 function addCorrect(ds){const g=G.quiz,es=ds.map(d=>d.era).filter(e=>ERAS.includes(e));if(!es.length)return;
   const era=ERAS.reduce((a,e)=>es.filter(x=>x===e).length>es.filter(x=>x===a).length?e:a,es[0]);
-  const b=Math.floor(g.s.e[era]/g.per);g.s.c++;g.s.e[era]++;saveGc(g);if(Math.floor(g.s.e[era]/g.per)>b){g.got=true;g.gotEra=era}}
+  const b=Math.floor(g.s.e[era]/g.per);g.s.c++;g.s.e[era]++;if(Math.floor(g.s.e[era]/g.per)>b){g.got=true;g.gotEra=era}
+  // 時代を「全部」にして解いているときは、超レアの回数もたまる（復習モードはのぞく）
+  if(!st.review&&st.eras.size===ERAS.length){const s2=Math.floor(g.s.e[SR]/perE(SR));g.s.e[SR]++;if(Math.floor(g.s.e[SR]/perE(SR))>s2){g.got=true;g.gotEra=SR}}
+  saveGc(g)}
 function addLearned(k){const g=G.card;if(g.s.seen.includes(k))return;const b=Math.floor(g.s.seen.length/g.per);g.s.seen.push(k);saveGc(g);if(Math.floor(g.s.seen.length/g.per)>b)g.got=true}
 const gcBanner=id=>{const g=G[id];if(!g.got)return '';const n=g.cnt(g.s);
   if(id==='quiz'){const e=g.gotEra,ok=eraP(e).length>0;
-    return `<div class="gcnew"><p>${e}の問題の正解が合計${g.s.e[e]}問になりました。${g.name}（${e}）のガチャを1回回せます。${ok?'':`（${e}のカードは準備中です。用意できたら回せます）`}</p>${ok?`<button class="btn gcgo" data-gc="quiz" data-era="${e}">ガチャを回す</button>`:''}</div>`}
+    return `<div class="gcnew"><p>${e===SR?'時代「全部」':e}の問題の正解が合計${g.s.e[e]}問になりました。${g.name}（${e}）のガチャを1回回せます。${ok?'':`（${e}のカードは準備中です。用意できたら回せます）`}</p>${ok?`<button class="btn gcgo" data-gc="quiz" data-era="${e}">ガチャを回す</button>`:''}</div>`}
   const what=`覚えた年号が${n}個`;
   return `<div class="gcnew"><p>${what}になりました。${g.name}のガチャを1回回せます。${g.P.length?'':'（カードは準備中です。用意できたら回せます）'}</p>${g.P.length?`<button class="btn gcgo" data-gc="${id}">ガチャを回す</button>`:''}</div>`};
 const evOf=p=>DATA.find(x=>x.k===p.k);
 /* 人物カードのランク：★3＝ゴールド・★2＝シルバー・★1＝ブロンズ */
-const RANK={3:'ゴールド',2:'シルバー',1:'ブロンズ'};
+const RANK={4:'超レア',3:'ゴールド',2:'シルバー',1:'ブロンズ'};
 const isPc=p=>PEOPLE.includes(p);
 const rkb=p=>`<span class="rkb rk${p.rar}">${RANK[p.rar]}</span>`;
 function pcard(p){const d=evOf(p),ev=d?`<div class="pce"><p class="pcy">${esc(fy(d.v))}年　${esc(d.ev)}</p><p class="pcg">${fmtG(d.g)}</p></div>`:'',rk=isPc(p)?` rk${p.rar}`:'',hd=`<div class="pch"><span class="rg r${REG.indexOf(p.r)}">${esc(p.r)}</span>${rk?rkb(p):`<span class="stars" aria-label="レア度 ${p.rar}">${'★'.repeat(p.rar)}</span>`}</div>`;
@@ -1098,7 +1116,7 @@ function pcard(p){const d=evOf(p),ev=d?`<div class="pce"><p class="pcy">${esc(fy
 function syncCbar(){
   for(const g of Object.values(G)){
     const b=$(g.bar);if(!b)continue;
-    if(g===G.quiz){const all=g.s.own.length>=g.P.length,can=ERAS.filter(e=>eUse(e)),n=pulls(g);
+    if(g===G.quiz){const all=g.s.own.length>=g.P.length,can=GERAS.filter(e=>eUse(e)),n=pulls(g);
       b.querySelector('.cb-own').textContent=g.s.own.length;b.querySelector('.cb-all').textContent=g.P.length;
       b.querySelector('.cb-m').textContent=can.length?`${can.join('・')}のガチャを回せます`:n?`たまったガチャ ${n}回（カードは準備中）`:all?'今あるカードは全部そろいました':`次のガチャまで あと${leftTo(g)}問`;
       b.querySelector('.cb-bar i').style.width=(can.length?100:(g.per-leftTo(g))/g.per*100)+'%';b.classList.toggle('ready',can.length>0);continue}
@@ -1113,19 +1131,19 @@ function drawGc(){
   const g=G[gcCur],q=g===G.quiz,P=q?eraP(gcEra):g.P,own=g.s.own.filter(id=>P.some(p=>p.id===id)),n=q?eUse(gcEra):pulls(g),all=P.length>0&&own.length>=P.length;
   $('#gcd-h').textContent=g.name;$('#gc-note').textContent=g.note+(q&&g.s.free?`前からためていたガチャ（あと${g.s.free}回）は、どの時代でも回せます。`:'')+'記録はこの端末のブラウザにだけ保存されます。';
   const et=$('#gc-eras');et.hidden=!q;
-  if(q)et.innerHTML=ERAS.map(e=>{const k=eUse(e);return `<button class="etab" data-era="${e}" aria-pressed="${e===gcEra}">${e}${k?`<b>${k}</b>`:''}<small>${eraP(e).length?`${g.s.own.filter(id=>eraP(e).some(p=>p.id===id)).length}/${eraP(e).length}`:'準備中'}</small></button>`}).join('');
-  $('#gc-prog').innerHTML=q?`${gcEra}の問題の正解 合計<b>${g.s.e[gcEra]}</b>問`+(P.length?`　集めたカード <b>${own.length}</b> / ${P.length}枚`:'')+(all||!P.length?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${eNext(gcEra)}問`)
+  if(q)et.innerHTML=GERAS.map(e=>{const k=eUse(e);return `<button class="etab" data-era="${e}" aria-pressed="${e===gcEra}">${e}${k?`<b>${k}</b>`:''}<small>${eraP(e).length?`${g.s.own.filter(id=>eraP(e).some(p=>p.id===id)).length}/${eraP(e).length}`:'準備中'}</small></button>`}).join('');
+  $('#gc-prog').innerHTML=q?`${gcEra===SR?'時代「全部」':gcEra}の問題の正解 合計<b>${g.s.e[gcEra]}</b>問`+(P.length?`　集めたカード <b>${own.length}</b> / ${P.length}枚`:'')+(all||!P.length?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${eNext(gcEra)}問`)
     :`${g.lab}<b>${g.cnt(g.s)}</b>${g.unit}　集めたカード <b>${g.s.own.length}</b> / ${P.length}枚`+(all?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${leftTo(g)}${g.unit}`);
   // ランクごとの「集めた枚数／全部の枚数」（まだ持っていないカードの点線もランクの色にしている）
-  $('#gc-leg').innerHTML=P.length?[3,2,1].filter(r=>P.some(p=>p.rar===r)).map(r=>`<span class="nk${r}"><i aria-hidden="true"></i>${RANK[r]}${q?'':`（${'★'.repeat(r)}）`} <b>${own.filter(id=>P.find(p=>p.id===id).rar===r).length}</b> / ${P.filter(p=>p.rar===r).length}</span>`).join(''):'';
+  $('#gc-leg').innerHTML=P.length?[4,3,2,1].filter(r=>P.some(p=>p.rar===r)).map(r=>`<span class="nk${r}"><i aria-hidden="true"></i>${RANK[r]}${q?'':`（${'★'.repeat(r)}）`} <b>${own.filter(id=>P.find(p=>p.id===id).rar===r).length}</b> / ${P.filter(p=>p.rar===r).length}</span>`).join(''):'';
   const pb=$('#gc-pull');pb.disabled=!n||all||!P.length||pulling;pb.textContent=!P.length?(q?`${gcEra}のカードは準備中です`:'カードは準備中です'):all?`${P.length}${g.cntw}すべて集めました`:n?`ガチャを回す（あと${n}回）`:'まだ回せません';
-  $('#gc-grid').innerHTML=P.length?P.map(p=>g.s.own.includes(p.id)?`<button class="pcm${CARD_IMG.has(p.id)?' th':''} rk${p.rar}${gcFresh===p.id?' fresh':''}" data-pc="${p.id}" aria-pressed="${gcShow===p.id}">${CARD_IMG.has(p.id)?`<img src="cards/${p.id}-s.webp" width="36" height="48" alt="" loading="lazy">`:`<i class="r${REG.indexOf(p.r)}"></i>`}<span class="mn">${esc(p.n)}</span><span class="ms">${q?rkb(p):'★'.repeat(p.rar)}${q?'':'　'}${esc(p.life)}</span></button>`:`<div class="pcm no nk${p.rar}" aria-label="まだ持っていない${RANK[p.rar]}のカード">？</div>`).join(''):(q?`<p class="gcp">${gcEra}の人物カードは準備中です。${gcEra}の問題で正解した回数はたまっていくので、カードがそろったら回せます。</p>`:'<p class="gcp">このガチャのカードは準備中です。ガチャの回数はたまっていくので、カードがそろったら回せます。</p>');
+  $('#gc-grid').innerHTML=P.length?P.map(p=>g.s.own.includes(p.id)?`<button class="pcm${CARD_IMG.has(p.id)?' th':''} rk${p.rar}${gcFresh===p.id?' fresh':''}" data-pc="${p.id}" aria-pressed="${gcShow===p.id}">${CARD_IMG.has(p.id)?`<img src="cards/${p.id}-s.webp" width="36" height="48" alt="" loading="lazy">`:`<i class="r${REG.indexOf(p.r)}"></i>`}<span class="mn">${esc(p.n)}</span><span class="ms">${q?rkb(p):'★'.repeat(p.rar)}${q?'':'　'}${esc(p.life)}</span></button>`:`<div class="pcm no nk${p.rar}" aria-label="まだ持っていない${RANK[p.rar]}のカード">？</div>`).join(''):(q?`<p class="gcp">${gcEra}の人物カードは準備中です。${gcEra===SR?'時代「全部」':gcEra}の問題で正解した回数はたまっていくので、カードがそろったら回せます。</p>`:'<p class="gcp">このガチャのカードは準備中です。ガチャの回数はたまっていくので、カードがそろったら回せます。</p>');
   syncCbar();
 }
 async function pull(){
   const gg=G[gcCur],q=gg===G.quiz;
   if(pulling||!(q?eUse(gcEra):pulls(gg)))return;const left=(q?eraP(gcEra):gg.P).filter(p=>!gg.s.own.includes(p.id));if(!left.length)return;
-  const W={1:60,2:30,3:10},gs=[1,2,3].filter(r=>left.some(p=>p.rar===r));
+  const W={1:60,2:30,3:10,4:1},gs=[1,2,3,4].filter(r=>left.some(p=>p.rar===r));
   let x=Math.random()*gs.reduce((a,r)=>a+W[r],0),rar=gs[gs.length-1];
   for(const r of gs){if((x-=W[r])<0){rar=r;break}}
   const g=left.filter(p=>p.rar===rar),p=g[Math.floor(Math.random()*g.length)];
@@ -1134,13 +1152,13 @@ async function pull(){
   if(CARD_IMG.has(p.id)){pulling=true;$('#gc-pull').disabled=true;const im=new Image();im.src=`cards/${p.id}.webp`;await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);pulling=false}
   // 粒は放射状に散らす（★が多いほど多く・遠くへ。人物カードのゴールドはさらに多く）
   // 世界遺産カードは★に関係なく、カードがめくれるだけの落ち着いた演出にする
-  const R=q?p.rar:0,sn=!q?0:R===3?32:R===2?22:10,far=R===3?210:R===2?150:110;
+  const SRp=q&&p.rar===4,R=q?Math.min(p.rar,3):0,sn=!q?0:SRp?44:R===3?32:R===2?22:10,far=SRp?240:R===3?210:R===2?150:110; // 超レアはゴールドの演出を虹色にして、さらに多く
   const sp=Array.from({length:sn},(_,i)=>`<i style="--a:${Math.round(i*360/sn+Math.random()*12)}deg;--d:${far+Math.round(Math.random()*70)}px;--w:${(Math.random()*.15).toFixed(2)}s"></i>`).join('');
   // ゴールドは金の紙吹雪を降らせる
   const rain=R===3?`<div class="rain" aria-hidden="true">${Array.from({length:36},()=>`<b style="--x:${(Math.random()*100).toFixed(1)}%;--s:${6+Math.round(Math.random()*6)}px;--dl:${(Math.random()*1.4).toFixed(2)}s;--f:${(1.8+Math.random()*1.2).toFixed(2)}s;--r:${Math.round(Math.random()*720-360)}deg;--sw:${Math.round(Math.random()*80-40)}px"></b>`).join('')}</div>`:'';
   const fx=R===3?'<div class="aura"></div><div class="wave"></div><div class="wave w2"></div><div class="flash f2"></div>':R===2?'<div class="wave"></div>':'';
-  const msg=R===3?'ゴールドが出た！':R===2?'シルバーが出た！':R===1?'ブロンズの人物カード':`新しい${gg.thing}カード！`;
-  $('#gc-stage').innerHTML=`<div class="gfx ${q?`k${p.rar} rk`:'plain'}" title="タップで演出をとばす">${fx}<div class="rays"></div><div class="flash"></div><div class="sparks" aria-hidden="true">${sp}</div><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${pcard(p)}${R>=2?'<span class="sheen" aria-hidden="true"></span>':''}</div></div>${rain}</div><p class="new go${R?` n${R}`:''}">${msg}</p>`;
+  const msg=SRp?'超レアが出た！！':R===3?'ゴールドが出た！':R===2?'シルバーが出た！':R===1?'ブロンズの人物カード':`新しい${gg.thing}カード！`;
+  $('#gc-stage').innerHTML=`<div class="gfx ${q?`k${R} rk${SRp?' sr':''}`:'plain'}" title="タップで演出をとばす">${fx}<div class="rays"></div><div class="flash"></div><div class="sparks" aria-hidden="true">${sp}</div><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${pcard(p)}${R>=2?'<span class="sheen" aria-hidden="true"></span>':''}</div></div>${rain}</div><p class="new go${SRp?' n4':R?` n${R}`:''}">${msg}</p>`;
   $('#gc-grid').style.setProperty('--tf',(R===3?2.3:R===2?1.85:q?1.6:1.1)+'s');
   gcFresh=p.id;drawGc();
   // 演出が終わるまでは次を回せないようにする（動きを減らす設定のときは待たない）
@@ -1382,7 +1400,7 @@ tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
 addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close()});
 const gcd=$('#gcd');
 // 人物ガチャは、指定がなければ今回せる時代→カードのある時代の順に選ぶ
-function openGc(id,era){if(gcd.open||!G[id])return;gcCur=id;if(id==='quiz')gcEra=ERAS.includes(era)?era:ERAS.find(eUse)||ERAS.find(e=>eraLeft(e))||ERAS[0];pulling=false;clearTimeout(gcT);$('#gc-stage').innerHTML='';gcShow=null;gcFresh=null;drawGc();gcd.showModal();try{history.pushState({gc:1},'')}catch(e){}}
+function openGc(id,era){if(gcd.open||!G[id])return;gcCur=id;if(id==='quiz')gcEra=GERAS.includes(era)?era:ERAS.find(eUse)||ERAS.find(e=>eraLeft(e))||ERAS[0];pulling=false;clearTimeout(gcT);$('#gc-stage').innerHTML='';gcShow=null;gcFresh=null;drawGc();gcd.showModal();try{history.pushState({gc:1},'')}catch(e){}}
 gcd.addEventListener('close',()=>{if(history.state&&history.state.gc)history.back();$(G[gcCur].bar).focus({preventScroll:true})});
 gcd.addEventListener('click',e=>{if(e.target===gcd)gcd.close();else if(e.target.closest('.gfx'))gcDone(true)}); // 演出中にタップするととばせる
 document.addEventListener('keydown',e=>{
