@@ -545,11 +545,11 @@ html:has(.tld[open]){overflow:hidden}
 <script>
 /* 生徒のログイン。ログインすると、解いた結果が先生の管理画面に記録される */
 function goroLoginForm(box){
-  box.innerHTML='<form class="lf"><label>ID<input name="login" autocomplete="username" autocapitalize="off" spellcheck="false" required></label><label>パスワード<input name="password" type="password" autocomplete="current-password" required></label><label class="lrem"><input type="checkbox" name="rem" checked>この端末に ID とパスワードを保存する</label><p class="lhint">ログインのあと「パスワードを保存しますか？」と出たら「保存」を押すと、次からパスワードも自動で入ります。家族などと使う端末では、チェックを外してください。</p><p class="lerr" role="alert"></p><button class="btn">ログイン</button></form>';
+  box.innerHTML='<form class="lf"><label>ID<input name="login" autocomplete="username" autocapitalize="off" spellcheck="false" required></label><label>パスワード<input name="password" type="password" autocomplete="current-password" required></label><label class="lrem"><input type="checkbox" name="rem" checked>この端末に ID とパスワードを保存する</label><p class="lhint">チェックを入れたままログインすると、次から ID とパスワードが最初から入っています。家族などと使う端末では、チェックを外してください。</p><p class="lerr" role="alert"></p><button class="btn">ログイン</button></form>';
   const f=box.querySelector('form'),err=f.querySelector('.lerr'),btn=f.querySelector('button');
-  // ID はこの端末に覚えておいて次から最初から入れておく。パスワードはブラウザのパスワード保存（キーチェーンなど）にまかせる
-  let sv=null;try{sv=localStorage.getItem('goro-login-id')}catch(e){}
-  if(sv)f.login.value=sv;
+  // チェックが入っていれば、ID とパスワードをこの端末（localStorage）に覚えておき、次から入れておく
+  let sv=null,sp=null;try{sv=localStorage.getItem('goro-login-id');sp=localStorage.getItem('goro-login-pw')}catch(e){}
+  if(sv)f.login.value=sv;if(sv&&sp)f.password.value=sp;
   if(window.PasswordCredential&&navigator.credentials)navigator.credentials.get({password:true,mediation:'silent'}).then(c=>{
     if(c&&c.password&&!f.password.value){f.login.value=c.id;f.password.value=c.password}}).catch(()=>{});
   f.addEventListener('submit',async e=>{
@@ -558,10 +558,12 @@ function goroLoginForm(box){
       const r=await fetch('/api/login',{method:'POST',credentials:'same-origin',headers:{'x-goro':'1','content-type':'application/json'},body:JSON.stringify({login:f.login.value.trim(),password:f.password.value})});
       if(r.ok){
         const id=f.login.value.trim();
-        try{if(f.rem.checked)localStorage.setItem('goro-login-id',id);else localStorage.removeItem('goro-login-id')}catch(e){}
+        try{if(f.rem.checked){localStorage.setItem('goro-login-id',id);localStorage.setItem('goro-login-pw',f.password.value)}
+          else{localStorage.removeItem('goro-login-id');localStorage.removeItem('goro-login-pw')}}catch(e){}
         if(f.rem.checked&&window.PasswordCredential&&navigator.credentials){
           try{await Promise.race([navigator.credentials.store(new PasswordCredential({id,password:f.password.value})),new Promise(r=>setTimeout(r,4000))])}catch(e){}}
         location.reload();return}
+      if(r.status===401)try{localStorage.removeItem('goro-login-pw')}catch(e){}
       err.textContent=(await r.json().catch(()=>({}))).error||'ログインできませんでした';
     }catch(e){err.textContent='通信できませんでした。電波のよいところでもう一度ためしてください'}
     btn.disabled=false;
@@ -578,7 +580,7 @@ function showGate(a){
   document.getElementById('privacy').textContent='ログインすると、解いた結果と「まだ覚えていない」リストが先生の管理画面に記録されます。';
   const c=document.getElementById('card');
   c.innerHTML='<span class="hole"></span><p class="ask">ログイン</p><h2 class="big">先生から受け取った ID とパスワードを入れてください</h2><div id="gate-f"></div>';
-  {const f=goroLoginForm(document.getElementById('gate-f'));(f.login.value?f.password:f.login).focus()}
+  {const f=goroLoginForm(document.getElementById('gate-f'));(f.password.value?f.querySelector('button'):f.login.value?f.password:f.login).focus()}
 }
 function showAcct(a){
   goroNotice(a.notice);
@@ -593,7 +595,7 @@ function showAcct(a){
   }else{
     el.innerHTML='<button type="button" id="open-lg">生徒アカウントでログイン</button>';
     const d=document.getElementById('lgd');
-    el.querySelector('button').onclick=()=>{const f=goroLoginForm(document.getElementById('lgd-f'));d.showModal();(f.login.value?f.password:f.login).focus()};
+    el.querySelector('button').onclick=()=>{const f=goroLoginForm(document.getElementById('lgd-f'));d.showModal();(f.password.value?f.querySelector('button'):f.login.value?f.password:f.login).focus()};
     document.getElementById('close-lg').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
   }
