@@ -297,8 +297,31 @@ button.te:not(.h){background:color-mix(in srgb,var(--yellow) 8%,transparent)}
 .nzpdf{margin-left:auto;color:var(--yellow);font-size:14px;font-weight:700}
 .nzw{flex:1;min-height:0;margin-top:10px;overflow:auto;border-radius:8px;background:#fff;-webkit-overflow-scrolling:touch}
 #nzi{display:block;width:100%;height:auto;max-width:none}
+.nzv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}.nzv .seg{min-height:40px;padding:6px 14px;font-size:14px}
+.nzt{display:none;flex:1;min-height:0;margin-top:10px;overflow:auto;border-radius:8px;background:#fff;color:#222;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#tld.nzvv .nzt{display:block}#tld.nzvv .nzw,#tld.nzvv .nzb{display:none}
+.nzinfo{display:none;margin:8px 0 0;min-height:2.8em;font-size:14px;line-height:1.4;color:var(--chalk)}#tld.nzvv .nzinfo{display:block}
+.nzinfo b{color:var(--yellow)}
+/* 縦型の年表：上から下へ世紀、横に地域。王朝は縦長の帯で、名前は縦書き */
+.nzg{position:relative}
+.nzhd{position:sticky;top:0;z-index:3;display:flex;background:#fff;box-shadow:0 1px 0 #bbb}
+.nzcn{position:sticky;left:0;z-index:4;flex:none;background:#fff;font-size:10px;color:#666;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.nzrg{flex:none;border-left:1px solid #fff;background:var(--bg)}
+.nzrg>b{display:flex;align-items:center;justify-content:center;height:34px;padding:0 3px;background:var(--c);color:#fff;font-size:11px;line-height:1.15;text-align:center;overflow:hidden}
+.nzsb{display:flex}.nzsb span{flex:none;height:88px;writing-mode:vertical-rl;font-size:10px;line-height:1.1;color:#555;padding:4px 0;display:flex;align-items:center;overflow:hidden;border-left:1px dotted #ddd}
+.nzbd{position:relative}
+.nzax{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 #bbb}
+.nzax span{position:absolute;left:0;right:0;padding-top:3px;text-align:center;font-size:11px;font-weight:700;color:#444;border-top:1px solid #999;writing-mode:vertical-rl;display:flex;align-items:center}
+.nzcol{position:absolute;top:0;bottom:0}
+.nzln{position:absolute;left:0;right:0;border-top:1px solid #9a9a9a;z-index:1;pointer-events:none}
+button.nzbar{position:absolute;z-index:1;margin:0;padding:3px 1px;border:1px solid rgba(0,0,0,.55);border-radius:2px;min-height:0;min-width:0;background:var(--b);color:#1f1f1f;font:inherit;display:flex;align-items:center;justify-content:center;overflow:hidden;overflow:clip;cursor:pointer;box-shadow:none}
+button.nzbar.hx{background:repeating-linear-gradient(135deg,#ececec 0 4px,#cdcdcd 4px 6px)}
+button.nzbar.sel{outline:3px solid #ff6b3d;outline-offset:-1px;z-index:2}
+.nzbar>span{position:sticky;top:128px;bottom:6px;writing-mode:vertical-rl;max-height:100%;font-size:13px;line-height:1.15;font-weight:700;text-align:center}
+.nzbar small{display:block;font-size:10px;font-weight:400;color:#444}
+.nzbar.s1>span{font-size:11px}.nzbar.s1 small{font-size:9px}.nzbar.s2 small{display:none}.nzbar.s3>span{display:none}
 #tld .x{white-space:nowrap}
-@media(max-width:600px){#tld h2{font-size:18px}#tld .tlch{display:grid;grid-template-columns:1fr 1fr;overflow:visible}#tld .tlch .seg{padding:6px 8px}.nzb{gap:6px}.nzpdf{margin-left:0;width:100%;font-size:13px}}
+@media(max-width:600px){.nzv{margin-top:6px}.nzv .seg,#tld .tlch .seg{min-height:36px}#tld .tlch{gap:6px}.nzinfo{font-size:13px}#tld h2{font-size:18px}#tld .tlch{display:grid;grid-template-columns:1fr 1fr;overflow:visible}#tld .tlch .seg{padding:6px 8px}.nzb{gap:6px}.nzpdf{font-size:13px}}
 html:has(.tld[open]){overflow:hidden}
 .cbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;min-height:48px;margin:0 0 8px;padding:8px 14px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--gk,var(--yellow)) 60%,transparent);background:transparent;color:var(--chalk);text-align:left}
 .cbar .cb-t{font-weight:700;white-space:nowrap}.cbar .cb-t b{color:var(--gk,var(--yellow))}
@@ -460,8 +483,11 @@ html:has(.tld[open]){overflow:hidden}
   <div class="tlhead"><h2 id="tld-h">世紀ごとの国家・王朝 一覧年表</h2><button class="x" id="close-tl">閉じる</button></div>
   <div class="tlbody">
   <div class="tlch" role="group" aria-label="ページを選ぶ"><button class="seg" data-pg="0" aria-pressed="true">① 前6〜5世紀</button><button class="seg" data-pg="1" aria-pressed="false">② 6〜15世紀</button><button class="seg" data-pg="2" aria-pressed="false">③ 16〜18世紀</button><button class="seg" data-pg="3" aria-pressed="false">④ 19〜20世紀</button></div>
-  <div class="nzb"><button class="seg" id="nz-out" aria-label="小さくする">－</button><span id="nz-v">100%</span><button class="seg" id="nz-in" aria-label="大きくする">＋</button><button class="seg" id="nz-fit">画面の幅に合わせる</button><a class="nzpdf" href="nenpyo/nenpyo.pdf" target="_blank" rel="noopener">PDFで開く（印刷用・A3）</a></div>
+  <div class="nzv" role="group" aria-label="表示の向き"><button class="seg" data-nv="v" aria-pressed="false">縦型</button><button class="seg" data-nv="h" aria-pressed="false">横型（A3）</button><a class="nzpdf" href="nenpyo/nenpyo.pdf" target="_blank" rel="noopener">PDFで開く（印刷用・A3）</a></div>
+  <div class="nzb"><button class="seg" id="nz-out" aria-label="小さくする">－</button><span id="nz-v">100%</span><button class="seg" id="nz-in" aria-label="大きくする">＋</button><button class="seg" id="nz-fit">画面の幅に合わせる</button></div>
   <div class="scroll nzw" id="nzw"><img id="nzi" src="nenpyo/1.webp" width="3971" height="2807" alt="世紀ごとの国家・王朝 一覧年表 ① 前6世紀〜5世紀" decoding="async"></div>
+  <div class="scroll nzt" id="nzt"></div>
+  <p class="nzinfo" id="nzinfo" aria-live="polite"></p>
   </div>
 </dialog>
 <dialog class="tld gcd" id="gcd" aria-labelledby="gcd-h">
@@ -1282,6 +1308,8 @@ function advance(){st.i++;scrollTo_='top';load()}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.pg!==undefined){nzPage(+t.dataset.pg);return}
+  if(t.dataset.nv){nzView(t.dataset.nv);return}
+  if(t.dataset.nb!==undefined){nzPick(t);return}
   if(t.id==='nz-in'||t.id==='nz-out'||t.id==='nz-fit'){nzZoom(t.id==='nz-fit'?1:NZ[Math.max(0,Math.min(NZ.length-1,NZ.indexOf(nzZ)+(t.id==='nz-in'?1:-1)))]);return}
   if(t.classList.contains('nrow')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);return}
   if(t.dataset.gc){openGc(t.dataset.gc,t.dataset.era);return}
@@ -1316,7 +1344,7 @@ document.addEventListener('click',e=>{
   }
 });
 const tld=$('#tld');
-function openTl(){if(tld.open)return;tld.showModal();try{history.pushState({tl:1},'')}catch(e){}}
+function openTl(){if(tld.open)return;tld.showModal();nzView(nzVw);try{history.pushState({tl:1},'')}catch(e){}}
 tld.addEventListener('close',()=>{if(history.state&&history.state.tl)history.back();$('#open-tl').focus({preventScroll:true})});
 tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
 addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close()});
@@ -1346,9 +1374,38 @@ let nzZ=matchMedia('(max-width:600px)').matches?3:1;
 function nzZoom(z){const w=$('#nzw'),cx=(w.scrollLeft+w.clientWidth/2)/w.scrollWidth,cy=(w.scrollTop+w.clientHeight/2)/w.scrollHeight;
   nzZ=z;$('#nzi').style.width=z*100+'%';$('#nz-v').textContent=Math.round(z*100)+'%';$('#nz-out').disabled=z<=NZ[0];$('#nz-in').disabled=z>=NZ[NZ.length-1];
   w.scrollLeft=cx*w.scrollWidth-w.clientWidth/2;w.scrollTop=cy*w.scrollHeight-w.clientHeight/2}
-function nzPage(k){const im=$('#nzi');im.src=`nenpyo/${k+1}.webp`;im.alt='世紀ごとの国家・王朝 一覧年表 '+NZT[k];
+function nzPage(k){nzK=k;if(nzVw==='v')nzDraw();const im=$('#nzi');im.src=`nenpyo/${k+1}.webp`;im.alt='世紀ごとの国家・王朝 一覧年表 '+NZT[k];
   document.querySelectorAll('[data-pg]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pg===k));$('#nzw').scrollTo(0,0)}
 nzZoom(nzZ);
+// 縦型：PDF から取り出した data.json（地域・帯の位置・色・名前・年代）を描く
+const LW=36,CW=40;let nzK=0,nzD=null,nzVw=null;
+try{nzVw=localStorage.getItem('goro-nzv')}catch(e){}
+if(nzVw!=='v'&&nzVw!=='h')nzVw=matchMedia('(max-width:600px)').matches?'v':'h';
+const NZTIP='帯をタップすると、名前と年代が出ます。斜線は外部勢力・植民地支配など。▲▼は前後のページへ続く。年代は目安。';
+function nzView(v){nzVw=v;try{localStorage.setItem('goro-nzv',v)}catch(e){}
+  tld.classList.toggle('nzvv',v==='v');document.querySelectorAll('[data-nv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nv===v));
+  if(v==='v')nzDraw()}
+async function nzDraw(){const box=$('#nzt');
+  if(!nzD){box.innerHTML='<p style="padding:16px">読みこみ中…</p>';
+    try{nzD=await (await fetch('nenpyo/data.json')).json()}catch(e){box.innerHTML='<p style="padding:16px">読みこめませんでした。通信を確かめて、もう一度開いてください。</p>';return}}
+  if(box.dataset.k==nzK)return;box.dataset.k=nzK;
+  const P=nzD.pages[nzK],R=nzD.regs,N=P.c.length,K=Math.round(2400/N),H=N*K;
+  const lane=[];R.forEach((r,i)=>r.s.forEach((x,j)=>lane.push([i,j])));const W=CW+lane.length*LW;
+  let h=`<div class="nzg" style="width:${W}px"><div class="nzhd"><div class="nzcn" style="width:${CW}px">世紀</div>`;
+  R.forEach(r=>{h+=`<div class="nzrg" style="--c:${r.c};--bg:${r.bg};width:${r.s.length*LW}px"><b>${esc(r.n)}</b><div class="nzsb">${r.s.map(x=>`<span style="width:${LW}px">${esc(x)}</span>`).join('')}</div></div>`});
+  h+=`</div><div class="nzbd" style="height:${H}px"><div class="nzax" style="width:${CW}px;height:${H}px">${P.c.map((c,i)=>`<span style="top:${i*K}px;height:${K}px">${esc(c)}</span>`).join('')}</div>`;
+  let x=CW;R.forEach(r=>{h+=`<div class="nzcol" style="left:${x}px;width:${r.s.length*LW}px;background:${r.bg}"></div>`;x+=r.s.length*LW});
+  for(let i=1;i<N;i++)h+=`<div class="nzln" style="top:${i*K}px"></div>`;
+  P.b.forEach((b,i)=>{const [y0,y1,l0,l1,c,n,yr,f]=b,nm=(f&1?'▲':'')+n+(f&2?'▼':'');
+    h+=`<button class="nzbar${c?'':' hx'}" data-nb="${i}" style="left:${CW+l0*LW}px;top:${(y0*K).toFixed(1)}px;width:${(l1-l0)*LW}px;height:${((y1-y0)*K).toFixed(1)}px${c?';--b:'+c:''}" aria-label="${esc(n+(yr?'（'+yr+'）':''))}"><span>${esc(nm)}${yr?`<small>${esc(yr)}</small>`:''}</span></button>`});
+  box.innerHTML=h+'</div></div>';box.scrollTo(0,0);$('#nzinfo').textContent=NZTIP;
+  // 帯に入りきらない字は小さくし、それでも入らなければ年代→名前の順に隠す（タップで見られる）
+  box.querySelectorAll('.nzbar').forEach(el=>{const sp=el.firstChild;if(!sp)return;
+    for(const c of ['s1','s2','s3']){if(sp.offsetHeight<=el.clientHeight&&sp.offsetWidth<=el.clientWidth)break;el.classList.add(c)}})}
+function nzPick(el){const b=nzD.pages[nzK].b[+el.dataset.nb],[,,l0,l1,c,n,yr]=b,R=nzD.regs;
+  let k=0,ri=0,sub=[];R.forEach((r,i)=>{r.s.forEach((x,j)=>{if(k>=l0&&k<l1){ri=i;sub.push(x)}k++})});
+  document.querySelectorAll('.nzbar.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
+  $('#nzinfo').innerHTML=`<b>${esc(n||'（つづき）')}</b>${yr?'　'+esc(yr):''}<br>${esc(R[ri].n)}・${esc(sub.join('／'))}${c?'':'（外部勢力・植民地支配など）'}`}
 
 const tb=$('#tb');
 function list(){
