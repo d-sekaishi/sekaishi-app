@@ -1317,7 +1317,7 @@ function advance(){st.i++;scrollTo_='top';load()}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.pg!==undefined){nzPage(+t.dataset.pg);return}
-  if(t.dataset.nv){nzPr(false);nzView(t.dataset.nv);return}
+  if(t.dataset.nv){nzPr(false);nzView(t.dataset.nv,1);return}
   if(t.id==='nz-pr'){nzPr(!tld.classList.contains('nzprv'));return}
   if(t.dataset.nb!==undefined){nzPick(t);return}
   if(t.id==='nz-in'||t.id==='nz-out'||t.id==='nz-fit'){nzZoom(t.id==='nz-fit'?1:NZ[Math.max(0,Math.min(NZ.length-1,NZ.indexOf(nzZ)+(t.id==='nz-in'?1:-1)))]);return}
@@ -1390,10 +1390,11 @@ function nzPage(k){nzPr(false);nzK=k;if(nzVw==='v')nzDraw();const im=$('#nzi');i
 nzZoom(nzZ);
 // 縦型：PDF から取り出した data.json（地域・帯の位置・色・名前・年代）を描く
 const LW=36,CW=40;let nzK=0,nzD=null,nzVw=null;
-try{nzVw=localStorage.getItem('goro-nzv')}catch(e){}
-if(nzVw!=='v'&&nzVw!=='h')nzVw=matchMedia('(max-width:600px)').matches?'v':'h';
+// 最初は縦型。自分で切りかえた向きだけ覚えておく（前の goro-nzv は開くたびに保存していたので使わない）
+try{nzVw=localStorage.getItem('goro-nzv2')}catch(e){}
+if(nzVw!=='v'&&nzVw!=='h')nzVw='v';
 const NZTIP='帯をタップすると、名前と年代が出ます。斜線は外部勢力・植民地支配など。▲▼は前後のページへ続く。年代は目安。';
-function nzView(v){nzVw=v;try{localStorage.setItem('goro-nzv',v)}catch(e){}
+function nzView(v,save){nzVw=v;if(save)try{localStorage.setItem('goro-nzv2',v)}catch(e){}
   tld.classList.toggle('nzvv',v==='v');document.querySelectorAll('[data-nv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nv===v));
   if(v==='v')nzDraw()}
 async function nzDraw(){const box=$('#nzt');
