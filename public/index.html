@@ -449,7 +449,7 @@ html:has(.tld[open]){overflow:hidden}
 .cbar .cb-bar{flex:0 0 100%;height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
 .cbar .cb-bar i{display:block;height:100%;background:var(--gk,var(--yellow))}
 .gk-card{--gk:#8fd3ff}.gk-quiz{--gk:#ffa8c5} /* 年号暗記カード＋世界遺産カード＝水色、クイズ＋人物カード＝桃色 */
-.seg.gk-card,.seg.gk-quiz{border-color:color-mix(in srgb,var(--gk) 75%,transparent)}
+.seg.gk-card,.seg.gk-quiz{border:3px solid color-mix(in srgb,var(--gk) 85%,transparent);padding:6.5px 14.5px} /* モードの選択ボタンは太線（太くした分だけ内側の余白を減らして大きさを変えない） */
 .seg.gk-card[aria-pressed=true],.seg.gk-quiz[aria-pressed=true]{background:var(--gk);border-color:var(--gk);color:#1d3a2f}
 .lab.wl{width:100%} /* 長い見出しは1行まるごと使う */
 .mbar{flex-basis:100%}.mbar .cbar{max-width:560px;margin:0}
@@ -490,7 +490,7 @@ html:has(.tld[open]){overflow:hidden}
 .gfx.skip .flip.go,.gfx.skip .flip.go .in,.gfx.skip .flip.go .bk,.gfx.skip .flash,.gfx.skip .sparks i{animation:none}
 .gfx.skip .rays{opacity:.9;animation:spin 16s linear infinite}
 .stage:has(.skip) .new.go,.stage:has(.skip) .new.go.s3{animation:none;opacity:1}
-.flip{perspective:1200px;width:min(320px,100%)}
+.flip{perspective:1200px;width:min(320px,100%,var(--fw,320px))}
 .flip .in{display:grid;transform-style:preserve-3d}
 .flip .in>*{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip .bk{transform:rotateY(180deg);border-radius:14px;background:repeating-linear-gradient(45deg,#24473a 0 10px,#2b5243 10px 20px);border:3px solid var(--chalk2);display:grid;place-items:center;font:600 72px/1 "Klee One",serif;color:var(--chalk2)}
@@ -582,7 +582,7 @@ html:has(.tld[open]){overflow:hidden}
 .pcg{margin:0;font-size:14px}.pcg b{color:var(--red)}
 .pc.im,.pc.im.s3{padding:0;border-radius:0;background:none;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .pci{display:block;width:100%;height:auto;aspect-ratio:3/4}
-.flip:has(.im){width:min(380px,100%)}
+.flip:has(.im){width:min(380px,100%,var(--fw,380px))}
 .pcm.th{grid-template-columns:36px minmax(0,1fr);padding:6px 10px 6px 6px}.pcm.th img{grid-row:span 2;width:36px;height:48px;border-radius:4px;object-fit:cover}
 .gch{margin:20px 0 10px;font:600 18px/1.3 "Klee One",serif;color:var(--chalk)}
 .gcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -1210,8 +1210,8 @@ SITES.forEach(x=>CARD_IMG.add(x.id)); // 世界遺産カードはすべて絵の
 // 超レア：時代を「全部」にして解いたクイズの正解でたまる、別枠の人物ガチャ（カードは rar:4。どの時代のガチャにも入らない）
 const SR='超レア',GERAS=[...ERAS,SR];
 const G={
-  quiz:{key:'goro-gacha',per:100,P:PEOPLE,bar:'#open-gc',name:'人物カード',thing:'人物',cntw:'人',cnt:s=>s.c,unit:'問',lab:'クイズの正解 合計',
-    note:'クイズ（4択・並べ替え・同時代）で正解すると、その問題の時代に回数がたまります。同じ時代で100問正解するごとに、その時代の人物ガチャを1回回せます。年号暗記カードの「覚えた」は数えません。カードはゴールド・シルバー・ブロンズの3ランクで、出やすさはおよそ 1：3：6 です。時代を「全部」にして解いたときは、50問正解するごとに「超レア」のガチャも1回回せます（超レアのカードは「超レア」のタブから回します）。',
+  quiz:{key:'goro-gacha',per:50,P:PEOPLE,bar:'#open-gc',name:'人物カード',thing:'人物',cntw:'人',cnt:s=>s.c,unit:'問',lab:'クイズの正解 合計',
+    note:'クイズ（4択・並べ替え・同時代）で正解すると、その問題の時代に回数がたまります。同じ時代で50問正解するごとに、その時代の人物ガチャを1回回せます。年号暗記カードの「覚えた」は数えません。カードはゴールド・シルバー・ブロンズの3ランクで、出やすさはおよそ 1：3：6 です。時代を「全部」にして解いたときは、30問正解するごとに「超レア」のガチャも1回回せます（超レアのカードは「超レア」のタブから回します）。',
     out:s=>({c:s.c,used:s.used,own:s.own,e:s.e,u:s.u,free:s.free})},
   card:{key:'goro-gacha-card',per:10,P:SITES,bar:'#open-gc-c',name:'世界遺産カード',thing:'世界遺産',cntw:'枚',cnt:s=>s.seen.length,unit:'個',lab:'年号暗記カードで覚えた年号',
     note:'年号暗記カードで「覚えた」を押した年号が10個ふえるごとに、ガチャを1回回せます。同じ年号は何度「覚えた」を押しても1個と数えます。クイズの正解は数えません。',
@@ -1237,7 +1237,7 @@ if(TRY){for(const g of Object.values(G)){g.s={c:0,seen:[],used:g===G.card?-10:0,
   document.getElementById('notice').before(b)}
 // 人物ガチャは時代ごと：e[時代]＝その時代の正解数、u[時代]＝その時代で回した回数、free＝どの時代でも回せる回数
 const eraP=e=>e===SR?PEOPLE.filter(p=>p.rar===4):PEOPLE.filter(p=>p.era===e&&p.rar!==4);
-const perE=e=>e===SR?50:G.quiz.per; // 超レアは50問ごと、ほかは100問ごと
+const perE=e=>e===SR?30:G.quiz.per; // 超レアは30問ごと、ほかは50問ごと
 const eraLeft=e=>eraP(e).some(p=>!G.quiz.s.own.includes(p.id));
 const ePulls=e=>{const q=G.quiz;return Math.max(0,Math.floor(q.s.e[e]/perE(e))-q.s.u[e])};
 const eUse=e=>eraLeft(e)?ePulls(e)+(e===SR?0:G.quiz.s.free):0; // その時代で今回せる回数
@@ -1312,10 +1312,20 @@ async function pull(){
   const fx=R===3?'<div class="aura"></div><div class="wave"></div><div class="wave w2"></div><div class="flash f2"></div>':R===2?'<div class="wave"></div>':'';
   const msg=SRp?'超レアが出た！！':R===3?'ゴールドが出た！':R===2?'シルバーが出た！':R===1?'ブロンズの人物カード':`新しい${gg.thing}カード！`;
   $('#gc-stage').innerHTML=`<div class="gfx ${q?`k${R} rk${SRp?' sr':''}`:'plain'}" title="タップで演出をとばす">${fx}<div class="rays"></div><div class="flash"></div><div class="sparks" aria-hidden="true">${sp}</div><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${pcard(p)}${R>=2?'<span class="sheen" aria-hidden="true"></span>':''}</div></div>${rain}</div><p class="new go${SRp?' n4':R?` n${R}`:''}">${msg}</p>`;
+  fitGc();
   $('#gc-grid').style.setProperty('--tf',(R===3?2.3:R===2?1.85:q?1.6:1.1)+'s');
   gcFresh=p.id;drawGc();
   // 演出が終わるまでは次を回せないようにする（動きを減らす設定のときは待たない）
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){pulling=true;$('#gc-pull').disabled=true;clearTimeout(gcT);gcT=setTimeout(gcDone,R===3?3600:R===2?2700:q?2200:1500)}
+}
+// ガチャを回したら、カードと「〇〇が出た！」がスクロールしなくても画面に収まるように、見えている高さに合わせてカードの幅を決める（絵のカードは縦:横＝4:3）
+function fitGc(){
+  const body=$('#gcd .gcbody'),stg=$('#gc-stage'),f=stg.querySelector('.flip'),g=stg.querySelector('.gfx'),m=stg.querySelector('.new');if(!f||!g||!m)return;
+  stg.style.removeProperty('--fw');body.scrollTop=0;
+  const top=stg.getBoundingClientRect().top,bottom=Math.min(body.getBoundingClientRect().bottom,innerHeight)-12;
+  const pad=g.offsetHeight-f.offsetHeight,h=bottom-top-pad-m.offsetHeight-10;
+  stg.style.setProperty('--fw',Math.max(140,Math.floor(h*3/4))+'px');
+  const r=stg.getBoundingClientRect();if(r.bottom>bottom)body.scrollTop+=r.bottom-bottom; // それでも入らない小さな画面では、カードの上まで送る
 }
 function gcDone(skip){clearTimeout(gcT);if(!pulling)return;pulling=false;gcFresh=null;const f=$('#gc-stage .gfx');if(f&&skip)f.classList.add('skip');drawGc()}
 function showPc(id){const p=G[gcCur].P.find(x=>x.id===id);if(!p)return;gcDone();gcShow=id;gcFresh=null;$('#gc-stage').innerHTML=`<div class="flip">${pcard(p)}</div>`;drawGc();$('#gc-stage').scrollIntoView({block:'nearest'})}
@@ -1352,7 +1362,7 @@ async function wgPull(){
   const fw=many(9,k=>`<div class="wf-fw" style="--x:${R_(12,88).toFixed(0)}%;--y:${R_(8,62).toFixed(0)}%">${(()=>{const c=pickC(),t=2.3+k*.55+R_(0,.3),n=26;return many(n,i=>`<i style="--a:${Math.round(i*360/n)}deg;--d:${Math.round(R_(60,110))}px;--dl:${t.toFixed(2)}s;--c:${Math.random()<.25?'#fff':c};--s:${Math.round(R_(4,7))}px"></i>`)})()}</div>`);
   const rain=`<div class="wf-rain" style="inset:0">${many(70,i=>`<b class="${i%4===0?'lf':''}" style="--x:${R_(0,100).toFixed(1)}%;--s:${Math.round(R_(7,14))}px;--c:${pickC()};--f:${R_(2.4,4.2).toFixed(2)}s;--dl:${(2.1+R_(0,3)).toFixed(2)}s;--sw:${Math.round(R_(-90,90))}px;--r:${Math.round(R_(-720,720))}deg"></b>`)}</div>`;
   $('#wg-fx').innerHTML=`<div class="wf-dark"></div><div class="wf-burst"></div><div class="wf-in">${pin}</div><div class="wf-flash"></div><div class="wf-ring"></div><div class="wf-ring" style="--dl:.15s"></div><div class="wf-ring" style="--dl:.32s"></div><div class="wf-sp">${pout}</div>${fw}${rain}`;
-  $('#wg-after').innerHTML=`<p class="wg-ur" aria-label="ULTRA RARE">${[...'ULTRA RARE'].map((c,i)=>c===' '?' ':`<i style="--i:${i}">${c}</i>`).join('')}</p><p class="wg-msg">ウルトラレアが出た！！</p><p class="wg-note">東京大学カードは、トップの「この設定ではじめる」の横にかざられます。</p>`;
+  $('#wg-after').innerHTML=`<p class="wg-ur" aria-label="ULTRA RARE">${[...'ULTRA RARE'].map((c,i)=>c===' '?' ':`<i style="--i:${i}">${c}</i>`).join('')}</p><p class="wg-msg">東京大学カードが出た！！</p><p class="wg-note">東京大学カードは、トップの「この設定ではじめる」の横にかざられます。</p>`;
   const stg=$('#wg-stage');stg.classList.remove('wg-idle');
   wgd.classList.add('wg-run');$('#wg-body').classList.add('wg-run');$('#wg-fx').classList.add('wg-run');
   hasTodai=true;showTodai();wgBusy=false;
