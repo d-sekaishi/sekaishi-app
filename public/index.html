@@ -1575,7 +1575,7 @@ document.addEventListener('click',e=>{
   if(t.classList.contains('etab')){if(pulling)return;gcEra=t.dataset.era;gcShow=null;gcFresh=null;$('#gc-stage').innerHTML='';drawGc();return}
   if(t.dataset.pc){showPc(t.dataset.pc);return}
   const pre=document.body.classList.contains('pre');
-  if(t.id==='go-start'){document.body.classList.remove('pre');if(!wide.matches)$('#set').open=false;start(false);requestAnimationFrame(()=>$('.prog').scrollIntoView({behavior:smooth(),block:'start'}));return} // 「1 / 10問」とカードが画面のいちばん上に来るようにする
+  if(t.id==='go-start'){document.body.classList.remove('pre');if(!wide.matches)$('#set').open=false;start(false);requestAnimationFrame(()=>st.mode==='card'?$('.prog').scrollIntoView({behavior:smooth(),block:'start'}):scrollTo({top:0,behavior:smooth()}));return} // 年号暗記カードは「1 / 10問」とカードが画面のいちばん上に来るように、クイズはいちばん上の「世界史 年号ゴロ道場」から問題までが最初の画面に入るようにする
   if(t.dataset.mode){st.mode=t.dataset.mode;if(pre){syncCtl();return}start(false);return}
   if(t.dataset.count!==undefined){st.count=+t.dataset.count;if(pre){syncCtl();return}start(false);return}
   if(t.dataset.era){
