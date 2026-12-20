@@ -490,7 +490,7 @@ html:has(.tld[open]){overflow:hidden}
 .gfx.skip .flip.go,.gfx.skip .flip.go .in,.gfx.skip .flip.go .bk,.gfx.skip .flash,.gfx.skip .sparks i{animation:none}
 .gfx.skip .rays{opacity:.9;animation:spin 16s linear infinite}
 .stage:has(.skip) .new.go,.stage:has(.skip) .new.go.s3{animation:none;opacity:1}
-.flip{perspective:1200px;width:min(320px,100%)}
+.flip{perspective:1200px;width:min(320px,100%,var(--fw,320px))}
 .flip .in{display:grid;transform-style:preserve-3d}
 .flip .in>*{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip .bk{transform:rotateY(180deg);border-radius:14px;background:repeating-linear-gradient(45deg,#24473a 0 10px,#2b5243 10px 20px);border:3px solid var(--chalk2);display:grid;place-items:center;font:600 72px/1 "Klee One",serif;color:var(--chalk2)}
@@ -582,7 +582,7 @@ html:has(.tld[open]){overflow:hidden}
 .pcg{margin:0;font-size:14px}.pcg b{color:var(--red)}
 .pc.im,.pc.im.s3{padding:0;border-radius:0;background:none;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .pci{display:block;width:100%;height:auto;aspect-ratio:3/4}
-.flip:has(.im){width:min(380px,100%)}
+.flip:has(.im){width:min(380px,100%,var(--fw,380px))}
 .pcm.th{grid-template-columns:36px minmax(0,1fr);padding:6px 10px 6px 6px}.pcm.th img{grid-row:span 2;width:36px;height:48px;border-radius:4px;object-fit:cover}
 .gch{margin:20px 0 10px;font:600 18px/1.3 "Klee One",serif;color:var(--chalk)}
 .gcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -1312,10 +1312,20 @@ async function pull(){
   const fx=R===3?'<div class="aura"></div><div class="wave"></div><div class="wave w2"></div><div class="flash f2"></div>':R===2?'<div class="wave"></div>':'';
   const msg=SRp?'超レアが出た！！':R===3?'ゴールドが出た！':R===2?'シルバーが出た！':R===1?'ブロンズの人物カード':`新しい${gg.thing}カード！`;
   $('#gc-stage').innerHTML=`<div class="gfx ${q?`k${R} rk${SRp?' sr':''}`:'plain'}" title="タップで演出をとばす">${fx}<div class="rays"></div><div class="flash"></div><div class="sparks" aria-hidden="true">${sp}</div><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${pcard(p)}${R>=2?'<span class="sheen" aria-hidden="true"></span>':''}</div></div>${rain}</div><p class="new go${SRp?' n4':R?` n${R}`:''}">${msg}</p>`;
+  fitGc();
   $('#gc-grid').style.setProperty('--tf',(R===3?2.3:R===2?1.85:q?1.6:1.1)+'s');
   gcFresh=p.id;drawGc();
   // 演出が終わるまでは次を回せないようにする（動きを減らす設定のときは待たない）
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){pulling=true;$('#gc-pull').disabled=true;clearTimeout(gcT);gcT=setTimeout(gcDone,R===3?3600:R===2?2700:q?2200:1500)}
+}
+// ガチャを回したら、カードと「〇〇が出た！」がスクロールしなくても画面に収まるように、見えている高さに合わせてカードの幅を決める（絵のカードは縦:横＝4:3）
+function fitGc(){
+  const body=$('#gcd .gcbody'),stg=$('#gc-stage'),f=stg.querySelector('.flip'),g=stg.querySelector('.gfx'),m=stg.querySelector('.new');if(!f||!g||!m)return;
+  stg.style.removeProperty('--fw');body.scrollTop=0;
+  const top=stg.getBoundingClientRect().top,bottom=Math.min(body.getBoundingClientRect().bottom,innerHeight)-12;
+  const pad=g.offsetHeight-f.offsetHeight,h=bottom-top-pad-m.offsetHeight-10;
+  stg.style.setProperty('--fw',Math.max(140,Math.floor(h*3/4))+'px');
+  const r=stg.getBoundingClientRect();if(r.bottom>bottom)body.scrollTop+=r.bottom-bottom; // それでも入らない小さな画面では、カードの上まで送る
 }
 function gcDone(skip){clearTimeout(gcT);if(!pulling)return;pulling=false;gcFresh=null;const f=$('#gc-stage .gfx');if(f&&skip)f.classList.add('skip');drawGc()}
 function showPc(id){const p=G[gcCur].P.find(x=>x.id===id);if(!p)return;gcDone();gcShow=id;gcFresh=null;$('#gc-stage').innerHTML=`<div class="flip">${pcard(p)}</div>`;drawGc();$('#gc-stage').scrollIntoView({block:'nearest'})}
