@@ -77,7 +77,7 @@ body:not(.pre) .motto{display:none}
   .rev:empty,.rev.idle{display:none}
 }
 </style>
-<div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" alt="世界史 年号ゴロ道場"></h1><img class="logo" src="logo.webp" width="96" height="96" alt="だいすけ"></div><div class="tbtns"><button class="tlbtn" id="go-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>トップ</button><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>年表</button></div></div>
+<div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" alt="世界史 年号ゴロ道場"></h1><img class="logo" src="logo.webp" width="96" height="96" alt="だいすけ"></div><div class="tbtns"><button class="tlbtn" id="go-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>トップ</button><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>王朝年表</button></div></div>
 <p class="acct" id="acct" hidden></p>
 <div class="notice" id="notice" role="note" hidden><span class="nlab">お知らせ</span><span id="notice-t"></span></div>
 <img class="motto" src="motto.webp" width="721" height="314" alt="努力は必ず報われる。もし、報われない努力があるのなら、それは未だ努力とは呼べない。">
@@ -290,6 +290,15 @@ button.te:not(.h){background:color-mix(in srgb,var(--yellow) 8%,transparent)}
 .tld .x{min-height:44px;padding:8px 18px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk);font-weight:700}
 .tld .tlbody{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 20px 16px}
 .tld .tlw{flex:1;min-height:0;max-height:none}
+/* 国家・王朝年表（PDF の各ページを画像にしたもの）。拡大するとスクロールで見られる */
+.nzb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 0}
+.nzb #nz-out,.nzb #nz-in{min-width:44px;padding:8px 0;font-size:20px;line-height:1}
+#nz-v{min-width:3.5em;text-align:center;color:var(--chalk);font-weight:700}
+.nzpdf{margin-left:auto;color:var(--yellow);font-size:14px;font-weight:700}
+.nzw{flex:1;min-height:0;margin-top:10px;overflow:auto;border-radius:8px;background:#fff;-webkit-overflow-scrolling:touch}
+#nzi{display:block;width:100%;height:auto;max-width:none}
+#tld .x{white-space:nowrap}
+@media(max-width:600px){#tld h2{font-size:18px}#tld .tlch{display:grid;grid-template-columns:1fr 1fr;overflow:visible}#tld .tlch .seg{padding:6px 8px}.nzb{gap:6px}.nzpdf{margin-left:0;width:100%;font-size:13px}}
 html:has(.tld[open]){overflow:hidden}
 .cbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;min-height:48px;margin:0 0 8px;padding:8px 14px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--gk,var(--yellow)) 60%,transparent);background:transparent;color:var(--chalk);text-align:left}
 .cbar .cb-t{font-weight:700;white-space:nowrap}.cbar .cb-t b{color:var(--gk,var(--yellow))}
@@ -448,12 +457,11 @@ html:has(.tld[open]){overflow:hidden}
 @media(max-width:600px){.tnote{max-width:calc(100vw - var(--cw,70px) - 44px)}.tlttl{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlch{padding-top:6px}.tl td{min-width:132px;width:132px}.tl th.c,.tl td.c{font-size:13px;padding-right:6px}.tl{font-size:13px}}
 </style>
 <dialog class="tld" id="tld" aria-labelledby="tld-h">
-  <div class="tlhead"><h2 id="tld-h">年表</h2><button class="x" id="close-tl">閉じる</button></div>
+  <div class="tlhead"><h2 id="tld-h">世紀ごとの国家・王朝 一覧年表</h2><button class="x" id="close-tl">閉じる</button></div>
   <div class="tlbody">
-  <div class="tlch" id="tlch" role="group" aria-label="章を選ぶ"></div>
-  <p class="tlttl" id="tlttl"></p>
-  <details class="lgw" id="lgw" open><summary>表の見方</summary><div class="lg"><span class="te hb h" aria-hidden="true">1494 イタリア戦争</span>いくつかの地域にかかわる出来事<button class="te" tabindex="-1" aria-hidden="true"><span class="ty">年号</span><span class="gm">ゴロ</span></button>タップでゴロ<span class="te era" aria-hidden="true">〈王政〉</span>その頃の政治体制・時期<span class="tnote mini" aria-hidden="true">吹き出しの内容</span>PDFの吹き出し</div></details>
-  <div class="scroll tlw" id="tlw"><table class="tl" id="tl"></table></div>
+  <div class="tlch" role="group" aria-label="ページを選ぶ"><button class="seg" data-pg="0" aria-pressed="true">① 前6〜5世紀</button><button class="seg" data-pg="1" aria-pressed="false">② 6〜15世紀</button><button class="seg" data-pg="2" aria-pressed="false">③ 16〜18世紀</button><button class="seg" data-pg="3" aria-pressed="false">④ 19〜20世紀</button></div>
+  <div class="nzb"><button class="seg" id="nz-out" aria-label="小さくする">－</button><span id="nz-v">100%</span><button class="seg" id="nz-in" aria-label="大きくする">＋</button><button class="seg" id="nz-fit">画面の幅に合わせる</button><a class="nzpdf" href="nenpyo/nenpyo.pdf" target="_blank" rel="noopener">PDFで開く（印刷用・A3）</a></div>
+  <div class="scroll nzw" id="nzw"><img id="nzi" src="nenpyo/1.webp" width="3971" height="2807" alt="世紀ごとの国家・王朝 一覧年表 ① 前6世紀〜5世紀" decoding="async"></div>
   </div>
 </dialog>
 <dialog class="tld gcd" id="gcd" aria-labelledby="gcd-h">
@@ -1273,8 +1281,8 @@ function advance(){st.i++;scrollTo_='top';load()}
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.classList.contains('te')){if(t.tagName==='BUTTON'&&!t.closest('.lg')){t.classList.toggle('open');t.setAttribute('aria-expanded',t.classList.contains('open'))}return}
-  if(t.dataset.ch!==undefined){drawTl(+t.dataset.ch);return}
+  if(t.dataset.pg!==undefined){nzPage(+t.dataset.pg);return}
+  if(t.id==='nz-in'||t.id==='nz-out'||t.id==='nz-fit'){nzZoom(t.id==='nz-fit'?1:NZ[Math.max(0,Math.min(NZ.length-1,NZ.indexOf(nzZ)+(t.id==='nz-in'?1:-1)))]);return}
   if(t.classList.contains('nrow')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);return}
   if(t.dataset.gc){openGc(t.dataset.gc,t.dataset.era);return}
   if(t.classList.contains('etab')){if(pulling)return;gcEra=t.dataset.era;gcShow=null;gcFresh=null;$('#gc-stage').innerHTML='';drawGc();return}
@@ -1308,7 +1316,7 @@ document.addEventListener('click',e=>{
   }
 });
 const tld=$('#tld');
-function openTl(){if(tld.open)return;tld.showModal();fitTl();try{history.pushState({tl:1},'')}catch(e){}}
+function openTl(){if(tld.open)return;tld.showModal();try{history.pushState({tl:1},'')}catch(e){}}
 tld.addEventListener('close',()=>{if(history.state&&history.state.tl)history.back();$('#open-tl').focus({preventScroll:true})});
 tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
 addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close()});
@@ -1332,57 +1340,15 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-const TL=API.timeline;
-const yv=y=>{const m=/^(前)?(\d+)/.exec(y||'');return m?(m[1]?-1:1)*+m[2]:null};
-const bigr=t=>{t=t.replace(/[（(].*?[)）]|[・＝=、。「」『』\s]/g,'');const o=new Set();for(let i=0;i<t.length-1;i++)o.add(t.slice(i,i+2));return o};
-const goroOf=(y,t)=>{
-  const v=yv(y);if(v===null||/C/.test(y))return null;
-  const A=bigr(t.replace(/^\S{1,5}\s+(?=\S)/,''));if(!A.size){const c=DATA.filter(d=>d.v===v);return c.length===1?c[0]:null}let best=null,bs=0;
-  for(const d of DATA){if(d.v!==v)continue;for(const e of [d.ev,...d.al]){const B=bigr(e);if(!B.size)continue;let k=0;A.forEach(x=>{if(B.has(x))k++});const sc=k/Math.min(A.size,B.size);if(sc>bs){bs=sc;best=d}}}
-  return bs>=.5?best:null;
-};
-const CH=TL.map(g=>{const m=g.title.match(/第(\d+)章/g)||[];const n=m.map(x=>x.replace(/\D/g,''));return n.length>1?`${n[0]}〜${n[n.length-1]}章`:`${n[0]}章`});
-let tlSel=0;
-function drawTl(i){
-  tlSel=i;const g=TL[i];
-  $('#tlch').innerHTML=CH.map((c,k)=>`<button class="seg" data-ch="${k}" aria-pressed="${k===i}">${c}</button>`).join('');
-  $('#tlttl').textContent=g.title.replace(/~/g,'〜').replace(/(第\d+章)(?=\S)/g,'$1 ');
-  const n=g.cols.length,hasG=g.cols.some(c=>c[1]);
-  let h='<thead>';
-  if(hasG){h+='<tr class="g"><th class="c" rowspan="2">世紀</th>';for(let k=0;k<n;){let j=k;while(j+1<n&&g.cols[j+1][1]&&g.cols[j+1][1]===g.cols[k][1])j++;h+=g.cols[k][1]?`<th colspan="${j-k+1}">${esc(g.cols[k][1])}</th>`:`<th rowspan="2">${esc(g.cols[k][0])}</th>`;k=j+1}h+='</tr><tr>';g.cols.forEach(c=>{if(c[1])h+=`<th>${esc(c[0])}</th>`})}
-  else h+='<tr><th class="c">世紀</th>'+g.cols.map(c=>`<th>${esc(c[0])}</th>`).join('');
-  h+='</tr></thead><tbody>';
-  let prev=null;
-  g.rows.forEach((r,ri)=>{
-    const top=r.b!==prev;prev=r.b;let span=1;if(top)while(ri+span<g.rows.length&&g.rows[ri+span].b===r.b)span++;
-    h+=`<tr${top?' class="bs"':''}>`+(top?`<td class="c"${span>1?` rowspan="${span}"`:''}><div class="cl">${esc(r.b.replace(/^(前?\d+)C/,'$1世紀').replace(/^(前?\d+)$/,'$1世紀'))}</div></td>`:'');
-    if(r.note!==undefined){h+=(r.c?`<td colspan="${r.c}"></td>`:'')+`<td colspan="${n-r.c}"><div class="tnote">${esc(r.note)}</div></td></tr>`;return}
-    const row=new Array(n).fill(null);r.cells.forEach(c=>{row[c.c]=c});
-    for(let k=0;k<n;){
-      const c=row[k];
-      if(!c){h+='<td></td>';k++;continue}
-      const s=Math.min(c.s||1,n-k);
-      let body;
-      if(c.era)body=`<span class="te era">〈${esc(c.t)}〉</span>`;
-      else{
-        const d=c.y?goroOf(c.y,c.t):null,cls=`te${c.h?' h h'+c.h:''}`,inner=`${c.y?`<span class="ty">${esc(c.y)}</span>`:''}${esc(c.t)}`;
-        body=d?`<button class="${cls}" aria-expanded="false">${inner}<span class="gm">ゴロ</span><span class="tg">${fmtG(d.g)}</span></button>`:`<div class="${cls}">${inner}</div>`;
-      }
-      h+=`<td${s>1?` colspan="${s}"`:''}>${body}</td>`;k+=s;
-    }
-    h+='</tr>';
-  });
-  $('#tl').innerHTML=h+'</tbody>';
-  fitTl();
-  $('#tlw').scrollTo(0,0);
-}
-function fitTl(){
-  const gr=$('#tl thead tr.g');if(gr)$('#tl').style.setProperty('--gh',gr.getBoundingClientRect().height+'px');
-  const c=$('#tl thead th.c');if(c&&c.offsetWidth)$('#tl').style.setProperty('--cw',c.offsetWidth+'px');
-  const th=$('#tl thead');if(th)$('#tl').style.setProperty('--thh',th.getBoundingClientRect().height+'px');
-}
-if(!matchMedia('(min-width:601px)').matches)$('#lgw').open=false;
-if(TL.length)drawTl(0);
+// 国家・王朝年表：ページ（4枚の画像）の切りかえと拡大・縮小
+const NZT=['① 前6世紀〜5世紀','② 6世紀〜15世紀','③ 16世紀〜18世紀','④ 19世紀〜20世紀'],NZ=[1,1.5,2,3,4];
+let nzZ=matchMedia('(max-width:600px)').matches?3:1;
+function nzZoom(z){const w=$('#nzw'),cx=(w.scrollLeft+w.clientWidth/2)/w.scrollWidth,cy=(w.scrollTop+w.clientHeight/2)/w.scrollHeight;
+  nzZ=z;$('#nzi').style.width=z*100+'%';$('#nz-v').textContent=Math.round(z*100)+'%';$('#nz-out').disabled=z<=NZ[0];$('#nz-in').disabled=z>=NZ[NZ.length-1];
+  w.scrollLeft=cx*w.scrollWidth-w.clientWidth/2;w.scrollTop=cy*w.scrollHeight-w.clientHeight/2}
+function nzPage(k){const im=$('#nzi');im.src=`nenpyo/${k+1}.webp`;im.alt='世紀ごとの国家・王朝 一覧年表 '+NZT[k];
+  document.querySelectorAll('[data-pg]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pg===k));$('#nzw').scrollTo(0,0)}
+nzZoom(nzZ);
 
 const tb=$('#tb');
 function list(){
