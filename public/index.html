@@ -605,7 +605,7 @@ html:has(.tld[open]){overflow:hidden}
 .gcleg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.gcleg b{color:var(--nk)}
 .gcleg i{width:18px;height:12px;border:2px dashed var(--nk);border-radius:3px}
 .pcm[aria-pressed=true]{outline:3px solid var(--yellow);outline-offset:2px}
-.gcnote{margin:16px 0 0;font-size:13px;color:var(--chalk2)}
+.gcnote{margin:16px 0 0;font-size:13px;color:var(--chalk2)}.gcnote span{display:block;margin-top:4px;padding-left:1em;text-indent:-1em}
 .gcnew{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#ffd84a 30%,var(--paper))}
 .gcnew p{margin:0 0 8px;font-weight:700}
 @media(max-width:600px){.tld{width:100vw;height:100dvh;border-radius:0}.tld .tlhead{padding:10px 16px 0}.tld .tlbody{padding:0 16px 10px}.tld .tlnote{font-size:13px}.tld .lg{font-size:13px}}
@@ -1211,7 +1211,7 @@ SITES.forEach(x=>CARD_IMG.add(x.id)); // 世界遺産カードはすべて絵の
 const SR='超レア',GERAS=[...ERAS,SR];
 const G={
   quiz:{key:'goro-gacha',per:50,P:PEOPLE,bar:'#open-gc',name:'人物カード',thing:'人物',cntw:'人',cnt:s=>s.c,unit:'問',lab:'クイズの正解 合計',
-    note:'クイズ（4択・並べ替え・同時代）で正解すると、その問題の時代に回数がたまります。同じ時代で50問正解するごとに、その時代の人物ガチャを1回回せます。年号暗記カードの「覚えた」は数えません。カードはゴールド・シルバー・ブロンズの3ランクで、出やすさはおよそ 1：3：6 です。時代を「全部」にして解いたときは、30問正解するごとに「超レア」のガチャも1回回せます（超レアのカードは「超レア」のタブから回します）。',
+    note:'クイズ（4択・並べ替え・同時代）で正解すると、その問題の時代に回数がたまります。同じ時代で50問正解するごとに、その時代の人物ガチャを1回回せます。\n年号暗記カードの「覚えた」は数えません。\nカードはゴールド・シルバー・ブロンズの3ランクで、出やすさはおよそ 1：3：6 です。\n時代を「全部」にして解いたときは、30問正解するごとに「超レア」のガチャも1回回せます（超レアのカードは「超レア」のタブから回します）。',
     out:s=>({c:s.c,used:s.used,own:s.own,e:s.e,u:s.u,free:s.free})},
   card:{key:'goro-gacha-card',per:10,P:SITES,bar:'#open-gc-c',name:'世界遺産カード',thing:'世界遺産',cntw:'枚',cnt:s=>s.seen.length,unit:'個',lab:'年号暗記カードで覚えた年号',
     note:'年号暗記カードで「覚えた」を押した年号が10個ふえるごとに、ガチャを1回回せます。同じ年号は何度「覚えた」を押しても1個と数えます。クイズの正解は数えません。',
@@ -1282,7 +1282,7 @@ function syncCbar(){
 let gcShow=null,pulling=false,gcCur='quiz',gcFresh=null,gcT=0,gcEra='古代';
 function drawGc(){
   const g=G[gcCur],q=g===G.quiz,P=q?eraP(gcEra):g.P,own=g.s.own.filter(id=>P.some(p=>p.id===id)),n=q?eUse(gcEra):pulls(g),all=P.length>0&&own.length>=P.length;
-  $('#gcd-h').textContent=g.name;$('#gc-note').textContent=g.note+(q&&g.s.free?`前からためていたガチャ（あと${g.s.free}回）は、どの時代でも回せます。`:'')+'記録はこの端末のブラウザにだけ保存されます。';
+  $('#gcd-h').textContent=g.name;$('#gc-note').innerHTML=[...g.note.split('\n'),...(q&&g.s.free?[`前からためていたガチャ（あと${g.s.free}回）は、どの時代でも回せます。`]:[]),'記録はこの端末のブラウザにだけ保存されます。'].map(t=>`<span>※${esc(t.replace(/[0-9]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)))}</span>`).join(''); // 説明は1つずつ改行して「※」をつけ、数字は全角にする
   const et=$('#gc-eras');et.hidden=!q;
   if(q)et.innerHTML=GERAS.map(e=>{const k=eUse(e);return `<button class="etab" data-era="${e}" aria-pressed="${e===gcEra}">${e}${k?`<b>${k}</b>`:''}<small>${eraP(e).length?`${g.s.own.filter(id=>eraP(e).some(p=>p.id===id)).length}/${eraP(e).length}`:'準備中'}</small></button>`}).join('');
   $('#gc-prog').innerHTML=q?`${gcEra===SR?'時代「全部」':gcEra}の問題の正解 合計<b>${g.s.e[gcEra]}</b>問`+(P.length?`　集めたカード <b>${own.length}</b> / ${P.length}枚`:'')+(all||!P.length?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${eNext(gcEra)}問`)
