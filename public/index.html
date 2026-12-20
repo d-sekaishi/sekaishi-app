@@ -1282,7 +1282,7 @@ function syncCbar(){
 let gcShow=null,pulling=false,gcCur='quiz',gcFresh=null,gcT=0,gcEra='古代';
 function drawGc(){
   const g=G[gcCur],q=g===G.quiz,P=q?eraP(gcEra):g.P,own=g.s.own.filter(id=>P.some(p=>p.id===id)),n=q?eUse(gcEra):pulls(g),all=P.length>0&&own.length>=P.length;
-  $('#gcd-h').textContent=g.name;$('#gc-note').innerHTML=[...g.note.split('\n'),...(q&&g.s.free?[`前からためていたガチャ（あと${g.s.free}回）は、どの時代でも回せます。`]:[]),'記録はこの端末のブラウザにだけ保存されます。'].map(t=>`<span>※${esc(t)}</span>`).join(''); // 説明は1つずつ改行して「※」をつける
+  $('#gcd-h').textContent=g.name;$('#gc-note').innerHTML=[...g.note.split('\n'),...(q&&g.s.free?[`前からためていたガチャ（あと${g.s.free}回）は、どの時代でも回せます。`]:[]),'記録はこの端末のブラウザにだけ保存されます。'].map(t=>`<span>※${esc(t.replace(/[0-9]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)))}</span>`).join(''); // 説明は1つずつ改行して「※」をつけ、数字は全角にする
   const et=$('#gc-eras');et.hidden=!q;
   if(q)et.innerHTML=GERAS.map(e=>{const k=eUse(e);return `<button class="etab" data-era="${e}" aria-pressed="${e===gcEra}">${e}${k?`<b>${k}</b>`:''}<small>${eraP(e).length?`${g.s.own.filter(id=>eraP(e).some(p=>p.id===id)).length}/${eraP(e).length}`:'準備中'}</small></button>`}).join('');
   $('#gc-prog').innerHTML=q?`${gcEra===SR?'時代「全部」':gcEra}の問題の正解 合計<b>${g.s.e[gcEra]}</b>問`+(P.length?`　集めたカード <b>${own.length}</b> / ${P.length}枚`:'')+(all||!P.length?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${eNext(gcEra)}問`)
