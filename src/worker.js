@@ -5,7 +5,6 @@ import {
   hashPassword, verifyPassword, newPassword, newLogin, INITIAL_ITER, createSession, clearCookie,
   currentStudent, endSession, checkAdmin, adminMode, adminLogin, adminLogout,
 } from './auth.js';
-import { registerOptions, registerVerify, loginOptions, loginVerify, PasskeyError } from './passkey.js';
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
@@ -79,7 +78,6 @@ export default {
       return env.ASSETS.fetch(req);
     } catch (e) {
       if (e instanceof HttpError) return fail(e.status, e.message);
-      if (e instanceof PasskeyError) return fail(400, e.message);
       console.error(e);
       return fail(500, 'サーバーでエラーが起きました');
     }
@@ -119,8 +117,7 @@ async function studentApi(req, env, path) {
       wrong = (await db.prepare(`SELECT goro_id FROM wrong WHERE student_id=?`).bind(me.id).all()).results.map(r => r.goro_id);
       await db.prepare(`UPDATE students SET last_seen=? WHERE id=?`).bind(Date.now(), me.id).run();
     }
-    const passkeys = me ? await db.prepare(`SELECT COUNT(*) n FROM passkeys WHERE student_id=?`).bind(me.id).first('n') : 0;
-    return json({ loginRequired: s.loginRequired, notice: s.notice, me: me && { ...meOf(me), passkeys, welcome: !!me.welcome }, wrong, goro: c.goro, timeline: c.timeline });
+    return json({ loginRequired: s.loginRequired, notice: s.notice, me: me && { ...meOf(me), welcome: !!me.welcome }, wrong, goro: c.goro, timeline: c.timeline });
   }
 
   if (path === 'login' && m === 'POST') {
@@ -141,14 +138,6 @@ async function studentApi(req, env, path) {
     }
     await db.prepare(`UPDATE students SET fails=0, locked_until=0, last_seen=? WHERE id=?`).bind(Date.now(), s.id).run();
     return json({ ok: true }, 200, { 'set-cookie': await createSession(db, s.id) });
-  }
-
-  // 指紋・顔認証でログイン
-  if (path === 'passkey/login-options' && m === 'POST') return json(await loginOptions(req, db));
-  if (path === 'passkey/login' && m === 'POST') {
-    const sid = await loginVerify(req, db, await body(req));
-    await db.prepare(`UPDATE students SET fails=0, locked_until=0, last_seen=? WHERE id=?`).bind(Date.now(), sid).run();
-    return json({ ok: true }, 200, { 'set-cookie': await createSession(db, sid) });
   }
 
   if (path === 'logout' && m === 'POST') {
@@ -177,13 +166,6 @@ async function studentApi(req, env, path) {
     return json({ ok: true }, 200, { 'set-cookie': await createSession(db, me.id) });
   }
   if (me.must_change) return fail(403, '先にパスワードを決めてください');
-
-  // 指紋・顔認証を登録する
-  if (path === 'passkey/register-options' && m === 'POST') return json(await registerOptions(req, db, { ...me, label: labelOf(me) }));
-  if (path === 'passkey/register' && m === 'POST') {
-    await registerVerify(req, db, me, await body(req));
-    return json({ ok: true });
-  }
 
   if (path === 'answers' && m === 'POST') {
     const b = await body(req);
@@ -241,7 +223,6 @@ async function resetStudents(db, ids) {
     const password = newPassword();
     st.push(db.prepare(`UPDATE students SET pass=?, must_change=1, fails=0, locked_until=0 WHERE id=?`).bind(await hashPassword(password, INITIAL_ITER), s.id));
     st.push(db.prepare(`DELETE FROM sessions WHERE student_id=?`).bind(s.id));
-    st.push(db.prepare(`DELETE FROM passkeys WHERE student_id=?`).bind(s.id));
     out.push({ id: s.id, login: s.login, klass: s.klass, num: s.num, label: labelOf(s), password });
   }
   if (st.length) await db.batch(st);
@@ -337,7 +318,6 @@ async function adminApi(req, env, path, email) {
     const d7 = now - 7 * 864e5;
     const { results } = await db.prepare(
       `SELECT s.id, s.login, s.name, s.klass, s.num, s.must_change, s.disabled, s.created_at, s.last_seen,
-        (SELECT COUNT(*) FROM passkeys p WHERE p.student_id=s.id) passkeys,
         (SELECT COUNT(*) FROM answers a WHERE a.student_id=s.id) n,
         (SELECT COALESCE(SUM(ok),0) FROM answers a WHERE a.student_id=s.id) ok,
         (SELECT COUNT(*) FROM answers a WHERE a.student_id=s.id AND a.at>?) n7,
@@ -382,7 +362,7 @@ async function adminApi(req, env, path, email) {
     return json({ created: plan.map(x => ({ ...x, label: labelOf(x) })) });
   }
 
-  // 選んだ生徒の初期パスワードを作り直す（配布用紙を印刷し直すとき）。指紋・顔認証の登録も消える
+  // 選んだ生徒の初期パスワードを作り直す（配布用紙を印刷し直すとき）
   if (path === 'students/reset' && m === 'POST') {
     const b = await body(req);
     const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).filter(Number.isInteger))];
@@ -392,7 +372,7 @@ async function adminApi(req, env, path, email) {
   }
 
   if (seg[0] === 'students' && id !== null) {
-    const s = await db.prepare(`SELECT id,login,name,klass,num,must_change,disabled,created_at,last_seen,(SELECT COUNT(*) FROM passkeys p WHERE p.student_id=students.id) passkeys FROM students WHERE id=?`).bind(id).first();
+    const s = await db.prepare(`SELECT id,login,name,klass,num,must_change,disabled,created_at,last_seen FROM students WHERE id=?`).bind(id).first();
     if (!s) return fail(404, 'その生徒は見つかりません');
     s.label = labelOf(s);
     if (seg[2] === 'reset' && m === 'POST') {
@@ -427,12 +407,11 @@ async function adminApi(req, env, path, email) {
       const disabled = b.disabled !== undefined ? (b.disabled ? 1 : 0) : s.disabled;
       const st = [db.prepare(`UPDATE students SET login=?, name=?, klass=?, num=?, disabled=? WHERE id=?`).bind(login, name, klass, num, disabled, id)];
       if (disabled) st.push(db.prepare(`DELETE FROM sessions WHERE student_id=?`).bind(id));
-      if (b.clearPasskeys) st.push(db.prepare(`DELETE FROM passkeys WHERE student_id=?`).bind(id));
       await db.batch(st);
       return json({ ok: true });
     }
     if (m === 'DELETE') {
-      await db.batch(['sessions', 'answers', 'wrong', 'passkeys'].map(t => db.prepare(`DELETE FROM ${t} WHERE student_id=?`).bind(id))
+      await db.batch(['sessions', 'answers', 'wrong'].map(t => db.prepare(`DELETE FROM ${t} WHERE student_id=?`).bind(id))
         .concat(db.prepare(`DELETE FROM students WHERE id=?`).bind(id)));
       return json({ ok: true });
     }
