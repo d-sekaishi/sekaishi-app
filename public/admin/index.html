@@ -151,7 +151,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 <section id="tab-students" hidden>
   <div class="panel">
     <h2>生徒アカウントを作る</h2>
-    <p class="hint">Excel に「組」「番号」「ID」の列を作って読み込みます（名前は入れません）。ID は先生が決めたものを使います（英数字と - _ . の2〜24文字）。ID の欄が空いている生徒は、ID を自動で決めます。初期パスワードはランダムに決めます。生徒はログイン用紙の QR コードをスマホで読み取ってログインし、最初に自分のパスワードを決め、指紋・顔認証を登録します。2回目からは指紋・顔認証でログインできます。</p>
+    <p class="hint">Excel に「番号」の列を1つ作り、生徒ごとに先生が決めた番号を書いて読み込みます（名前・組は入れません）。この番号が、そのまま生徒の ID になります（英数字と - _ . の2〜24文字。0 で始まる番号は、Excel のセルを「文字列」にしておいてください）。初期パスワードはランダムに決めます。生徒はログイン用紙の QR コードをスマホで読み取ってログインし、最初に自分のパスワードを決め、指紋・顔認証を登録します。2回目からは指紋・顔認証でログインできます。</p>
     <div class="drop" id="st-drop">
       <p class="drop-t">ここに Excel ファイルをドラッグ＆ドロップ</p>
       <p class="muted" style="margin:0 0 10px">または</p>
@@ -163,8 +163,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
       <p class="muted" id="st-file-n" style="margin:8px 0 0"></p>
     </div>
     <details class="paste"><summary>Excel から貼り付けて作る</summary>
-      <p class="hint" style="margin:8px 0">Excel で「組」「番号」の列を選んでコピーし、ここに貼り付けます。手で書くときは1行に1人、「3年1組 5」のように書きます。</p>
-      <textarea id="new-st" placeholder="3年1組&#9;1&#10;3年1組&#9;2&#10;3年2組&#9;1"></textarea>
+      <p class="hint" style="margin:8px 0">Excel で「番号」の列を選んでコピーし、ここに貼り付けます。手で書くときは1行に1人ずつ番号を書きます。</p>
+      <textarea id="new-st" placeholder="2601001&#10;2601002&#10;2601003"></textarea>
       <div class="bar-row" style="margin-top:8px"><button class="btn alt" id="st-paste">読み込む</button></div>
     </details>
     <div id="st-prev"></div>
@@ -174,11 +174,11 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <p class="hint">チェックを入れた生徒のログイン用紙を、まとめて印刷できます。初期パスワードは作った直後にしか表示できないので、あとで印刷するときは初期パスワードを作り直します。</p>
     <div class="bar-row" style="margin:6px 0 10px">
       <select id="st-k" aria-label="組で絞り込み"><option value="">すべての組</option></select>
-      <input type="search" id="st-q" placeholder="ID・組で絞り込み">
+      <input type="search" id="st-q" placeholder="番号（ID）で絞り込み">
       <span class="muted" id="st-n"></span>
       <button class="btn" id="st-print" style="margin-left:auto" disabled>選んだ生徒のログイン用紙を印刷</button>
     </div>
-    <div class="scroll"><table class="t"><thead><tr><th class="ck"><input type="checkbox" id="st-all" aria-label="表示中の生徒をすべて選ぶ"></th><th>組</th><th class="num">番号</th><th>ID</th><th>状態</th><th>最後に使った日</th><th class="num">7日の解答</th><th class="num">全解答</th><th class="num">正解率</th><th class="num">まだ覚えていない</th></tr></thead><tbody id="st-list"></tbody></table></div>
+    <div class="scroll"><table class="t"><thead><tr><th class="ck"><input type="checkbox" id="st-all" aria-label="表示中の生徒をすべて選ぶ"></th><th>番号（ID）</th><th>組・番号</th><th>状態</th><th>最後に使った日</th><th class="num">7日の解答</th><th class="num">全解答</th><th class="num">正解率</th><th class="num">まだ覚えていない</th></tr></thead><tbody id="st-list"></tbody></table></div>
   </div>
 </section>
 
@@ -354,8 +354,8 @@ function drawStudents(){
   $('#st-print').disabled=!SEL.size;
   $('#st-print').textContent=SEL.size?`選んだ${SEL.size}人のログイン用紙を印刷`:'選んだ生徒のログイン用紙を印刷';
   const all=$('#st-all');all.checked=rows.length>0&&rows.every(s=>SEL.has(s.id));all.indeterminate=!all.checked&&rows.some(s=>SEL.has(s.id));
-  $('#st-list').innerHTML=rows.length?rows.map(s=>`<tr class="click" data-st="${s.id}" tabindex="0"><td class="ck"><input type="checkbox" data-ck="${s.id}"${SEL.has(s.id)?' checked':''} aria-label="${esc(s.label)}を選ぶ"></td><td>${esc(s.klass||s.name)}</td><td class="num">${s.num??''}</td><td class="pw">${esc(s.login)}</td><td>${stState(s)}</td><td>${day(s.last_seen)}</td><td class="num">${s.n7}</td><td class="num">${s.n}</td><td class="num">${pct(s.ok,s.n)}</td><td class="num">${s.wrong}</td></tr>`).join('')
-    :`<tr><td colspan="10" class="empty">${STU.length?'見つかりませんでした':'まだ生徒アカウントがありません。上の欄から作れます。'}</td></tr>`;
+  $('#st-list').innerHTML=rows.length?rows.map(s=>`<tr class="click" data-st="${s.id}" tabindex="0"><td class="ck"><input type="checkbox" data-ck="${s.id}"${SEL.has(s.id)?' checked':''} aria-label="${esc(s.label)}を選ぶ"></td><td class="pw">${esc(s.login)}</td><td>${s.klass?esc(s.label):s.name?esc(s.name):''}</td><td>${stState(s)}</td><td>${day(s.last_seen)}</td><td class="num">${s.n7}</td><td class="num">${s.n}</td><td class="num">${pct(s.ok,s.n)}</td><td class="num">${s.wrong}</td></tr>`).join('')
+    :`<tr><td colspan="9" class="empty">${STU.length?'見つかりませんでした':'まだ生徒アカウントがありません。上の欄から作れます。'}</td></tr>`;
 }
 $('#st-q').addEventListener('input',drawStudents);
 $('#st-k').addEventListener('change',drawStudents);
@@ -363,31 +363,36 @@ $('#st-all').addEventListener('change',e=>{for(const s of shown())e.target.check
 
 /* Excel の表から「組・番号」を読み取る */
 const half=v=>String(v??'').replace(/[０-９Ａ-Ｚａ-ｚ－]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xfee0)).replace(/\s+/g,' ').trim();
+/* Excel の表から「番号」（= 生徒の ID）を読み取る。
+   前の版の形（「組」「番号」と、あれば「ID」）も読める */
 function parseSeats(rows){
   rows=rows.map(r=>(r||[]).map(half));
-  let h=-1,cg=-1,ck=-1,cn=-1,ci=-1;
+  const NUM=/^(番号|学籍番号|生徒番号|個人番号|出席番号|番|no\.?|(ログイン|ユーザー?)?id|ＩＤ|アカウント)$/i,IDH=/^((ログイン|ユーザー?)?id|ＩＤ|アカウント)$/i;
+  let h=-1,ci=-1,ck=-1,cn=-1,cg=-1;
   for(let i=0;i<Math.min(rows.length,10)&&h<0;i++){
-    const r=rows[i];
-    const k=r.findIndex(c=>/組|クラス|class/i.test(c)&&!/番/.test(c)),n=r.findIndex(c=>/番号|出席|^番$|^no\.?$/i.test(c));
-    if(k>=0&&n>=0){h=i;ck=k;cn=n;cg=r.findIndex(c=>/学年/.test(c));ci=r.findIndex(c=>/^(ログイン)?(ID|ＩＤ|id)$|ユーザー?ID|アカウント/i.test(c))}
+    const r=rows[i],n=r.findIndex(c=>NUM.test(c));
+    if(n<0)continue;
+    h=i;ck=r.findIndex(c=>/組|クラス|class/i.test(c)&&!/番/.test(c));
+    if(ck>=0){cn=r.findIndex(c=>/番号|出席|^番$|^no\.?$/i.test(c));ci=r.findIndex(c=>IDH.test(c));cg=r.findIndex(c=>/学年/.test(c))}
+    else ci=n;
+  }
+  if(h<0){
+    // 見出しがないとき：いちばん左の列を番号とみなす
+    const first=rows.find(r=>r.some(Boolean));
+    if(!first)return {seats:[],msg:'番号が見つかりませんでした'};
+    ci=first.findIndex(Boolean);
   }
   const out=[];
-  if(h<0){
-    const first=rows.find(r=>r.filter(Boolean).length>=2);
-    if(!first)return {seats:[],msg:'「組」と「番号」の列が見つかりませんでした'};
-    const filled=first.filter(Boolean);
-    // 見出しがないとき：「学年・組・番号（・ID）」か「組・番号（・ID）」の順とみなす
-    const at=(v,from)=>first.indexOf(v,from);
-    if(filled.length>=3&&/^\d+$/.test(filled[0])&&/^\d+$/.test(filled[2])){cg=at(filled[0]);ck=at(filled[1],cg+1);cn=at(filled[2],ck+1);if(filled[3])ci=at(filled[3],cn+1)}
-    else{ck=at(filled[0]);cn=at(filled[1],ck+1);if(filled[2])ci=at(filled[2],cn+1)}
-  }
   rows.slice(h+1).forEach((r,i)=>{
-    const g=cg>=0?r[cg]||'':'',k=r[ck]||'',n=r[cn]||'';
-    if(!g&&!k&&!n)return;
-    let klass=k;
-    if(/^\d+$/.test(k))klass=k+'組';
-    if(g)klass=(/年$/.test(g)?g:g+'年')+klass;
-    out.push({row:h+2+i,klass,num:n.replace(/番$/,''),login:ci>=0?(r[ci]||'').replace(/\s/g,''):''});
+    const login=ci>=0?(r[ci]||'').replace(/\s/g,''):'';
+    let klass='',num='';
+    if(ck>=0){
+      const g=cg>=0?r[cg]||'':'',k=r[ck]||'';num=(r[cn]||'').replace(/番$/,'');
+      klass=/^\d+$/.test(k)?k+'組':k;
+      if(g&&klass)klass=(/年$/.test(g)?g:g+'年')+klass;
+      if(!klass&&!num&&!login)return;
+    }else if(!login)return;
+    out.push({row:h+2+i,login,klass,num});
   });
   return {seats:out};
 }
@@ -396,12 +401,15 @@ function checkSeats(seats){
   const have=new Set(STU.filter(s=>s.klass).map(s=>s.klass+'|'+s.num)),seen=new Set();
   const ids=new Set(STU.map(s=>s.login.toLowerCase())),seenId=new Set();
   for(const x of seats){
-    const k=x.klass+'|'+Number(x.num),l=x.login.toLowerCase();
-    x.err=!x.klass?'組がありません':!/^\d{1,3}$/.test(x.num)||+x.num<1?'番号が数ではありません':x.klass.length>20?'組が長すぎます':seen.has(k)?'同じ組・番号が上にもあります'
-      :x.login&&!LOGIN_RE.test(x.login)?'ID は英数字（と - _ .）の2〜24文字にしてください':x.login&&seenId.has(l)?'同じ ID が上にもあります':'';
-    x.dup=!x.err&&have.has(k);
-    if(!x.err&&!x.dup&&x.login&&ids.has(l))x.err='この ID はもう使われています';
-    seen.add(k);if(x.login)seenId.add(l);
+    const l=x.login.toLowerCase();
+    if(x.klass||x.num){
+      const k=x.klass+'|'+Number(x.num);
+      x.err=!x.klass?'組がありません':!/^\d{1,3}$/.test(x.num)||+x.num<1?'番号が数ではありません':x.klass.length>20?'組が長すぎます':seen.has(k)?'同じ組・番号が上にもあります':'';
+      x.dup=!x.err&&have.has(k);seen.add(k);
+    }else{x.err=x.login?'':'番号が空いています';x.dup=false}
+    if(!x.err&&x.login)x.err=!LOGIN_RE.test(x.login)?'番号は英数字（と - _ .）の2〜24文字にしてください':seenId.has(l)?'同じ番号が上にもあります':'';
+    if(!x.err&&!x.dup&&x.login&&ids.has(l)){if(x.klass)x.err='この番号（ID）はもう使われています';else x.dup=true}
+    if(x.login)seenId.add(l);
   }
   return seats;
 }
@@ -411,7 +419,7 @@ function previewSeats(res,from){
   const seats=checkSeats(res.seats),bad=seats.filter(x=>x.err),dup=seats.filter(x=>x.dup),ok=seats.filter(x=>!x.err&&!x.dup);
   box.innerHTML=`<h3>読み込んだ内容（${esc(from)}）</h3>
     <p class="hint" style="margin:0 0 8px">${seats.length}行のうち、新しく作るのは <b>${ok.length}人</b>${dup.length?`。もうアカウントがある ${dup.length}人は作りません`:''}${bad.length?`。<span class="prev-bad">直す必要がある行が ${bad.length}行あります</span>`:''}</p>
-    <div class="scroll" style="max-height:300px"><table class="t"><thead><tr><th class="num">行</th><th>組</th><th class="num">番号</th><th>ID</th><th></th></tr></thead><tbody>${seats.map(x=>`<tr><td class="num muted">${x.row}</td><td>${esc(x.klass)}</td><td class="num">${esc(x.num)}</td><td class="pw">${x.login?esc(x.login):'<span class="muted" style="font:inherit">（自動）</span>'}</td><td>${x.err?`<span class="prev-bad">${esc(x.err)}</span>`:x.dup?'<span class="muted">もうあります</span>':'<span class="tag">新しく作る</span>'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="scroll" style="max-height:300px"><table class="t"><thead><tr><th class="num">行</th><th>番号（ID）</th>${seats.some(x=>x.klass)?'<th>組・番号</th>':''}<th></th></tr></thead><tbody>${seats.map(x=>`<tr><td class="num muted">${x.row}</td><td class="pw">${x.login?esc(x.login):'<span class="muted" style="font:inherit">（自動）</span>'}</td>${seats.some(y=>y.klass)?`<td>${esc(x.klass)} ${x.num?esc(x.num)+'番':''}</td>`:''}<td>${x.err?`<span class="prev-bad">${esc(x.err)}</span>`:x.dup?'<span class="muted">もうあります</span>':'<span class="tag">新しく作る</span>'}</td></tr>`).join('')}</tbody></table></div>
     <div class="bar-row" style="margin-top:10px"><button class="btn" id="mk-st"${ok.length&&!bad.length?'':' disabled'}>${ok.length}人分のアカウントを作る</button><button class="btn alt" id="mk-cancel">やめる</button><span class="err" id="mk-err">${bad.length?'Excel を直してから、もう一度読み込んでください':''}</span></div>`;
   $('#mk-cancel').onclick=()=>{box.innerHTML='';$('#st-file').value='';$('#st-file-n').textContent=''};
   $('#mk-st').onclick=()=>createSeats(ok);
@@ -422,7 +430,7 @@ async function createSeats(list){
   try{
     for(let i=0;i<list.length;i+=100){
       b.textContent=`作っています…（${Math.min(i+100,list.length)}/${list.length}人）`;
-      made.push(...(await send('students','POST',{rows:list.slice(i,i+100).map(x=>({klass:x.klass,num:+x.num,login:x.login}))})).created);
+      made.push(...(await send('students','POST',{rows:list.slice(i,i+100).map(x=>x.klass?{klass:x.klass,num:+x.num,login:x.login}:{login:x.login})})).created);
     }
     $('#st-prev').innerHTML='';$('#st-file').value='';$('#st-file-n').textContent='';$('#new-st').value='';
   }catch(e){
@@ -455,27 +463,27 @@ $('#st-paste').onclick=()=>{
 };
 const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 const today=()=>{const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`};
-$('#st-tpl').onclick=()=>dl(XLSX.write([['組','番号','ID'],['3年1組',1,'26a0101'],['3年1組',2,'26a0102'],['3年2組',1,'26a0201']],'生徒',[14,8,16]),'生徒アカウントのひな形.xlsx');
+$('#st-tpl').onclick=()=>dl(XLSX.write([['番号'],['2601001'],['2601002'],['2601003']],'生徒',[16]),'生徒アカウントのひな形.xlsx');
 
 /* 作ったアカウント（初期パスワード）の一覧：印刷・Excel */
 const loginUrl=x=>`${location.origin}/#i=${encodeURIComponent(x.login)}&p=${encodeURIComponent(x.password)}`;
 function pwTable(list,title){
   list=list.slice().sort(byseat);
   open(`<h2>${esc(title)}</h2><p class="hint" style="margin:0"><b>初期パスワードはこの画面を閉じると二度と表示できません。</b>先にログイン用紙を印刷するか、Excel で保存してください。なくしたときは、一覧で生徒を選んで「ログイン用紙を印刷」すると初期パスワードを作り直せます。</p>
-    <div class="scroll" style="max-height:46vh"><table class="t"><thead><tr><th>組</th><th class="num">番号</th><th>ID</th><th>初期パスワード</th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(x.klass||x.label)}</td><td class="num">${x.num??''}</td><td class="pw">${esc(x.login)}</td><td class="pw">${esc(x.password)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="scroll" style="max-height:46vh"><table class="t"><thead><tr><th>番号（ID）</th>${list.some(x=>x.klass)?'<th>組・番号</th>':''}<th>初期パスワード</th></tr></thead><tbody>${list.map(x=>`<tr><td class="pw">${esc(x.login)}</td>${list.some(y=>y.klass)?`<td>${x.klass?esc(x.label):''}</td>`:''}<td class="pw">${esc(x.password)}</td></tr>`).join('')}</tbody></table></div>
     <div class="act"><button class="btn alt" id="pw-xlsx">Excel で保存</button><button class="btn" id="pw-print">ログイン用紙を印刷（QR コードつき）</button><button class="btn alt" id="pw-close">閉じる</button></div>`,true);
   let kept=false;
-  $('#pw-xlsx').onclick=()=>{kept=true;dl(XLSX.write([['組','番号','ID','初期パスワード','ログイン用アドレス（QR コードと同じ）'],...list.map(x=>[x.klass||x.label,x.num??'',x.login,x.password,loginUrl(x)])],'アカウント',[14,8,12,16,70]),`生徒アカウント_${today()}.xlsx`)};
+  $('#pw-xlsx').onclick=()=>{kept=true;dl(XLSX.write([['番号（ID）','組・番号','初期パスワード','ログイン用アドレス（QR コードと同じ）'],...list.map(x=>[x.login,x.klass?x.label:'',x.password,loginUrl(x)])],'アカウント',[16,14,16,70]),`生徒アカウント_${today()}.xlsx`)};
   $('#pw-print').onclick=()=>{kept=true;printSlips(list)};
   $('#pw-close').onclick=()=>{if(kept||confirm('まだ印刷も保存もしていません。閉じると初期パスワードはもう見られません。閉じますか？'))close()};
 }
 function printSlips(list){
   const url=location.origin+'/';
   const slip=x=>`<div class="slip"><p class="app">世界史 年号ゴロ道場</p><h1>ログインのお知らせ</h1>
-    <p class="seat">${esc(x.klass||x.label)}${x.num!=null?'　'+esc(x.num)+'番':''}</p>
+    <p class="seat">${x.klass?esc(x.klass)+(x.num!=null?'　'+esc(x.num)+'番':''):'番号　'+esc(x.login)}</p>
     <div class="qr">${QR.svg(loginUrl(x),2)}<p>スマホのカメラで読み取ってください</p></div>
     <ol><li>スマホのカメラで<b>上の QR コード</b>を読み取り、出てきたページを開く</li><li>自分だけの<b>新しいパスワード</b>を決める（8文字以上）</li><li><b>「指紋・顔認証を登録」</b>を押す（次からは、指紋・顔認証だけでログインできます）</li></ol>
-    <div class="cred"><span>ID</span><code>${esc(x.login)}</code><span>初期パスワード</span><code>${esc(x.password)}</code><span>アドレス</span><span class="u">${esc(url)}</span></div>
+    <div class="cred"><span>ID（番号）</span><code>${esc(x.login)}</code><span>初期パスワード</span><code>${esc(x.password)}</code><span>アドレス</span><span class="u">${esc(url)}</span></div>
     <div class="ft"><p>QR コードが読めないときは、上のアドレスを開いて ID と初期パスワードを入れてください。</p><p><b>この紙は人に見せないでください。</b>最初のログインで新しいパスワードを決めると、この紙の初期パスワードと QR コードは使えなくなります。</p></div></div>`;
   const h=list.map(slip).join('');
   $('#sheets').innerHTML=h;
@@ -505,11 +513,11 @@ async function studentDetail(id){
     ${d.weak.length?`<div><h3 style="margin:4px 0">よくまちがえる問題</h3><div class="scroll" style="max-height:220px"><table class="t"><tbody>${d.weak.map(w=>`<tr><td>${esc(w.y)}年</td><td>${esc(w.ev)}</td><td class="num">${w.n-w.ok}回まちがい / ${w.n}回</td></tr>`).join('')}</tbody></table></div></div>`:''}
     ${d.wrong.length?`<details><summary>「まだ覚えていない」リスト（${d.wrong.length}問）</summary><ul>${d.wrong.map(w=>`<li>${esc(w.y)}年 ${esc(w.ev)}</li>`).join('')}</ul></details>`:''}
     ${d.modes.length?`<details><summary>モードごとの解答数</summary><table class="t"><tbody>${d.modes.map(m=>`<tr><td>${esc(MODE[m.mode]||m.mode)}</td><td class="num">${m.n}問</td><td class="num">${pct(m.ok,m.n)}</td></tr>`).join('')}</tbody></table></details>`:''}
-    <div class="bar-row"><label class="f">組<input id="sd-k" value="${esc(s.klass||'')}" maxlength="20" placeholder="3年1組"></label><label class="f">番号<input id="sd-n" value="${s.num??''}" inputmode="numeric" maxlength="3" style="width:90px"></label><label class="f">ID<input id="sd-l" value="${esc(s.login)}" maxlength="24" autocapitalize="off" spellcheck="false" style="width:180px"></label></div>
-    <p class="hint" style="margin:0">ID を変えると、前に印刷したログイン用紙の QR コードは使えなくなります（初期パスワードのままの生徒は、ログイン用紙を印刷し直してください）。</p>
+    <div class="bar-row">${s.klass?`<label class="f">組<input id="sd-k" value="${esc(s.klass||'')}" maxlength="20" placeholder="3年1組"></label><label class="f">番号<input id="sd-n" value="${s.num??''}" inputmode="numeric" maxlength="3" style="width:90px"></label>`:''}<label class="f">番号（ID）<input id="sd-l" value="${esc(s.login)}" maxlength="24" autocapitalize="off" spellcheck="false" style="width:180px"></label></div>
+    <p class="hint" style="margin:0">番号（ID）を変えると、前に印刷したログイン用紙の QR コードは使えなくなります（初期パスワードのままの生徒は、ログイン用紙を印刷し直してください）。</p>
     <p class="err"></p>
-    <div class="act"><button class="btn red left" id="sd-del">削除</button><button class="btn alt" id="sd-dis">${s.disabled?'利用を再開する':'利用を止める'}</button>${s.passkeys?'<button class="btn alt" id="sd-pk">指紋・顔認証の登録を消す</button>':''}<button class="btn alt" id="sd-pw">初期パスワードを作り直す</button><button class="btn" id="sd-save">組・番号・ID を保存</button></div>`,true);
-  $('#sd-save').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',{klass:$('#sd-k').value,num:$('#sd-n').value,login:$('#sd-l').value});toast('保存しました');close();loadStudents()});
+    <div class="act"><button class="btn red left" id="sd-del">削除</button><button class="btn alt" id="sd-dis">${s.disabled?'利用を再開する':'利用を止める'}</button>${s.passkeys?'<button class="btn alt" id="sd-pk">指紋・顔認証の登録を消す</button>':''}<button class="btn alt" id="sd-pw">初期パスワードを作り直す</button><button class="btn" id="sd-save">保存する</button></div>`,true);
+  $('#sd-save').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',s.klass?{klass:$('#sd-k').value,num:$('#sd-n').value,login:$('#sd-l').value}:{login:$('#sd-l').value});toast('保存しました');close();loadStudents()});
   $('#sd-dis').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',{disabled:!s.disabled});toast(s.disabled?'利用を再開しました':'利用を止めました（ログイン中の端末からもログアウトします）');close();loadStudents()});
   if(s.passkeys)$('#sd-pk').onclick=e=>{if(!confirm(`${s.label}の指紋・顔認証の登録を消しますか？（スマホを替えたときなど）。パスワードではログインできます。`))return;busy(e.target,async()=>{await send('students/'+id,'PATCH',{clearPasskeys:true});toast('登録を消しました');close();loadStudents()})};
   $('#sd-pw').onclick=e=>{if(!confirm(`${s.label}の初期パスワードを作り直しますか？\n今のパスワードと指紋・顔認証は使えなくなり、新しいログイン用紙の QR コードからログインし直します。`))return;busy(e.target,async()=>{const r=await send('students/'+id+'/reset','POST',{});loadStudents();pwTable([r],'初期パスワードを作り直しました')})};
