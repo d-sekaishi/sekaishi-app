@@ -148,7 +148,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 <section id="tab-students" hidden>
   <div class="panel">
     <h2>生徒アカウントを作る</h2>
-    <p class="hint">Excel に「組」と「番号」の2列を作って読み込みます（名前は入れません）。ID と初期パスワードはランダムに決めます。生徒は配布用紙の QR コードをスマホで読み取ってログインし、最初に自分のパスワードを決め、指紋・顔認証を登録します。2回目からは指紋・顔認証でログインできます。</p>
+    <p class="hint">Excel に「組」と「番号」の2列を作って読み込みます（名前は入れません）。ID と初期パスワードはランダムに決めます。生徒はログイン用紙の QR コードをスマホで読み取ってログインし、最初に自分のパスワードを決め、指紋・顔認証を登録します。2回目からは指紋・顔認証でログインできます。</p>
     <div class="bar-row">
       <label class="btn" for="st-file" tabindex="0" id="st-file-l">Excel ファイルを選ぶ</label>
       <input type="file" id="st-file" accept=".xlsx,.csv" hidden>
@@ -164,12 +164,12 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   </div>
   <div class="panel">
     <h2>生徒の一覧</h2>
-    <p class="hint">チェックを入れた生徒の配布用紙を、まとめて印刷できます。初期パスワードは作った直後にしか表示できないので、あとで印刷するときは初期パスワードを作り直します。</p>
+    <p class="hint">チェックを入れた生徒のログイン用紙を、まとめて印刷できます。初期パスワードは作った直後にしか表示できないので、あとで印刷するときは初期パスワードを作り直します。</p>
     <div class="bar-row" style="margin:6px 0 10px">
       <select id="st-k" aria-label="組で絞り込み"><option value="">すべての組</option></select>
       <input type="search" id="st-q" placeholder="ID・組で絞り込み">
       <span class="muted" id="st-n"></span>
-      <button class="btn" id="st-print" style="margin-left:auto" disabled>選んだ生徒の配布用紙を印刷</button>
+      <button class="btn" id="st-print" style="margin-left:auto" disabled>選んだ生徒のログイン用紙を印刷</button>
     </div>
     <div class="scroll"><table class="t"><thead><tr><th class="ck"><input type="checkbox" id="st-all" aria-label="表示中の生徒をすべて選ぶ"></th><th>組</th><th class="num">番号</th><th>ID</th><th>状態</th><th>最後に使った日</th><th class="num">7日の解答</th><th class="num">全解答</th><th class="num">正解率</th><th class="num">まだ覚えていない</th></tr></thead><tbody id="st-list"></tbody></table></div>
   </div>
@@ -234,25 +234,27 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 <script src="/admin/qr.js"></script>
 <script src="/admin/xlsx.js"></script>
 <style>
-/* 配布用紙（A4 縦に 2列×3段 = 6人分）。印刷するときだけ表示する */
-@page{size:A4 portrait;margin:10mm}
+/* ログイン用紙（1人に A4 縦 1枚）。印刷するときだけ表示する */
+@page{size:A4 portrait;margin:15mm}
 @media print{
   body.printing>*:not(#sheets){display:none!important}
   body.printing #sheets{display:block}
-  .sheet{display:grid;grid-template-columns:repeat(2,95mm);grid-auto-rows:91mm;break-after:page;page-break-after:always}
-  .sheet:last-child{break-after:auto;page-break-after:auto}
-  .slip{box-sizing:border-box;border:.3mm dashed #888;padding:5mm 5.5mm;display:grid;grid-template-columns:32mm 1fr;grid-template-rows:auto auto auto 1fr;gap:2mm 4mm;font:9.5pt/1.45 "Zen Kaku Gothic New",system-ui,sans-serif;color:#000;overflow:hidden}
-  .slip .hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;border-bottom:.3mm solid #000;padding-bottom:1mm}
-  .slip .hd b{font-size:15pt}
-  .slip .hd span{font-size:7.5pt}
-  .slip .qr svg{width:32mm;height:32mm;display:block}
-  .slip .qr small{display:block;text-align:center;font-size:7pt}
-  .slip ol{margin:0;padding-left:4.5mm}
-  .slip li{margin:0 0 1.5mm}
-  .slip .cred{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:0 3mm;align-items:baseline;font-size:8.5pt;line-height:1.35}
-  .slip .cred code{font:700 14pt/1.35 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
-  .slip .cred .u{font-size:7pt;word-break:break-all}
-  .slip .ft{grid-column:1/-1;font-size:7.5pt;line-height:1.45;align-self:end}
+  .slip{box-sizing:border-box;height:266mm;display:flex;flex-direction:column;gap:7mm;font:12pt/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;color:#000;break-after:page;page-break-after:always;overflow:hidden}
+  .slip:last-child{break-after:auto;page-break-after:auto}
+  .slip .app{margin:0;font-size:12pt;text-align:center;letter-spacing:.1em}
+  .slip h1{margin:0;color:#000;font:700 22pt/1.3 "Zen Kaku Gothic New",system-ui,sans-serif;text-align:center;line-height:1.3}
+  .slip .seat{color:#000;margin:0;padding:4mm 0;border-top:.6mm solid #000;border-bottom:.6mm solid #000;text-align:center;font-size:30pt;font-weight:700;letter-spacing:.08em}
+  .slip .qr{align-self:center;text-align:center}
+  .slip .qr svg{width:72mm;height:72mm;display:block;margin:0 auto}
+  .slip .qr p{margin:1mm 0 0;font-size:11pt;font-weight:700}
+  .slip ol{margin:0;padding-left:8mm;font-size:13pt}
+  .slip li{margin:0 0 2.5mm}
+  .slip .cred{border:.4mm solid #000;border-radius:3mm;padding:4mm 6mm;display:grid;grid-template-columns:auto 1fr;gap:1.5mm 6mm;align-items:baseline}
+  .slip .cred span{font-size:11pt}
+  .slip .cred code{font:700 20pt/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em}
+  .slip .cred .u{font-size:11pt;word-break:break-all}
+  .slip .ft{margin-top:auto;font-size:10.5pt;line-height:1.6;border-top:.3mm dashed #666;padding-top:3mm}
+  .slip .ft p{margin:0 0 1mm}
 }
 </style>
 <script>
@@ -338,7 +340,7 @@ function drawStudents(){
   const rows=shown();
   $('#st-n').textContent=`${rows.length}人`+(SEL.size?`（${SEL.size}人を選択中）`:'');
   $('#st-print').disabled=!SEL.size;
-  $('#st-print').textContent=SEL.size?`選んだ${SEL.size}人の配布用紙を印刷`:'選んだ生徒の配布用紙を印刷';
+  $('#st-print').textContent=SEL.size?`選んだ${SEL.size}人のログイン用紙を印刷`:'選んだ生徒のログイン用紙を印刷';
   const all=$('#st-all');all.checked=rows.length>0&&rows.every(s=>SEL.has(s.id));all.indeterminate=!all.checked&&rows.some(s=>SEL.has(s.id));
   $('#st-list').innerHTML=rows.length?rows.map(s=>`<tr class="click" data-st="${s.id}" tabindex="0"><td class="ck"><input type="checkbox" data-ck="${s.id}"${SEL.has(s.id)?' checked':''} aria-label="${esc(s.label)}を選ぶ"></td><td>${esc(s.klass||s.name)}</td><td class="num">${s.num??''}</td><td class="pw">${esc(s.login)}</td><td>${stState(s)}</td><td>${day(s.last_seen)}</td><td class="num">${s.n7}</td><td class="num">${s.n}</td><td class="num">${pct(s.ok,s.n)}</td><td class="num">${s.wrong}</td></tr>`).join('')
     :`<tr><td colspan="10" class="empty">${STU.length?'見つかりませんでした':'まだ生徒アカウントがありません。上の欄から作れます。'}</td></tr>`;
@@ -430,9 +432,9 @@ $('#st-tpl').onclick=()=>dl(XLSX.write([['組','番号'],['3年1組',1],['3年1�
 const loginUrl=x=>`${location.origin}/#i=${encodeURIComponent(x.login)}&p=${encodeURIComponent(x.password)}`;
 function pwTable(list,title){
   list=list.slice().sort(byseat);
-  open(`<h2>${esc(title)}</h2><p class="hint" style="margin:0"><b>初期パスワードはこの画面を閉じると二度と表示できません。</b>先に配布用紙を印刷するか、Excel で保存してください。なくしたときは、一覧で生徒を選んで「配布用紙を印刷」すると初期パスワードを作り直せます。</p>
+  open(`<h2>${esc(title)}</h2><p class="hint" style="margin:0"><b>初期パスワードはこの画面を閉じると二度と表示できません。</b>先にログイン用紙を印刷するか、Excel で保存してください。なくしたときは、一覧で生徒を選んで「ログイン用紙を印刷」すると初期パスワードを作り直せます。</p>
     <div class="scroll" style="max-height:46vh"><table class="t"><thead><tr><th>組</th><th class="num">番号</th><th>ID</th><th>初期パスワード</th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(x.klass||x.label)}</td><td class="num">${x.num??''}</td><td class="pw">${esc(x.login)}</td><td class="pw">${esc(x.password)}</td></tr>`).join('')}</tbody></table></div>
-    <div class="act"><button class="btn alt" id="pw-xlsx">Excel で保存</button><button class="btn" id="pw-print">配布用紙を印刷（QR コードつき）</button><button class="btn alt" id="pw-close">閉じる</button></div>`,true);
+    <div class="act"><button class="btn alt" id="pw-xlsx">Excel で保存</button><button class="btn" id="pw-print">ログイン用紙を印刷（QR コードつき）</button><button class="btn alt" id="pw-close">閉じる</button></div>`,true);
   let kept=false;
   $('#pw-xlsx').onclick=()=>{kept=true;dl(XLSX.write([['組','番号','ID','初期パスワード','ログイン用アドレス（QR コードと同じ）'],...list.map(x=>[x.klass||x.label,x.num??'',x.login,x.password,loginUrl(x)])],'アカウント',[14,8,12,16,70]),`生徒アカウント_${today()}.xlsx`)};
   $('#pw-print').onclick=()=>{kept=true;printSlips(list)};
@@ -440,13 +442,13 @@ function pwTable(list,title){
 }
 function printSlips(list){
   const url=location.origin+'/';
-  const slip=x=>`<div class="slip"><div class="hd"><b>${esc(x.klass||x.label)} ${x.num!=null?esc(x.num)+'番':''}</b><span>世界史 年号ゴロ道場　ログインのお知らせ</span></div>
-    <div class="qr">${QR.svg(loginUrl(x),2)}<small>スマホのカメラで読み取る</small></div>
-    <ol><li>スマホのカメラで<b>左の QR コード</b>を読み取る</li><li>自分だけの<b>新しいパスワード</b>を決める（8文字以上）</li><li><b>「指紋・顔認証を登録」</b>を押す（次からは、これだけでログインできます）</li></ol>
+  const slip=x=>`<div class="slip"><p class="app">世界史 年号ゴロ道場</p><h1>ログインのお知らせ</h1>
+    <p class="seat">${esc(x.klass||x.label)}${x.num!=null?'　'+esc(x.num)+'番':''}</p>
+    <div class="qr">${QR.svg(loginUrl(x),2)}<p>スマホのカメラで読み取ってください</p></div>
+    <ol><li>スマホのカメラで<b>上の QR コード</b>を読み取り、出てきたページを開く</li><li>自分だけの<b>新しいパスワード</b>を決める（8文字以上）</li><li><b>「指紋・顔認証を登録」</b>を押す（次からは、指紋・顔認証だけでログインできます）</li></ol>
     <div class="cred"><span>ID</span><code>${esc(x.login)}</code><span>初期パスワード</span><code>${esc(x.password)}</code><span>アドレス</span><span class="u">${esc(url)}</span></div>
-    <div class="ft">QR コードが読めないときは、アドレスを開いて ID と初期パスワードを入れてください。<b>この紙は人に見せないこと。</b>最初のログインのあと、初期パスワードは使えなくなります。</div></div>`;
-  let h='';
-  for(let i=0;i<list.length;i+=6)h+=`<div class="sheet">${list.slice(i,i+6).map(slip).join('')}</div>`;
+    <div class="ft"><p>QR コードが読めないときは、上のアドレスを開いて ID と初期パスワードを入れてください。</p><p><b>この紙は人に見せないでください。</b>最初のログインで新しいパスワードを決めると、この紙の初期パスワードと QR コードは使えなくなります。</p></div></div>`;
+  const h=list.map(slip).join('');
   $('#sheets').innerHTML=h;
   document.body.classList.add('printing');
   const done=()=>{document.body.classList.remove('printing');$('#sheets').innerHTML='';removeEventListener('afterprint',done)};
@@ -455,7 +457,7 @@ function printSlips(list){
 }
 $('#st-print').onclick=e=>{
   const ids=[...SEL],list=STU.filter(s=>SEL.has(s.id)),used=list.filter(s=>!s.must_change).length;
-  if(!confirm(`${ids.length}人の初期パスワードを作り直して、配布用紙を印刷します。\n\n・今のパスワードと、登録した指紋・顔認証は使えなくなります${used?`（もう使い始めている生徒が ${used}人います）`:''}。\n・生徒はもう一度、用紙の QR コードからログインし直します。\n・これまでの解答の記録は消えません。\n\nよろしいですか？`))return;
+  if(!confirm(`${ids.length}人の初期パスワードを作り直して、ログイン用紙を印刷します。\n\n・今のパスワードと、登録した指紋・顔認証は使えなくなります${used?`（もう使い始めている生徒が ${used}人います）`:''}。\n・生徒はもう一度、用紙の QR コードからログインし直します。\n・これまでの解答の記録は消えません。\n\nよろしいですか？`))return;
   const b=e.target;b.disabled=true;
   (async()=>{
     const out=[];
@@ -480,7 +482,7 @@ async function studentDetail(id){
   $('#sd-save').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',{klass:$('#sd-k').value,num:$('#sd-n').value});toast('保存しました');close();loadStudents()});
   $('#sd-dis').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',{disabled:!s.disabled});toast(s.disabled?'利用を再開しました':'利用を止めました（ログイン中の端末からもログアウトします）');close();loadStudents()});
   if(s.passkeys)$('#sd-pk').onclick=e=>{if(!confirm(`${s.label}の指紋・顔認証の登録を消しますか？（スマホを替えたときなど）。パスワードではログインできます。`))return;busy(e.target,async()=>{await send('students/'+id,'PATCH',{clearPasskeys:true});toast('登録を消しました');close();loadStudents()})};
-  $('#sd-pw').onclick=e=>{if(!confirm(`${s.label}の初期パスワードを作り直しますか？\n今のパスワードと指紋・顔認証は使えなくなり、新しい配布用紙の QR コードからログインし直します。`))return;busy(e.target,async()=>{const r=await send('students/'+id+'/reset','POST',{});loadStudents();pwTable([r],'初期パスワードを作り直しました')})};
+  $('#sd-pw').onclick=e=>{if(!confirm(`${s.label}の初期パスワードを作り直しますか？\n今のパスワードと指紋・顔認証は使えなくなり、新しいログイン用紙の QR コードからログインし直します。`))return;busy(e.target,async()=>{const r=await send('students/'+id+'/reset','POST',{});loadStudents();pwTable([r],'初期パスワードを作り直しました')})};
   $('#sd-del').onclick=e=>{if(!confirm(`${s.label}のアカウントと、これまでの記録をすべて削除します。元に戻せません。よろしいですか？`))return;busy(e.target,async()=>{await send('students/'+id,'DELETE');toast('削除しました');close();loadStudents()})};
 }
 $('#st-list').addEventListener('click',e=>{
