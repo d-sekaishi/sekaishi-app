@@ -270,6 +270,8 @@ body:not(.pre) .motto{display:none}
 .miss li{padding:10px 0;border-bottom:1px solid var(--rule)}
 .miss .y{font-weight:700;white-space:nowrap;margin-right:8px}
 @media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr);gap:8px}.opt{min-height:54px}.card{min-height:0;margin-top:40px;padding-top:24px}.ask{margin-left:30px}.big{margin-bottom:18px}.prog{margin-top:0}.fb .act .btn,.res-act .btn{flex:1 1 auto}}
+/* 背の低いスマホ（iPhone SE など）では、「1 / 10問」とカードのあいだを詰めて、始めたときに答えるボタンまで画面に入るようにする。リングも小さくする */
+@media(max-width:600px) and (max-height:640px){.prog{min-height:32px}.card{margin-top:30px;padding-top:20px}.ring{left:18px;top:-26px;width:36px;height:56px}.act{gap:8px}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalk" filterUnits="userSpaceOnUse" x="-5" y="-5" width="50" height="50"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
 <div class="prog"><span id="pt"></span><span class="score"><span class="tally" id="tally" aria-hidden="true"></span><span id="ps"></span></span></div>
@@ -1490,7 +1492,7 @@ function settle(){
   else if(want==='start'){ // 始めたとき：いちばん上の「世界史 年号ゴロ道場」から見せる。答えるボタンまで入らない小さな画面では、入るところまで（「1 / 10問」が隠れない範囲で）下へ送る
     const need=st.mode==='card'?$('#card .act'):$('#scheck')||[...document.querySelectorAll('#card .opt')].pop();
     let y=0;
-    if(need){const b=need.getBoundingClientRect().bottom+scrollY+12,p=$('.prog').getBoundingClientRect().top+scrollY-8;y=Math.max(0,Math.min(b-innerHeight,p))}
+    if(need){const b=need.getBoundingClientRect().bottom+scrollY+8,p=$('.prog').getBoundingClientRect().top+scrollY-4;y=Math.max(0,Math.min(b-innerHeight,p))}
     scrollTo({top:y,behavior:smooth()});
   }
   else if(want==='top'){const t=$('.prog').getBoundingClientRect().top;if(t<0||t>innerHeight*.4)$('.prog').scrollIntoView({block:'start',behavior:smooth()})}
