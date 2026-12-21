@@ -3,8 +3,8 @@
 const enc = new TextEncoder();
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const b64url = buf => b64(buf).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const unb64url = s => unb64(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
+export const b64url = buf => b64(buf).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const unb64url = s => unb64(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
 
 // ---------- パスワード ----------
 const ITER = 100000; // Workers の PBKDF2 の上限
@@ -14,9 +14,11 @@ async function pbkdf2(password, salt, iter) {
   return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256);
 }
 
-export async function hashPassword(password) {
+// 初期パスワードは一度きり（最初のログインで生徒が変える）で、まとめて何百人分も作るので、回数を少なくする
+export const INITIAL_ITER = 1000;
+export async function hashPassword(password, iter = ITER) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  return `pbkdf2$${ITER}$${b64(salt)}$${b64(await pbkdf2(password, salt, ITER))}`;
+  return `pbkdf2$${iter}$${b64(salt)}$${b64(await pbkdf2(password, salt, iter))}`;
 }
 
 const DUMMY = 'pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
@@ -36,12 +38,15 @@ export function newPassword(n = 8) {
   const r = crypto.getRandomValues(new Uint8Array(n));
   return Array.from(r, x => ALPHA[x % ALPHA.length]).join('');
 }
+// ランダムな生徒 ID（英字で始まる6文字。例：k7m2pa）
+const LETTERS = 'abcdefghijkmnpqrstuvwxyz';
+export const newLogin = () => LETTERS[crypto.getRandomValues(new Uint8Array(1))[0] % LETTERS.length] + newPassword(5);
 
 // ---------- 生徒のセッション ----------
 export const SESSION_COOKIE = 'goro_sid';
 const SESSION_DAYS = 60;
 
-const sha256 = async s => b64url(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+export const sha256 = async s => b64url(await crypto.subtle.digest('SHA-256', enc.encode(s)));
 
 export async function createSession(db, studentId) {
   const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
@@ -64,7 +69,7 @@ export async function currentStudent(req, db) {
   const t = cookie(req, SESSION_COOKIE);
   if (!t) return null;
   return db.prepare(
-    `SELECT s.id, s.login, s.name, s.welcome FROM sessions x JOIN students s ON s.id=x.student_id
+    `SELECT s.id, s.login, s.name, s.klass, s.num, s.must_change, s.welcome FROM sessions x JOIN students s ON s.id=x.student_id
      WHERE x.token=? AND x.expires_at>? AND s.disabled=0`
   ).bind(await sha256(t), Date.now()).first();
 }

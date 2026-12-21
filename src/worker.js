@@ -2,9 +2,10 @@
 // 画面（public/ の静的ファイル）はそのまま配り、/api/* と /admin* だけをここで受け持つ。
 import { ensureDb, getSettings, bumpDataVer, keyOf, ERAS, REGIONS } from './db.js';
 import {
-  hashPassword, verifyPassword, newPassword, createSession, clearCookie,
+  hashPassword, verifyPassword, newPassword, newLogin, INITIAL_ITER, createSession, clearCookie,
   currentStudent, endSession, checkAdmin, adminMode, adminLogin, adminLogout,
 } from './auth.js';
+import { registerOptions, registerVerify, loginOptions, loginVerify, PasskeyError } from './passkey.js';
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
@@ -62,6 +63,8 @@ export default {
           return html(a.error === 'login' ? DENIED_PAGE : a.error === 'short' ? SHORT_PAGE : SETUP_PAGE, a.error === 'login' ? 403 : 503);
         }
         if (!isApi) {
+          // 管理者画面の道具（QR コード・Excel）は、ログインした人にだけ配る
+          if (/^\/admin\/[a-z0-9-]+\.js$/.test(p)) return env.ASSETS.fetch(req);
           if (p !== '/admin/') return Response.redirect(new URL('/admin/', url), 302);
           const r = await env.ASSETS.fetch(new Request(new URL('/admin/', url), req));
           const h = new Headers(r.headers);
@@ -76,6 +79,7 @@ export default {
       return env.ASSETS.fetch(req);
     } catch (e) {
       if (e instanceof HttpError) return fail(e.status, e.message);
+      if (e instanceof PasskeyError) return fail(400, e.message);
       console.error(e);
       return fail(500, 'サーバーでエラーが起きました');
     }
@@ -83,6 +87,9 @@ export default {
 };
 
 // ================= 生徒側 =================
+// 生徒の呼び名。名前は持たず「組・番号」で呼ぶ（前の版で作ったアカウントは名前のまま）
+const labelOf = s => (s.klass ? `${s.klass} ${s.num ?? ''}番` : s.name) || s.login;
+const meOf = me => ({ name: labelOf(me), login: me.login, mustChange: !!me.must_change });
 let cache = { ver: '', goro: null, timeline: null };
 
 async function content(db, ver) {
@@ -103,13 +110,16 @@ async function studentApi(req, env, path) {
     const s = await getSettings(db);
     const me = await currentStudent(req, db);
     if (s.loginRequired && !me) return json({ loginRequired: true, notice: s.notice }, 401);
+    // 初期パスワードのままの生徒には、先にパスワードを決めてもらう
+    if (me && me.must_change) return json({ mustChange: true, notice: s.notice, me: meOf(me) }, 403);
     const c = await content(db, s.dataVer);
     let wrong = null;
     if (me) {
       wrong = (await db.prepare(`SELECT goro_id FROM wrong WHERE student_id=?`).bind(me.id).all()).results.map(r => r.goro_id);
       await db.prepare(`UPDATE students SET last_seen=? WHERE id=?`).bind(Date.now(), me.id).run();
     }
-    return json({ loginRequired: s.loginRequired, notice: s.notice, me: me && { name: me.name, login: me.login, welcome: !!me.welcome }, wrong, goro: c.goro, timeline: c.timeline });
+    const passkeys = me ? await db.prepare(`SELECT COUNT(*) n FROM passkeys WHERE student_id=?`).bind(me.id).first('n') : 0;
+    return json({ loginRequired: s.loginRequired, notice: s.notice, me: me && { ...meOf(me), passkeys, welcome: !!me.welcome }, wrong, goro: c.goro, timeline: c.timeline });
   }
 
   if (path === 'login' && m === 'POST') {
@@ -132,6 +142,14 @@ async function studentApi(req, env, path) {
     return json({ ok: true }, 200, { 'set-cookie': await createSession(db, s.id) });
   }
 
+  // 指紋・顔認証でログイン
+  if (path === 'passkey/login-options' && m === 'POST') return json(await loginOptions(req, db));
+  if (path === 'passkey/login' && m === 'POST') {
+    const sid = await loginVerify(req, db, await body(req));
+    await db.prepare(`UPDATE students SET fails=0, locked_until=0, last_seen=? WHERE id=?`).bind(Date.now(), sid).run();
+    return json({ ok: true }, 200, { 'set-cookie': await createSession(db, sid) });
+  }
+
   if (path === 'logout' && m === 'POST') {
     await endSession(req, db);
     return json({ ok: true }, 200, { 'set-cookie': clearCookie });
@@ -140,6 +158,31 @@ async function studentApi(req, env, path) {
   // ここから先はログインしている生徒だけ
   const me = await currentStudent(req, db);
   if (!me) return fail(401, 'ログインしてください');
+
+  // パスワードを変える（初回は今のパスワードを聞かない。ログインしたばかりなので）
+  if (path === 'password' && m === 'POST') {
+    const b = await body(req);
+    const next = String(b.password || '');
+    if (next.length < 8) bad('パスワードは8文字以上にしてください');
+    if (next.length > 64) bad('パスワードは64文字までにしてください');
+    if (next.toLowerCase().includes(me.login.toLowerCase())) bad('ID と同じ文字をパスワードに入れないでください');
+    const cur = await db.prepare(`SELECT pass FROM students WHERE id=?`).bind(me.id).first('pass');
+    if (!me.must_change && !(await verifyPassword(String(b.current || ''), cur))) bad('今のパスワードがちがいます');
+    if (await verifyPassword(next, cur)) bad('先生から受け取ったパスワードとはちがうものにしてください');
+    await db.batch([
+      db.prepare(`UPDATE students SET pass=?, must_change=0, fails=0, locked_until=0 WHERE id=?`).bind(await hashPassword(next), me.id),
+      db.prepare(`DELETE FROM sessions WHERE student_id=?`).bind(me.id),
+    ]);
+    return json({ ok: true }, 200, { 'set-cookie': await createSession(db, me.id) });
+  }
+  if (me.must_change) return fail(403, '先にパスワードを決めてください');
+
+  // 指紋・顔認証を登録する
+  if (path === 'passkey/register-options' && m === 'POST') return json(await registerOptions(req, db, { ...me, label: labelOf(me) }));
+  if (path === 'passkey/register' && m === 'POST') {
+    await registerVerify(req, db, me, await body(req));
+    return json({ ok: true });
+  }
 
   if (path === 'answers' && m === 'POST') {
     const b = await body(req);
@@ -172,7 +215,29 @@ async function studentApi(req, env, path) {
 }
 
 // ================= 管理者側 =================
-const LOGIN_RE = /^[a-z0-9][a-z0-9_-]{1,23}$/i;
+const MAX_BATCH = 100; // 一度のリクエストで作る・作り直す人数（画面からは100人ずつに分けて送る）
+const toHalf = v => String(v ?? '').replace(/[０-９Ａ-Ｚａ-ｚ－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\s+/g, ' ').trim();
+function seatInput(r) {
+  const klass = toHalf(r.klass);
+  if (!klass) bad('組が空いている行があります');
+  if (klass.length > 20) bad(`組「${klass}」が長すぎます（20文字まで）`);
+  const num = Number(toHalf(r.num).replace(/番$/, ''));
+  if (!Number.isInteger(num) || num < 1 || num > 999) bad(`${klass} の番号「${r.num ?? ''}」は 1〜999 の数にしてください`);
+  return { klass, num };
+}
+async function resetStudents(db, ids) {
+  const rows = (await db.prepare(`SELECT id,login,name,klass,num FROM students WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results;
+  const out = [], st = [];
+  for (const s of rows) {
+    const password = newPassword();
+    st.push(db.prepare(`UPDATE students SET pass=?, must_change=1, fails=0, locked_until=0 WHERE id=?`).bind(await hashPassword(password, INITIAL_ITER), s.id));
+    st.push(db.prepare(`DELETE FROM sessions WHERE student_id=?`).bind(s.id));
+    st.push(db.prepare(`DELETE FROM passkeys WHERE student_id=?`).bind(s.id));
+    out.push({ id: s.id, login: s.login, klass: s.klass, num: s.num, label: labelOf(s), password });
+  }
+  if (st.length) await db.batch(st);
+  return out.sort((a, b) => a.klass.localeCompare(b.klass, 'ja') || (a.num ?? 0) - (b.num ?? 0) || a.login.localeCompare(b.login));
+}
 const Y_RE = /^前?\d{1,4}頃?$/;
 const str = (v, max, name) => {
   const s = String(v ?? '').trim();
@@ -225,8 +290,7 @@ function chapterInput(b) {
 async function adminApi(req, env, path, email) {
   const db = env.DB, m = req.method;
   const seg = path.split('/');
-  const id = seg[1] !== undefined ? Number(seg[1]) : null;
-  if (id !== null && !Number.isInteger(id)) return fail(404, 'not found');
+  const id = /^\d{1,12}$/.test(seg[1] || "") ? Number(seg[1]) : null;
   const now = Date.now();
 
   if (path === 'me') return json({ email, mode: adminMode(env), eras: ERAS, regions: REGIONS });
@@ -263,50 +327,61 @@ async function adminApi(req, env, path, email) {
   if (path === 'students' && m === 'GET') {
     const d7 = now - 7 * 864e5;
     const { results } = await db.prepare(
-      `SELECT s.id, s.login, s.name, s.disabled, s.created_at, s.last_seen,
+      `SELECT s.id, s.login, s.name, s.klass, s.num, s.must_change, s.disabled, s.created_at, s.last_seen,
+        (SELECT COUNT(*) FROM passkeys p WHERE p.student_id=s.id) passkeys,
         (SELECT COUNT(*) FROM answers a WHERE a.student_id=s.id) n,
         (SELECT COALESCE(SUM(ok),0) FROM answers a WHERE a.student_id=s.id) ok,
         (SELECT COUNT(*) FROM answers a WHERE a.student_id=s.id AND a.at>?) n7,
         (SELECT COUNT(*) FROM wrong w WHERE w.student_id=s.id) wrong
-       FROM students s ORDER BY s.login`
+       FROM students s ORDER BY s.klass, s.num, s.login`
     ).bind(d7).all();
-    return json({ students: results });
+    return json({ students: results.map(r => ({ ...r, label: labelOf(r) })) });
   }
 
+  // まとめて作る。ID とパスワードはランダムに決め、作った直後にだけ返す
   if (path === 'students' && m === 'POST') {
     const b = await body(req);
     const rows = Array.isArray(b.rows) ? b.rows : [];
-    if (!rows.length) bad('名前を1人以上入れてください');
-    if (rows.length > 200) bad('一度に作れるのは200人までです');
-    const existing = new Set((await db.prepare(`SELECT lower(login) l FROM students`).all()).results.map(r => r.l));
-    let seq = 1;
-    const nextId = () => { let l; do l = 's' + String(seq++).padStart(3, '0'); while (existing.has(l)); return l; };
+    if (!rows.length) bad('組と番号を1人以上入れてください');
+    if (rows.length > MAX_BATCH) bad(`一度に送れるのは${MAX_BATCH}人までです`);
+    const all = (await db.prepare(`SELECT lower(login) l, klass, num FROM students`).all()).results;
+    const logins = new Set(all.map(r => r.l));
+    const seats = new Set(all.filter(r => r.klass).map(r => r.klass + '|' + r.num));
     const plan = rows.map(r => {
-      const name = str(r.name, 40, '名前');
-      let login = String(r.login || '').trim();
-      if (login) {
-        if (!LOGIN_RE.test(login)) bad(`ID「${login}」は英数字・-・_ の2〜24文字にしてください`);
-        if (existing.has(login.toLowerCase())) bad(`ID「${login}」はもう使われています`);
-      } else login = nextId();
-      existing.add(login.toLowerCase());
-      return { login, name, password: newPassword() };
+      const { klass, num } = seatInput(r);
+      const k = klass + '|' + num;
+      if (seats.has(k)) bad(`${klass} ${num}番はもうあります（同じ組・番号は作れません）`);
+      seats.add(k);
+      let login;
+      do login = newLogin(); while (logins.has(login));
+      logins.add(login);
+      return { klass, num, login, password: newPassword() };
     });
     const st = [];
-    for (const x of plan) st.push(db.prepare(`INSERT INTO students(login,name,pass,created_at) VALUES(?,?,?,?)`).bind(x.login, x.name, await hashPassword(x.password), now));
+    for (const x of plan) {
+      st.push(db.prepare(`INSERT INTO students(login,name,klass,num,pass,must_change,created_at) VALUES(?,?,?,?,?,1,?)`)
+        .bind(x.login, labelOf(x), x.klass, x.num, await hashPassword(x.password, INITIAL_ITER), now));
+    }
     await db.batch(st);
-    return json({ created: plan });
+    return json({ created: plan.map(x => ({ ...x, label: labelOf(x) })) });
+  }
+
+  // 選んだ生徒の初期パスワードを作り直す（配布用紙を印刷し直すとき）。指紋・顔認証の登録も消える
+  if (path === 'students/reset' && m === 'POST') {
+    const b = await body(req);
+    const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).filter(Number.isInteger))];
+    if (!ids.length) bad('生徒を選んでください');
+    if (ids.length > MAX_BATCH) bad(`一度に送れるのは${MAX_BATCH}人までです`);
+    return json({ reset: await resetStudents(db, ids) });
   }
 
   if (seg[0] === 'students' && id !== null) {
-    const s = await db.prepare(`SELECT id,login,name,disabled,created_at,last_seen FROM students WHERE id=?`).bind(id).first();
+    const s = await db.prepare(`SELECT id,login,name,klass,num,must_change,disabled,created_at,last_seen,(SELECT COUNT(*) FROM passkeys p WHERE p.student_id=students.id) passkeys FROM students WHERE id=?`).bind(id).first();
     if (!s) return fail(404, 'その生徒は見つかりません');
+    s.label = labelOf(s);
     if (seg[2] === 'reset' && m === 'POST') {
-      const password = newPassword();
-      await db.batch([
-        db.prepare(`UPDATE students SET pass=?, fails=0, locked_until=0 WHERE id=?`).bind(await hashPassword(password), id),
-        db.prepare(`DELETE FROM sessions WHERE student_id=?`).bind(id),
-      ]);
-      return json({ login: s.login, name: s.name, password });
+      const [r] = await resetStudents(db, [id]);
+      return json(r);
     }
     if (m === 'GET') {
       const d30 = now - 30 * 864e5;
@@ -321,15 +396,21 @@ async function adminApi(req, env, path, email) {
     }
     if (m === 'PATCH') {
       const b = await body(req);
-      const name = b.name !== undefined ? str(b.name, 40, '名前') : s.name;
+      let { klass, num, name } = s;
+      if (b.klass !== undefined || b.num !== undefined) {
+        ({ klass, num } = seatInput({ klass: b.klass ?? s.klass, num: b.num ?? s.num }));
+        if ((klass !== s.klass || num !== s.num) && await db.prepare(`SELECT 1 FROM students WHERE klass=? AND num=? AND id<>?`).bind(klass, num, id).first()) bad(`${klass} ${num}番はもうあります`);
+        name = labelOf({ klass, num });
+      }
       const disabled = b.disabled !== undefined ? (b.disabled ? 1 : 0) : s.disabled;
-      const st = [db.prepare(`UPDATE students SET name=?, disabled=? WHERE id=?`).bind(name, disabled, id)];
+      const st = [db.prepare(`UPDATE students SET name=?, klass=?, num=?, disabled=? WHERE id=?`).bind(name, klass, num, disabled, id)];
       if (disabled) st.push(db.prepare(`DELETE FROM sessions WHERE student_id=?`).bind(id));
+      if (b.clearPasskeys) st.push(db.prepare(`DELETE FROM passkeys WHERE student_id=?`).bind(id));
       await db.batch(st);
       return json({ ok: true });
     }
     if (m === 'DELETE') {
-      await db.batch(['sessions', 'answers', 'wrong'].map(t => db.prepare(`DELETE FROM ${t} WHERE student_id=?`).bind(id))
+      await db.batch(['sessions', 'answers', 'wrong', 'passkeys'].map(t => db.prepare(`DELETE FROM ${t} WHERE student_id=?`).bind(id))
         .concat(db.prepare(`DELETE FROM students WHERE id=?`).bind(id)));
       return json({ ok: true });
     }

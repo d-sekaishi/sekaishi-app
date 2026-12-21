@@ -18,8 +18,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `src/worker.js`：`/api/*`（生徒用）と `/admin*`（管理者用）だけを受け持つ。それ以外は `env.ASSETS` で `public/` をそのまま配る（`wrangler.jsonc` の `run_worker_first`）。書き込み系のリクエストには `x-goro: 1` ヘッダーを必須にしている（CSRF 対策）。
 - `src/db.js`：表の定義（`CREATE TABLE IF NOT EXISTS`）と初期データ投入。マイグレーションのコマンドは使わず、Worker が isolate ごとに一度 `ensureDb()` で表を作る。表を変えるときはここに追記し、既存の本番データを壊さない形（`ALTER TABLE` を冪等に）にする。`ERAS`・`REGIONS` もここにある（クライアントの `ERAS`・`REG` と揃える）。
 - `src/seed-data.js`：最初の1回だけ入れる初期データ（ゴロ500個・年表10章）。`settings.seeded` があれば二度と入れない。本番のデータはもう D1 が正なので、ここを直しても本番には反映されない。
+- `src/passkey.js`：指紋・顔認証（WebAuthn のパスキー）の登録とログインの確認。CBOR と署名の確認も自前（ES256・RS256）。乱数は `challenges` 表に入れて一度きりで消す。rpId はリクエストのホスト名。
 - `src/auth.js`：生徒のパスワード（PBKDF2）とセッション（HttpOnly クッキー、トークンは SHA-256 で保存）、管理者の認証。`ACCESS_TEAM_DOMAIN`・`ACCESS_AUD` があれば Cloudflare Access の JWT を検証し（静的アセットつき Worker では `ctx.access` が渡らないので自分で検証）、なければシークレット `ADMIN_PASSWORD`（10文字以上）でのログイン（`/admin/login`、`admin_sessions` 表、Path=/admin のクッキー）。どちらもなければ誰も入れない。
 - `public/index.html`：生徒用アプリ。起動時に `/api/data` からゴロ・年表・お知らせ・ログイン状態を読む（ログイン必須で未ログインなら 401 → ログイン画面）。データ以外のロジックは1つの `(async()=>{ … })()` の中。
+- `public/admin/qr.js`・`public/admin/xlsx.js`：QR コード（SVG）と Excel（.xlsx の読み書き）を作る自前の道具。`/admin/*.js` は管理者のログインを確かめてから配る。
 - `public/admin/index.html`：管理者画面（利用状況・生徒アカウント・ゴロ・年表・お知らせ/設定のタブ）。`/admin/api/*` を呼ぶ。
 
 ## データの決まり
@@ -30,3 +32,5 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 管理者がデータを変えると `settings.data_ver` が上がり、Worker の中のキャッシュ（`content()`）が読み直される。
 - 地域タグの CSS クラス `.r0〜.r8` は `REG` の中での順番で決まる。地域を足したり並べ替えたりするときは、クライアントの `REG`、`src/db.js` の `REGIONS`、CSS をそろえて直す。
 - 個数（ゴロ一覧の「〇個」）は `DATA.length` から出すので、手で書かない。
+- 生徒アカウント（`students` 表）は名前を持たず `klass`（組）・`num`（番号）で呼ぶ（`labelOf`）。ID はランダム、初期パスワードは `must_change=1` で、最初のログインで生徒が変えるまで `/api/data` は 403 `{mustChange}` を返す。初期パスワードは何百人分もまとめて作るので PBKDF2 の回数を少なくしている（`INITIAL_ITER`）。作成・作り直しは1リクエスト100人まで（画面が分けて送る）。
+- ログイン用紙の QR コードは `https://<ホスト>/#i=ID&p=初期パスワード`。生徒用ページが読んだらすぐ URL から消す。
