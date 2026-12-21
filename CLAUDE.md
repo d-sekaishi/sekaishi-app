@@ -32,5 +32,5 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 管理者がデータを変えると `settings.data_ver` が上がり、Worker の中のキャッシュ（`content()`）が読み直される。
 - 地域タグの CSS クラス `.r0〜.r8` は `REG` の中での順番で決まる。地域を足したり並べ替えたりするときは、クライアントの `REG`、`src/db.js` の `REGIONS`、CSS をそろえて直す。
 - 個数（ゴロ一覧の「〇個」）は `DATA.length` から出すので、手で書かない。
-- 生徒アカウント（`students` 表）は名前を持たず `klass`（組）・`num`（番号）で呼ぶ（`labelOf`）。ID はランダム、初期パスワードは `must_change=1` で、最初のログインで生徒が変えるまで `/api/data` は 403 `{mustChange}` を返す。初期パスワードは何百人分もまとめて作るので PBKDF2 の回数を少なくしている（`INITIAL_ITER`）。作成・作り直しは1リクエスト100人まで（画面が分けて送る）。
+- 生徒アカウント（`students` 表）は名前を持たず `klass`（組）・`num`（番号）で呼ぶ（`labelOf`）。ID は先生が Excel の「ID」列で決める（空ならランダム。英数字と - _ . の2〜24文字、`LOGIN_RE`）、初期パスワードは `must_change=1` で、最初のログインで生徒が変えるまで `/api/data` は 403 `{mustChange}` を返す。初期パスワードは何百人分もまとめて作るので PBKDF2 の回数を少なくしている（`INITIAL_ITER`）。作成・作り直しは1リクエスト100人まで（画面が分けて送る）。
 - ログイン用紙の QR コードは `https://<ホスト>/#i=ID&p=初期パスワード`。生徒用ページが読んだらすぐ URL から消す。

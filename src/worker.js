@@ -217,6 +217,14 @@ async function studentApi(req, env, path) {
 // ================= 管理者側 =================
 const MAX_BATCH = 100; // 一度のリクエストで作る・作り直す人数（画面からは100人ずつに分けて送る）
 const toHalf = v => String(v ?? '').replace(/[０-９Ａ-Ｚａ-ｚ－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\s+/g, ' ').trim();
+// 先生が決める ID：英数字と - _ . の2〜24文字（大文字・小文字は区別しない）
+const LOGIN_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{1,23}$/;
+function loginInput(v) {
+  const login = toHalf(v).replace(/\s/g, '');
+  if (!login) return '';
+  if (!LOGIN_RE.test(login)) bad(`ID「${login}」は英数字（と - _ .）の2〜24文字にしてください`);
+  return login;
+}
 function seatInput(r) {
   const klass = toHalf(r.klass);
   if (!klass) bad('組が空いている行があります');
@@ -352,9 +360,11 @@ async function adminApi(req, env, path, email) {
       const k = klass + '|' + num;
       if (seats.has(k)) bad(`${klass} ${num}番はもうあります（同じ組・番号は作れません）`);
       seats.add(k);
-      let login;
-      do login = newLogin(); while (logins.has(login));
-      logins.add(login);
+      let login = loginInput(r.login);
+      if (login) {
+        if (logins.has(login.toLowerCase())) bad(`ID「${login}」はもう使われています（${klass} ${num}番）`);
+      } else do login = newLogin(); while (logins.has(login));
+      logins.add(login.toLowerCase());
       return { klass, num, login, password: newPassword() };
     });
     const st = [];
@@ -396,14 +406,18 @@ async function adminApi(req, env, path, email) {
     }
     if (m === 'PATCH') {
       const b = await body(req);
-      let { klass, num, name } = s;
+      let { klass, num, name, login } = s;
+      if (b.login !== undefined) {
+        login = loginInput(b.login) || bad('ID を入れてください');
+        if (login.toLowerCase() !== s.login.toLowerCase() && await db.prepare(`SELECT 1 FROM students WHERE login=? AND id<>?`).bind(login, id).first()) bad(`ID「${login}」はもう使われています`);
+      }
       if (b.klass !== undefined || b.num !== undefined) {
         ({ klass, num } = seatInput({ klass: b.klass ?? s.klass, num: b.num ?? s.num }));
         if ((klass !== s.klass || num !== s.num) && await db.prepare(`SELECT 1 FROM students WHERE klass=? AND num=? AND id<>?`).bind(klass, num, id).first()) bad(`${klass} ${num}番はもうあります`);
         name = labelOf({ klass, num });
       }
       const disabled = b.disabled !== undefined ? (b.disabled ? 1 : 0) : s.disabled;
-      const st = [db.prepare(`UPDATE students SET name=?, klass=?, num=?, disabled=? WHERE id=?`).bind(name, klass, num, disabled, id)];
+      const st = [db.prepare(`UPDATE students SET login=?, name=?, klass=?, num=?, disabled=? WHERE id=?`).bind(login, name, klass, num, disabled, id)];
       if (disabled) st.push(db.prepare(`DELETE FROM sessions WHERE student_id=?`).bind(id));
       if (b.clearPasskeys) st.push(db.prepare(`DELETE FROM passkeys WHERE student_id=?`).bind(id));
       await db.batch(st);

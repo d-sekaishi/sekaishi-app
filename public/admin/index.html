@@ -151,7 +151,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 <section id="tab-students" hidden>
   <div class="panel">
     <h2>生徒アカウントを作る</h2>
-    <p class="hint">Excel に「組」と「番号」の2列を作って読み込みます（名前は入れません）。ID と初期パスワードはランダムに決めます。生徒はログイン用紙の QR コードをスマホで読み取ってログインし、最初に自分のパスワードを決め、指紋・顔認証を登録します。2回目からは指紋・顔認証でログインできます。</p>
+    <p class="hint">Excel に「組」「番号」「ID」の列を作って読み込みます（名前は入れません）。ID は先生が決めたものを使います（英数字と - _ . の2〜24文字）。ID の欄が空いている生徒は、ID を自動で決めます。初期パスワードはランダムに決めます。生徒はログイン用紙の QR コードをスマホで読み取ってログインし、最初に自分のパスワードを決め、指紋・顔認証を登録します。2回目からは指紋・顔認証でログインできます。</p>
     <div class="drop" id="st-drop">
       <p class="drop-t">ここに Excel ファイルをドラッグ＆ドロップ</p>
       <p class="muted" style="margin:0 0 10px">または</p>
@@ -365,19 +365,21 @@ $('#st-all').addEventListener('change',e=>{for(const s of shown())e.target.check
 const half=v=>String(v??'').replace(/[０-９Ａ-Ｚａ-ｚ－]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xfee0)).replace(/\s+/g,' ').trim();
 function parseSeats(rows){
   rows=rows.map(r=>(r||[]).map(half));
-  let h=-1,cg=-1,ck=-1,cn=-1;
+  let h=-1,cg=-1,ck=-1,cn=-1,ci=-1;
   for(let i=0;i<Math.min(rows.length,10)&&h<0;i++){
     const r=rows[i];
     const k=r.findIndex(c=>/組|クラス|class/i.test(c)&&!/番/.test(c)),n=r.findIndex(c=>/番号|出席|^番$|^no\.?$/i.test(c));
-    if(k>=0&&n>=0){h=i;ck=k;cn=n;cg=r.findIndex(c=>/学年/.test(c))}
+    if(k>=0&&n>=0){h=i;ck=k;cn=n;cg=r.findIndex(c=>/学年/.test(c));ci=r.findIndex(c=>/^(ログイン)?(ID|ＩＤ|id)$|ユーザー?ID|アカウント/i.test(c))}
   }
   const out=[];
   if(h<0){
     const first=rows.find(r=>r.filter(Boolean).length>=2);
     if(!first)return {seats:[],msg:'「組」と「番号」の列が見つかりませんでした'};
     const filled=first.filter(Boolean);
-    if(filled.length>=3&&/^\d+$/.test(filled[0])&&/^\d+$/.test(filled[2])){cg=first.indexOf(filled[0]);ck=first.indexOf(filled[1],cg+1);cn=first.indexOf(filled[2],ck+1)}
-    else{ck=first.indexOf(filled[0]);cn=first.indexOf(filled[1],ck+1)}
+    // 見出しがないとき：「学年・組・番号（・ID）」か「組・番号（・ID）」の順とみなす
+    const at=(v,from)=>first.indexOf(v,from);
+    if(filled.length>=3&&/^\d+$/.test(filled[0])&&/^\d+$/.test(filled[2])){cg=at(filled[0]);ck=at(filled[1],cg+1);cn=at(filled[2],ck+1);if(filled[3])ci=at(filled[3],cn+1)}
+    else{ck=at(filled[0]);cn=at(filled[1],ck+1);if(filled[2])ci=at(filled[2],cn+1)}
   }
   rows.slice(h+1).forEach((r,i)=>{
     const g=cg>=0?r[cg]||'':'',k=r[ck]||'',n=r[cn]||'';
@@ -385,17 +387,21 @@ function parseSeats(rows){
     let klass=k;
     if(/^\d+$/.test(k))klass=k+'組';
     if(g)klass=(/年$/.test(g)?g:g+'年')+klass;
-    out.push({row:h+2+i,klass,num:n.replace(/番$/,'')});
+    out.push({row:h+2+i,klass,num:n.replace(/番$/,''),login:ci>=0?(r[ci]||'').replace(/\s/g,''):''});
   });
   return {seats:out};
 }
+const LOGIN_RE=/^[A-Za-z0-9][A-Za-z0-9_.-]{1,23}$/;
 function checkSeats(seats){
   const have=new Set(STU.filter(s=>s.klass).map(s=>s.klass+'|'+s.num)),seen=new Set();
+  const ids=new Set(STU.map(s=>s.login.toLowerCase())),seenId=new Set();
   for(const x of seats){
-    const k=x.klass+'|'+Number(x.num);
-    x.err=!x.klass?'組がありません':!/^\d{1,3}$/.test(x.num)||+x.num<1?'番号が数ではありません':x.klass.length>20?'組が長すぎます':seen.has(k)?'同じ組・番号が上にもあります':'';
+    const k=x.klass+'|'+Number(x.num),l=x.login.toLowerCase();
+    x.err=!x.klass?'組がありません':!/^\d{1,3}$/.test(x.num)||+x.num<1?'番号が数ではありません':x.klass.length>20?'組が長すぎます':seen.has(k)?'同じ組・番号が上にもあります'
+      :x.login&&!LOGIN_RE.test(x.login)?'ID は英数字（と - _ .）の2〜24文字にしてください':x.login&&seenId.has(l)?'同じ ID が上にもあります':'';
     x.dup=!x.err&&have.has(k);
-    seen.add(k);
+    if(!x.err&&!x.dup&&x.login&&ids.has(l))x.err='この ID はもう使われています';
+    seen.add(k);if(x.login)seenId.add(l);
   }
   return seats;
 }
@@ -405,7 +411,7 @@ function previewSeats(res,from){
   const seats=checkSeats(res.seats),bad=seats.filter(x=>x.err),dup=seats.filter(x=>x.dup),ok=seats.filter(x=>!x.err&&!x.dup);
   box.innerHTML=`<h3>読み込んだ内容（${esc(from)}）</h3>
     <p class="hint" style="margin:0 0 8px">${seats.length}行のうち、新しく作るのは <b>${ok.length}人</b>${dup.length?`。もうアカウントがある ${dup.length}人は作りません`:''}${bad.length?`。<span class="prev-bad">直す必要がある行が ${bad.length}行あります</span>`:''}</p>
-    <div class="scroll" style="max-height:300px"><table class="t"><thead><tr><th class="num">行</th><th>組</th><th class="num">番号</th><th></th></tr></thead><tbody>${seats.map(x=>`<tr><td class="num muted">${x.row}</td><td>${esc(x.klass)}</td><td class="num">${esc(x.num)}</td><td>${x.err?`<span class="prev-bad">${esc(x.err)}</span>`:x.dup?'<span class="muted">もうあります</span>':'<span class="tag">新しく作る</span>'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="scroll" style="max-height:300px"><table class="t"><thead><tr><th class="num">行</th><th>組</th><th class="num">番号</th><th>ID</th><th></th></tr></thead><tbody>${seats.map(x=>`<tr><td class="num muted">${x.row}</td><td>${esc(x.klass)}</td><td class="num">${esc(x.num)}</td><td class="pw">${x.login?esc(x.login):'<span class="muted" style="font:inherit">（自動）</span>'}</td><td>${x.err?`<span class="prev-bad">${esc(x.err)}</span>`:x.dup?'<span class="muted">もうあります</span>':'<span class="tag">新しく作る</span>'}</td></tr>`).join('')}</tbody></table></div>
     <div class="bar-row" style="margin-top:10px"><button class="btn" id="mk-st"${ok.length&&!bad.length?'':' disabled'}>${ok.length}人分のアカウントを作る</button><button class="btn alt" id="mk-cancel">やめる</button><span class="err" id="mk-err">${bad.length?'Excel を直してから、もう一度読み込んでください':''}</span></div>`;
   $('#mk-cancel').onclick=()=>{box.innerHTML='';$('#st-file').value='';$('#st-file-n').textContent=''};
   $('#mk-st').onclick=()=>createSeats(ok);
@@ -416,7 +422,7 @@ async function createSeats(list){
   try{
     for(let i=0;i<list.length;i+=100){
       b.textContent=`作っています…（${Math.min(i+100,list.length)}/${list.length}人）`;
-      made.push(...(await send('students','POST',{rows:list.slice(i,i+100).map(x=>({klass:x.klass,num:+x.num}))})).created);
+      made.push(...(await send('students','POST',{rows:list.slice(i,i+100).map(x=>({klass:x.klass,num:+x.num,login:x.login}))})).created);
     }
     $('#st-prev').innerHTML='';$('#st-file').value='';$('#st-file-n').textContent='';$('#new-st').value='';
   }catch(e){
@@ -449,7 +455,7 @@ $('#st-paste').onclick=()=>{
 };
 const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 const today=()=>{const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`};
-$('#st-tpl').onclick=()=>dl(XLSX.write([['組','番号'],['3年1組',1],['3年1組',2],['3年2組',1]],'生徒',[14,8]),'生徒アカウントのひな形.xlsx');
+$('#st-tpl').onclick=()=>dl(XLSX.write([['組','番号','ID'],['3年1組',1,'26a0101'],['3年1組',2,'26a0102'],['3年2組',1,'26a0201']],'生徒',[14,8,16]),'生徒アカウントのひな形.xlsx');
 
 /* 作ったアカウント（初期パスワード）の一覧：印刷・Excel */
 const loginUrl=x=>`${location.origin}/#i=${encodeURIComponent(x.login)}&p=${encodeURIComponent(x.password)}`;
@@ -499,10 +505,11 @@ async function studentDetail(id){
     ${d.weak.length?`<div><h3 style="margin:4px 0">よくまちがえる問題</h3><div class="scroll" style="max-height:220px"><table class="t"><tbody>${d.weak.map(w=>`<tr><td>${esc(w.y)}年</td><td>${esc(w.ev)}</td><td class="num">${w.n-w.ok}回まちがい / ${w.n}回</td></tr>`).join('')}</tbody></table></div></div>`:''}
     ${d.wrong.length?`<details><summary>「まだ覚えていない」リスト（${d.wrong.length}問）</summary><ul>${d.wrong.map(w=>`<li>${esc(w.y)}年 ${esc(w.ev)}</li>`).join('')}</ul></details>`:''}
     ${d.modes.length?`<details><summary>モードごとの解答数</summary><table class="t"><tbody>${d.modes.map(m=>`<tr><td>${esc(MODE[m.mode]||m.mode)}</td><td class="num">${m.n}問</td><td class="num">${pct(m.ok,m.n)}</td></tr>`).join('')}</tbody></table></details>`:''}
-    <div class="bar-row"><label class="f">組<input id="sd-k" value="${esc(s.klass||'')}" maxlength="20" placeholder="3年1組"></label><label class="f">番号<input id="sd-n" value="${s.num??''}" inputmode="numeric" maxlength="3" style="width:90px"></label></div>
+    <div class="bar-row"><label class="f">組<input id="sd-k" value="${esc(s.klass||'')}" maxlength="20" placeholder="3年1組"></label><label class="f">番号<input id="sd-n" value="${s.num??''}" inputmode="numeric" maxlength="3" style="width:90px"></label><label class="f">ID<input id="sd-l" value="${esc(s.login)}" maxlength="24" autocapitalize="off" spellcheck="false" style="width:180px"></label></div>
+    <p class="hint" style="margin:0">ID を変えると、前に印刷したログイン用紙の QR コードは使えなくなります（初期パスワードのままの生徒は、ログイン用紙を印刷し直してください）。</p>
     <p class="err"></p>
-    <div class="act"><button class="btn red left" id="sd-del">削除</button><button class="btn alt" id="sd-dis">${s.disabled?'利用を再開する':'利用を止める'}</button>${s.passkeys?'<button class="btn alt" id="sd-pk">指紋・顔認証の登録を消す</button>':''}<button class="btn alt" id="sd-pw">初期パスワードを作り直す</button><button class="btn" id="sd-save">組・番号を保存</button></div>`,true);
-  $('#sd-save').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',{klass:$('#sd-k').value,num:$('#sd-n').value});toast('保存しました');close();loadStudents()});
+    <div class="act"><button class="btn red left" id="sd-del">削除</button><button class="btn alt" id="sd-dis">${s.disabled?'利用を再開する':'利用を止める'}</button>${s.passkeys?'<button class="btn alt" id="sd-pk">指紋・顔認証の登録を消す</button>':''}<button class="btn alt" id="sd-pw">初期パスワードを作り直す</button><button class="btn" id="sd-save">組・番号・ID を保存</button></div>`,true);
+  $('#sd-save').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',{klass:$('#sd-k').value,num:$('#sd-n').value,login:$('#sd-l').value});toast('保存しました');close();loadStudents()});
   $('#sd-dis').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',{disabled:!s.disabled});toast(s.disabled?'利用を再開しました':'利用を止めました（ログイン中の端末からもログアウトします）');close();loadStudents()});
   if(s.passkeys)$('#sd-pk').onclick=e=>{if(!confirm(`${s.label}の指紋・顔認証の登録を消しますか？（スマホを替えたときなど）。パスワードではログインできます。`))return;busy(e.target,async()=>{await send('students/'+id,'PATCH',{clearPasskeys:true});toast('登録を消しました');close();loadStudents()})};
   $('#sd-pw').onclick=e=>{if(!confirm(`${s.label}の初期パスワードを作り直しますか？\n今のパスワードと指紋・顔認証は使えなくなり、新しいログイン用紙の QR コードからログインし直します。`))return;busy(e.target,async()=>{const r=await send('students/'+id+'/reset','POST',{});loadStudents();pwTable([r],'初期パスワードを作り直しました')})};
