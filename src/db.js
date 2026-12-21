@@ -32,11 +32,6 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS answers_at ON answers(at)`,
   `CREATE TABLE IF NOT EXISTS admin_sessions(token TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS wrong(student_id INTEGER NOT NULL, goro_id INTEGER NOT NULL, PRIMARY KEY(student_id, goro_id))`,
-  // 指紋・顔認証（パスキー）。id は認証器が決める ID（base64url）、jwk は公開鍵
-  `CREATE TABLE IF NOT EXISTS passkeys(id TEXT PRIMARY KEY, student_id INTEGER NOT NULL, jwk TEXT NOT NULL, alg INTEGER NOT NULL, sign_count INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, last_used INTEGER)`,
-  `CREATE INDEX IF NOT EXISTS passkeys_student ON passkeys(student_id)`,
-  // パスキーの登録・ログインのときに一度だけ使う乱数
-  `CREATE TABLE IF NOT EXISTS challenges(challenge TEXT PRIMARY KEY, kind TEXT NOT NULL, student_id INTEGER, expires_at INTEGER NOT NULL)`,
 ];
 
 // あとから足した列。古いデータベースにもない列だけを足す（何度動いても同じ結果になる）

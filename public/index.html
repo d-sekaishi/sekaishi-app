@@ -680,19 +680,14 @@ html:has(.tld[open]){overflow:hidden}
 .lgd .lgin{position:relative;padding:28px 24px 22px}
 .lgd h2{margin:0 0 6px;font:600 24px/1.3 "Klee One",serif}
 .lgd p.ask{margin:0 0 16px}
-.pkl{display:grid;gap:8px;max-width:360px;margin:0 0 18px}
-.pkl .btn{justify-self:start;min-height:52px;font-size:17px}
-.pkl .or{margin:4px 0 0;padding-top:14px;border-top:1.5px dashed color-mix(in srgb,currentColor 30%,transparent);font-size:14px}
 .lf .sub{margin:0;font-size:14.5px;color:var(--ink)}
-.row2{display:flex;flex-wrap:wrap;gap:10px}
-.goro-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:92vw;background:#1d1b16;color:#fff;padding:10px 18px;border-radius:22px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.35);z-index:50}
 .lgd .x{position:absolute;top:10px;right:10px;min-height:44px;padding:6px 14px;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);background:transparent;color:var(--ink);font-weight:700}
 </style>
 <dialog class="lgd" id="lgd" aria-labelledby="lgd-h"><div class="lgin"><button class="x" id="close-lg" type="button">閉じる</button><h2 id="lgd-h">ログイン</h2><div id="lgd-f"></div></div></dialog>
 <script>
 /* 生徒のログイン。ログインすると、解いた結果が先生の管理画面に記録される。
-   1回目：配られた紙の QR コード（または ID と初期パスワード）→ 自分のパスワードを決める → 指紋・顔認証を登録
-   2回目から：指紋・顔認証でログイン */
+   1回目：配られた紙の QR コード（または ID と初期パスワード）→ 自分のパスワードを決める（この端末に保存できる）
+   2回目から：保存した ID とパスワードでログイン */
 const goroPost=async(p,data)=>{
   const r=await fetch('/api/'+p,{method:'POST',credentials:'same-origin',headers:{'x-goro':'1','content-type':'application/json'},body:JSON.stringify(data||{})});
   const j=await r.json().catch(()=>({}));
@@ -700,23 +695,15 @@ const goroPost=async(p,data)=>{
   return j;
 };
 const NET='通信できませんでした。電波のよいところでもう一度ためしてください';
-const b2u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const u2b=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
-const pkOK=!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
-const pkPlatform=async()=>{try{return pkOK&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){return false}};
-const pkErr=e=>e&&e.name==='NotAllowedError'?'取り消されたか、時間が切れました。もう一度ためしてください':e&&e.name==='InvalidStateError'?'この端末はもう登録してあります':e&&e.status?e.message:e&&e.name?'この端末では指紋・顔認証が使えませんでした':NET;
-async function goroPasskeyLogin(){
-  const o=await goroPost('passkey/login-options');
-  const c=await navigator.credentials.get({publicKey:{challenge:u2b(o.challenge),rpId:o.rpId,userVerification:o.userVerification,timeout:o.timeout,allowCredentials:[]}});
-  await goroPost('passkey/login',{id:c.id,clientDataJSON:b2u(c.response.clientDataJSON),authenticatorData:b2u(c.response.authenticatorData),signature:b2u(c.response.signature)});
-}
-async function goroPasskeyRegister(){
-  const o=await goroPost('passkey/register-options');
-  const c=await navigator.credentials.create({publicKey:{...o,challenge:u2b(o.challenge),user:{...o.user,id:u2b(o.user.id)},excludeCredentials:o.excludeCredentials.map(x=>({...x,id:u2b(x.id)}))}});
-  await goroPost('passkey/register',{id:c.id,clientDataJSON:b2u(c.response.clientDataJSON),attestationObject:b2u(c.response.attestationObject)});
+// ID とパスワードをこの端末（localStorage とブラウザのパスワード保存）に覚えておく。rem が false なら消す
+async function goroRemember(id,pw,rem){
+  try{if(rem){localStorage.setItem('goro-login-id',id);localStorage.setItem('goro-login-pw',pw)}
+    else{localStorage.removeItem('goro-login-id');localStorage.removeItem('goro-login-pw')}}catch(e){}
+  if(rem&&window.PasswordCredential&&navigator.credentials){
+    try{await Promise.race([navigator.credentials.store(new PasswordCredential({id,password:pw})),new Promise(r=>setTimeout(r,4000))])}catch(e){}}
 }
 function goroLoginForm(box,pre){
-  box.innerHTML=(pkOK?'<div class="pkl"><button class="btn" type="button">指紋・顔認証でログイン</button><p class="lerr" role="alert"></p><p class="or">はじめての人・登録していない人は、配られた紙の QR コードを読み取るか、ID とパスワードを入れてください。</p></div>':'')+'<form class="lf"><label>ID<input name="login" autocomplete="username" autocapitalize="off" spellcheck="false" required></label><label>パスワード<input name="password" type="password" autocomplete="current-password" required></label><label class="lrem"><input type="checkbox" name="rem" checked>この端末に ID とパスワードを保存する</label><p class="lhint">チェックを入れたままログインすると、次から ID とパスワードが最初から入っています。家族などと使う端末では、チェックを外してください。</p><p class="lerr" role="alert"></p><button class="btn">ログイン</button></form>';
+  box.innerHTML='<form class="lf"><label>ID<input name="login" autocomplete="username" autocapitalize="off" spellcheck="false" required></label><label>パスワード<input name="password" type="password" autocomplete="current-password" required></label><label class="lrem"><input type="checkbox" name="rem" checked>この端末に ID とパスワードを保存する</label><p class="lhint">チェックを入れたままログインすると、次から ID とパスワードが最初から入っています。家族などと使う端末では、チェックを外してください。</p><p class="lerr" role="alert"></p><button class="btn">ログイン</button></form>';
   const f=box.querySelector('form'),err=f.querySelector('.lerr'),btn=f.querySelector('button');
   // チェックが入っていれば、ID とパスワードをこの端末（localStorage）に覚えておき、次から入れておく
   let sv=null,sp=null;try{sv=localStorage.getItem('goro-login-id');sp=localStorage.getItem('goro-login-pw')}catch(e){}
@@ -724,17 +711,11 @@ function goroLoginForm(box,pre){
   if(window.PasswordCredential&&navigator.credentials)navigator.credentials.get({password:true,mediation:'silent'}).then(c=>{
     if(c&&c.password&&!f.password.value){f.login.value=c.id;f.password.value=c.password}}).catch(()=>{});
   if(pre){f.login.value=pre.login||'';f.password.value='';err.textContent=pre.error||''}
-  const pk=box.querySelector('.pkl');
-  if(pk){const b=pk.querySelector('button'),pe=pk.querySelector('.lerr');b.onclick=async()=>{pe.textContent='';b.disabled=true;try{await goroPasskeyLogin();location.reload();return}catch(e){pe.textContent=pkErr(e)}b.disabled=false}}
   f.addEventListener('submit',async e=>{
     e.preventDefault();err.textContent='';btn.disabled=true;
     try{
       await goroPost('login',{login:f.login.value.trim(),password:f.password.value});
-      const id=f.login.value.trim();
-      try{if(f.rem.checked){localStorage.setItem('goro-login-id',id);localStorage.setItem('goro-login-pw',f.password.value)}
-        else{localStorage.removeItem('goro-login-id');localStorage.removeItem('goro-login-pw')}}catch(e){}
-      if(f.rem.checked&&window.PasswordCredential&&navigator.credentials){
-        try{await Promise.race([navigator.credentials.store(new PasswordCredential({id,password:f.password.value})),new Promise(r=>setTimeout(r,4000))])}catch(e){}}
+      await goroRemember(f.login.value.trim(),f.password.value,f.rem.checked);
       location.reload();return}
     catch(e){if(e.status===401)try{localStorage.removeItem('goro-login-pw')}catch(x){}err.textContent=e.status?e.message:NET}
     btn.disabled=false;
@@ -747,7 +728,7 @@ async function goroQrLogin(){
   if(!h.get('i')||!h.get('p'))return null;
   history.replaceState(null,'',location.pathname+location.search);
   try{await goroPost('login',{login:h.get('i'),password:h.get('p')});return null}
-  catch(e){return {login:h.get('i'),error:e.status===401?'この QR コードはもう使えません（パスワードを変えたあとは使えません）。指紋・顔認証か、自分で決めたパスワードでログインしてください':e.status?e.message:NET}}
+  catch(e){return {login:h.get('i'),error:e.status===401?'この QR コードはもう使えません（パスワードを変えたあとは使えません）。自分で決めたパスワードでログインしてください':e.status?e.message:NET}}
 }
 function goroGateCard(ask,title){
   document.body.classList.remove('pre');document.body.classList.add('gate');
@@ -761,7 +742,7 @@ function showChange(a){
   goroNotice(a.notice);
   document.getElementById('privacy').textContent='ログイン中は、解いた結果と「まだ覚えていない」リストが先生の管理画面に記録されます。';
   const box=goroGateCard(`${a.me.name}さん、ようこそ`,'はじめに、自分だけのパスワードを決めてください');
-  box.innerHTML=`<form class="lf"><p class="sub">配られた紙のパスワードは、このあと使えなくなります。8文字以上で、人に知られないものにしてください。</p><input name="login" autocomplete="username" value="" hidden><label>新しいパスワード<input name="p1" type="password" autocomplete="new-password" minlength="8" maxlength="64" required></label><label>もう一度<input name="p2" type="password" autocomplete="new-password" minlength="8" maxlength="64" required></label><p class="lerr" role="alert"></p><button class="btn">このパスワードにする</button></form>`;
+  box.innerHTML=`<form class="lf"><p class="sub">配られた紙のパスワードは、このあと使えなくなります。8文字以上で、人に知られないものにしてください。</p><input name="login" autocomplete="username" value="" hidden><label>新しいパスワード<input name="p1" type="password" autocomplete="new-password" minlength="8" maxlength="64" required></label><label>もう一度<input name="p2" type="password" autocomplete="new-password" minlength="8" maxlength="64" required></label><label class="lrem"><input type="checkbox" name="rem" checked>この端末に ID とパスワードを保存する</label><p class="lhint">保存すると、次から ID とパスワードが最初から入っています。家族などと使う端末では、チェックを外してください。</p><p class="lerr" role="alert"></p><button class="btn">このパスワードにする</button></form>`;
   const f=box.querySelector('form'),err=f.querySelector('.lerr'),btn=f.querySelector('button');
   f.login.value=a.me.login;
   f.p1.focus();
@@ -769,24 +750,10 @@ function showChange(a){
     e.preventDefault();err.textContent='';
     if(f.p1.value!==f.p2.value){err.textContent='2つのパスワードがちがいます';return}
     btn.disabled=true;
-    try{await goroPost('password',{password:f.p1.value});if(await pkPlatform())showPasskeyOffer(a.me);else location.reload();return}
+    try{await goroPost('password',{password:f.p1.value});await goroRemember(a.me.login,f.p1.value,f.rem.checked);location.reload();return}
     catch(e){err.textContent=e.status?e.message:NET}
     btn.disabled=false;
   });
-}
-// 指紋・顔認証の登録をすすめる
-function showPasskeyOffer(me){
-  const box=goroGateCard('パスワードを決めました','次から指紋・顔認証でログインできるようにしますか？');
-  box.innerHTML='<div class="lf"><p class="sub">このスマホの指紋・顔認証（または画面ロックの番号）でログインできるようになります。指紋や顔のデータは、学校には送られません。</p><p class="lerr" role="alert"></p><div class="row2"><button class="btn" type="button" id="pk-yes">登録する</button><button class="btn alt" type="button" id="pk-no">あとで</button></div></div>';
-  const y=document.getElementById('pk-yes'),err=box.querySelector('.lerr');
-  y.focus();
-  y.onclick=async()=>{err.textContent='';y.disabled=true;try{await goroPasskeyRegister();sessionStorage.setItem('goro-pk-done','1');location.reload();return}catch(e){err.textContent=pkErr(e)}y.disabled=false};
-  document.getElementById('pk-no').onclick=()=>location.reload();
-}
-function goroToast(m){
-  let t=document.querySelector('.goro-toast');
-  if(!t){t=document.createElement('div');t.className='goro-toast';t.setAttribute('role','status');document.body.append(t)}
-  t.textContent=m;t.hidden=false;clearTimeout(goroToast.t);goroToast.t=setTimeout(()=>t.hidden=true,3200);
 }
 function goroNotice(t){
   const n=document.getElementById('notice');
@@ -795,8 +762,8 @@ function goroNotice(t){
 function showGate(a,pre){
   goroNotice(a.notice);
   document.getElementById('privacy').textContent='ログインすると、解いた結果と「まだ覚えていない」リストが先生の管理画面に記録されます。';
-  const f=goroLoginForm(goroGateCard('ログイン',pkOK?'指紋・顔認証か、ID とパスワードでログインしてください':'先生から受け取った ID とパスワードを入れてください'),pre);
-  if(!pkOK||pre)(f.password.value?f.querySelector('button'):f.login.value?f.password:f.login).focus();
+  const f=goroLoginForm(goroGateCard('ログイン','ID とパスワードを入れてください'),pre);
+  (f.password.value?f.querySelector('button'):f.login.value?f.password:f.login).focus();
 }
 function showAcct(a){
   goroNotice(a.notice);
@@ -807,19 +774,12 @@ function showAcct(a){
     const out=document.createElement('button');out.type='button';out.textContent='ログアウト';
     out.onclick=async()=>{try{await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'x-goro':'1'}})}catch(e){}location.reload()};
     el.append(who);
-    if(!a.me.passkeys)pkPlatform().then(ok=>{
-      if(!ok)return;
-      const reg=document.createElement('button');reg.type='button';reg.textContent='指紋・顔認証を登録';
-      reg.onclick=async()=>{reg.disabled=true;try{await goroPasskeyRegister();reg.remove();goroToast('登録しました。次から指紋・顔認証でログインできます')}catch(e){goroToast(pkErr(e));reg.disabled=false}};
-      el.insertBefore(reg,out);
-    });
     el.append(out);
-    if(sessionStorage.getItem('goro-pk-done')){sessionStorage.removeItem('goro-pk-done');setTimeout(()=>goroToast('登録しました。次から指紋・顔認証でログインできます'),300)}
     document.getElementById('privacy').textContent='ログイン中は、解いた結果と「まだ覚えていない」リストが先生の管理画面に記録されます。';
   }else{
     el.innerHTML='<button type="button" id="open-lg">生徒アカウントでログイン</button>';
     const d=document.getElementById('lgd');
-    el.querySelector('button').onclick=()=>{const f=goroLoginForm(document.getElementById('lgd-f'));d.showModal();(pkOK?d.querySelector('.pkl button'):f.password.value?f.querySelector('button'):f.login.value?f.password:f.login).focus()};
+    el.querySelector('button').onclick=()=>{const f=goroLoginForm(document.getElementById('lgd-f'));d.showModal();(f.password.value?f.querySelector('button'):f.login.value?f.password:f.login).focus()};
     document.getElementById('close-lg').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
   }

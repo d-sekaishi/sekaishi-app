@@ -18,7 +18,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `src/worker.js`：`/api/*`（生徒用）と `/admin*`（管理者用）だけを受け持つ。それ以外は `env.ASSETS` で `public/` をそのまま配る（`wrangler.jsonc` の `run_worker_first`）。書き込み系のリクエストには `x-goro: 1` ヘッダーを必須にしている（CSRF 対策）。
 - `src/db.js`：表の定義（`CREATE TABLE IF NOT EXISTS`）と初期データ投入。マイグレーションのコマンドは使わず、Worker が isolate ごとに一度 `ensureDb()` で表を作る。表を変えるときはここに追記し、既存の本番データを壊さない形（`ALTER TABLE` を冪等に）にする。`ERAS`・`REGIONS` もここにある（クライアントの `ERAS`・`REG` と揃える）。
 - `src/seed-data.js`：最初の1回だけ入れる初期データ（ゴロ500個・年表10章）。`settings.seeded` があれば二度と入れない。本番のデータはもう D1 が正なので、ここを直しても本番には反映されない。
-- `src/passkey.js`：指紋・顔認証（WebAuthn のパスキー）の登録とログインの確認。CBOR と署名の確認も自前（ES256・RS256）。乱数は `challenges` 表に入れて一度きりで消す。rpId はリクエストのホスト名。
 - `src/auth.js`：生徒のパスワード（PBKDF2）とセッション（HttpOnly クッキー、トークンは SHA-256 で保存）、管理者の認証。`ACCESS_TEAM_DOMAIN`・`ACCESS_AUD` があれば Cloudflare Access の JWT を検証し（静的アセットつき Worker では `ctx.access` が渡らないので自分で検証）、なければシークレット `ADMIN_PASSWORD`（10文字以上）でのログイン（`/admin/login`、`admin_sessions` 表、Path=/admin のクッキー）。どちらもなければ誰も入れない。
 - `public/index.html`：生徒用アプリ。起動時に `/api/data` からゴロ・年表・お知らせ・ログイン状態を読む（ログイン必須で未ログインなら 401 → ログイン画面）。データ以外のロジックは1つの `(async()=>{ … })()` の中。
 - `public/admin/qr.js`・`public/admin/xlsx.js`：QR コード（SVG）と Excel（.xlsx の読み書き）を作る自前の道具。`/admin/*.js` は管理者のログインを確かめてから配る。

@@ -151,7 +151,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 <section id="tab-students" hidden>
   <div class="panel">
     <h2>生徒アカウントを作る</h2>
-    <p class="hint">Excel に「番号」の列を1つ作り、生徒ごとに先生が決めた番号を書いて読み込みます（名前・組は入れません）。この番号が、そのまま生徒の ID になります（英数字と - _ . の2〜24文字。0 で始まる番号は、Excel のセルを「文字列」にしておいてください）。初期パスワードはランダムに決めます。生徒はログイン用紙の QR コードをスマホで読み取ってログインし、最初に自分のパスワードを決め、指紋・顔認証を登録します。2回目からは指紋・顔認証でログインできます。</p>
+    <p class="hint">Excel に「番号」の列を1つ作り、生徒ごとに先生が決めた番号を書いて読み込みます（名前・組は入れません）。この番号が、そのまま生徒の ID になります（英数字と - _ . の2〜24文字。0 で始まる番号は、Excel のセルを「文字列」にしておいてください）。初期パスワードはランダムに決めます。生徒はログイン用紙の QR コードをスマホで読み取ってログインし、最初に自分のパスワードを決めます。ID とパスワードはスマホに保存できるので、2回目からは入れ直さなくてもログインできます。</p>
     <div class="drop" id="st-drop">
       <p class="drop-t">ここに Excel ファイルをドラッグ＆ドロップ</p>
       <p class="muted" style="margin:0 0 10px">または</p>
@@ -253,7 +253,6 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   body.printing #sheets{display:block}
   .slip{box-sizing:border-box;height:266mm;display:flex;flex-direction:column;gap:7mm;font:12pt/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;color:#000;break-after:page;page-break-after:always;overflow:hidden}
   .slip:last-child{break-after:auto;page-break-after:auto}
-  .slip .app{margin:0;font-size:12pt;text-align:center;letter-spacing:.1em}
   .slip h1{margin:0;color:#000;font:700 22pt/1.3 "Zen Kaku Gothic New",system-ui,sans-serif;text-align:center;line-height:1.3}
   .slip .seat{color:#000;margin:0;padding:4mm 0;border-top:.6mm solid #000;border-bottom:.6mm solid #000;text-align:center;font-size:30pt;font-weight:700;letter-spacing:.08em}
   .slip .qr{align-self:center;text-align:center}
@@ -342,7 +341,7 @@ async function loadStudents(){
   $('#st-k').innerHTML='<option value="">すべての組</option>'+ks.map(k=>`<option${k===cur?' selected':''}>${esc(k)}</option>`).join('');
   drawStudents();
 }
-const stState=s=>s.disabled?'<span class="tag off">停止中</span>':s.must_change?'<span class="tag">初回ログイン前</span>':`<span class="tag">利用中</span>${s.passkeys?' <span class="tag">指紋・顔</span>':''}`;
+const stState=s=>s.disabled?'<span class="tag off">停止中</span>':s.must_change?'<span class="tag">初回ログイン前</span>':'<span class="tag">利用中</span>';
 function shown(){
   const q=$('#st-q').value.trim().toLowerCase(),k=$('#st-k').value;
   return STU.filter(s=>(!k||s.klass===k)&&(!q||(s.login+' '+s.label).toLowerCase().includes(q)));
@@ -477,10 +476,10 @@ function pwTable(list,title){
   $('#pw-close').onclick=()=>{if(kept||confirm('まだ印刷も保存もしていません。閉じると初期パスワードはもう見られません。閉じますか？'))close()};
 }
 function printSlips(list){
-  const slip=x=>`<div class="slip"><p class="app">世界史 年号ゴロ道場</p><h1>クリスマスプレゼント</h1>
+  const slip=x=>`<div class="slip"><h1>クリスマスプレゼント</h1>
     <p class="seat">${x.klass?esc(x.klass)+(x.num!=null?'　'+esc(x.num)+'番':''):'番号　'+esc(x.login)}</p>
     <div class="qr">${QR.svg(loginUrl(x),2)}<p>スマホのカメラで読み取ってください</p></div>
-    <ol><li>スマホのカメラで<b>上の QR コード</b>を読み取り、出てきたページを開く</li><li>自分だけの<b>新しいパスワード</b>を決める（8文字以上）</li><li><b>「指紋・顔認証を登録」</b>を押す（次からは、指紋・顔認証だけでログインできます）</li></ol>
+    <ol><li>スマホのカメラで<b>上の QR コード</b>を読み取り、出てきたページを開く</li><li>自分だけの<b>新しいパスワード</b>を決める（8文字以上）</li><li><b>「この端末に ID とパスワードを保存する」</b>にチェックを入れたままにする（次からは、ID とパスワードが最初から入っています）</li></ol>
     <div class="cred"><span>ID（番号）</span><code>${esc(x.login)}</code><span>初期パスワード</span><code>${esc(x.password)}</code></div>
     <div class="ft"><p>QR コードが読めないときは、先生に声をかけてください。</p><p><b>この紙は人に見せないでください。</b>最初のログインで新しいパスワードを決めると、この紙の初期パスワードと QR コードは使えなくなります。</p></div></div>`;
   const h=list.map(slip).join('');
@@ -492,7 +491,7 @@ function printSlips(list){
 }
 $('#st-print').onclick=e=>{
   const ids=[...SEL],list=STU.filter(s=>SEL.has(s.id)),used=list.filter(s=>!s.must_change).length;
-  if(!confirm(`${ids.length}人の初期パスワードを作り直して、ログイン用紙を印刷します。\n\n・今のパスワードと、登録した指紋・顔認証は使えなくなります${used?`（もう使い始めている生徒が ${used}人います）`:''}。\n・生徒はもう一度、用紙の QR コードからログインし直します。\n・これまでの解答の記録は消えません。\n\nよろしいですか？`))return;
+  if(!confirm(`${ids.length}人の初期パスワードを作り直して、ログイン用紙を印刷します。\n\n・今のパスワードは使えなくなります${used?`（もう使い始めている生徒が ${used}人います）`:''}。\n・生徒はもう一度、用紙の QR コードからログインし直します。\n・これまでの解答の記録は消えません。\n\nよろしいですか？`))return;
   const b=e.target;b.disabled=true;
   (async()=>{
     const out=[];
@@ -506,7 +505,7 @@ async function studentDetail(id){
   const d=await api('students/'+id),s=d.student;
   const n=d.modes.reduce((a,m)=>a+m.n,0),ok=d.modes.reduce((a,m)=>a+m.ok,0);
   open(`<h2>${esc(s.label)}<span class="muted" style="font-size:15px">（ID ${esc(s.login)}）</span></h2>
-    <p class="hint" style="margin:0">${s.disabled?'利用を止めています。':s.must_change?'まだ最初のログインをしていません（初期パスワードのまま）。':'自分のパスワードを決めて使っています。'}${s.passkeys?` 指紋・顔認証を ${s.passkeys}台で登録しています。`:''}</p>
+    <p class="hint" style="margin:0">${s.disabled?'利用を止めています。':s.must_change?'まだ最初のログインをしていません（初期パスワードのまま）。':'自分のパスワードを決めて使っています。'}</p>
     <div class="kpis" style="margin:0"><div class="kpi"><div class="l">全解答</div><div class="v">${n}</div><div class="s">正解率 ${pct(ok,n)}</div></div><div class="kpi"><div class="l">最後に使った日</div><div class="v" style="font-size:22px">${day(s.last_seen)}</div><div class="s">作成 ${day(s.created_at)}</div></div><div class="kpi"><div class="l">まだ覚えていない</div><div class="v">${d.wrong.length}</div><div class="s">問</div></div></div>
     ${d.weak.length?`<div><h3 style="margin:4px 0">よくまちがえる問題</h3><div class="scroll" style="max-height:220px"><table class="t"><tbody>${d.weak.map(w=>`<tr><td>${esc(w.y)}年</td><td>${esc(w.ev)}</td><td class="num">${w.n-w.ok}回まちがい / ${w.n}回</td></tr>`).join('')}</tbody></table></div></div>`:''}
     ${d.wrong.length?`<details><summary>「まだ覚えていない」リスト（${d.wrong.length}問）</summary><ul>${d.wrong.map(w=>`<li>${esc(w.y)}年 ${esc(w.ev)}</li>`).join('')}</ul></details>`:''}
@@ -514,11 +513,10 @@ async function studentDetail(id){
     <div class="bar-row">${s.klass?`<label class="f">組<input id="sd-k" value="${esc(s.klass||'')}" maxlength="20" placeholder="3年1組"></label><label class="f">番号<input id="sd-n" value="${s.num??''}" inputmode="numeric" maxlength="3" style="width:90px"></label>`:''}<label class="f">番号（ID）<input id="sd-l" value="${esc(s.login)}" maxlength="24" autocapitalize="off" spellcheck="false" style="width:180px"></label></div>
     <p class="hint" style="margin:0">番号（ID）を変えると、前に印刷したログイン用紙の QR コードは使えなくなります（初期パスワードのままの生徒は、ログイン用紙を印刷し直してください）。</p>
     <p class="err"></p>
-    <div class="act"><button class="btn red left" id="sd-del">削除</button><button class="btn alt" id="sd-dis">${s.disabled?'利用を再開する':'利用を止める'}</button>${s.passkeys?'<button class="btn alt" id="sd-pk">指紋・顔認証の登録を消す</button>':''}<button class="btn alt" id="sd-pw">初期パスワードを作り直す</button><button class="btn" id="sd-save">保存する</button></div>`,true);
+    <div class="act"><button class="btn red left" id="sd-del">削除</button><button class="btn alt" id="sd-dis">${s.disabled?'利用を再開する':'利用を止める'}</button><button class="btn alt" id="sd-pw">初期パスワードを作り直す</button><button class="btn" id="sd-save">保存する</button></div>`,true);
   $('#sd-save').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',s.klass?{klass:$('#sd-k').value,num:$('#sd-n').value,login:$('#sd-l').value}:{login:$('#sd-l').value});toast('保存しました');close();loadStudents()});
   $('#sd-dis').onclick=e=>busy(e.target,async()=>{await send('students/'+id,'PATCH',{disabled:!s.disabled});toast(s.disabled?'利用を再開しました':'利用を止めました（ログイン中の端末からもログアウトします）');close();loadStudents()});
-  if(s.passkeys)$('#sd-pk').onclick=e=>{if(!confirm(`${s.label}の指紋・顔認証の登録を消しますか？（スマホを替えたときなど）。パスワードではログインできます。`))return;busy(e.target,async()=>{await send('students/'+id,'PATCH',{clearPasskeys:true});toast('登録を消しました');close();loadStudents()})};
-  $('#sd-pw').onclick=e=>{if(!confirm(`${s.label}の初期パスワードを作り直しますか？\n今のパスワードと指紋・顔認証は使えなくなり、新しいログイン用紙の QR コードからログインし直します。`))return;busy(e.target,async()=>{const r=await send('students/'+id+'/reset','POST',{});loadStudents();pwTable([r],'初期パスワードを作り直しました')})};
+  $('#sd-pw').onclick=e=>{if(!confirm(`${s.label}の初期パスワードを作り直しますか？\n今のパスワードは使えなくなり、新しいログイン用紙の QR コードからログインし直します。`))return;busy(e.target,async()=>{const r=await send('students/'+id+'/reset','POST',{});loadStudents();pwTable([r],'初期パスワードを作り直しました')})};
   $('#sd-del').onclick=e=>{if(!confirm(`${s.label}のアカウントと、これまでの記録をすべて削除します。元に戻せません。よろしいですか？`))return;busy(e.target,async()=>{await send('students/'+id,'DELETE');toast('削除しました');close();loadStudents()})};
 }
 $('#st-list').addEventListener('click',e=>{
