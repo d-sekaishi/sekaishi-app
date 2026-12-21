@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>世界史 年号ゴロ道場</title>
-<meta name="claude:search" content="東南アジア・アフリカ・ラテンアメリカを含む世界史の年号をゴロ合わせで覚える暗記クイズアプリ。年号とゴロを眺めて覚える暗記カード（同じ頃の他地域の出来事つき）、4択クイズ、年代整序の並べ替え、同時代の出来事を選ぶクイズがあり、地域別の横並び年表も見られる。時代を絞って出題できる。黒板の上に単語カードを置いたような見た目で、間違えた問題だけを復習できる。">
+<meta name="claude:search" content="東南アジア・アフリカ・ラテンアメリカを含む世界史の年号をゴロ合わせで覚える暗記クイズアプリ。年号とゴロを眺めて覚える年号暗記カード（同じ頃の他地域の出来事つき）、4択クイズ、年代整序の並べ替え、同時代の出来事を選ぶクイズがあり、地域別の横並び年表も見られる。時代を絞って出題できる。黒板の上に単語カードを置いたような見た目で、間違えた問題だけを復習できる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +34,8 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 .brand{display:flex;align-items:center;gap:clamp(8px,1.5vw,14px)}.brand h1{margin:0;min-width:auto;line-height:0}.ttl{filter:drop-shadow(0 0 1px #f3f0e6) drop-shadow(0 0 1px #f3f0e6) drop-shadow(0 0 5px rgba(243,240,230,.45));display:block;height:clamp(40px,6.4vw,64px);width:auto;max-width:100%;object-fit:contain;object-position:left center}.logo{flex:none;width:clamp(20px,2.6vw,26px);height:auto;aspect-ratio:1;border-radius:50%;background:#fff}
 .pre #rev,.pre .prog,.pre #card,.pre details.list,.pre .note{display:none!important}
 body:not(.pre) .motto{display:none}
-.motto{display:block;width:min(80%,380px);height:auto;margin:0 auto 4px;opacity:.88}
+.motto{display:block;width:min(80%,380px);height:auto;margin:0 auto 28px;opacity:.88}
+.sethd{margin:0;font:600 16px/1.3 "Klee One",serif;color:var(--yellow)} /* モードの上の見出し「まずはここで設定」 */
 .gobtn{min-height:48px;padding:10px 28px;border-radius:24px;border:0;background:var(--yellow);color:#1d3a2f;font-weight:700;font-size:16px}
 #go-start{background:#ff8f5e;color:#1d1b16;box-shadow:inset 0 0 0 1.5px #c9582c,0 3px 0 #c9582c}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
@@ -44,6 +45,113 @@ body:not(.pre) .motto{display:none}
 .tlbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(hover:hover){.tlbtn:hover{background:color-mix(in srgb,var(--yellow) 14%,transparent)}}
 .ctl{display:grid;gap:12px;margin-bottom:28px}
+.setx{display:flex;gap:clamp(10px,3vw,28px);align-items:center}.setl{flex:0 1 auto;min-width:0;display:grid;gap:12px}
+.eg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,232px)}.eg .seg{padding-inline:4px;white-space:nowrap} /* 時代は「全部・古代・中世」「近世・近代・現代」の2行 */
+.setl .seg{white-space:nowrap}
+/* ===== 初回ログイン記念ガチャ（ゴージャス版）。既定の見た目＝演出が終わったあとの姿にしてあるので、動きを減らす設定でもカードと文字は見える ===== */
+.tld.wgd{width:min(560px,96vw);height:min(94vh,900px);overflow:hidden;color:#fff8e0;border:2px solid #e9c25a;
+  background:radial-gradient(120% 70% at 50% 0%,#3a2a7a 0%,#1d1548 45%,#0c0a24 100%);
+  box-shadow:0 0 0 4px #3b2a10,0 0 0 6px #f3d37a,0 0 60px rgba(255,214,90,.55),0 30px 80px rgba(0,0,0,.6)}
+.tld.wgd::backdrop{background:radial-gradient(circle at 50% 40%,rgba(60,40,120,.75),rgba(0,0,0,.85))}
+.tld.wgd .tlhead{position:relative;z-index:5;justify-content:flex-end;padding:10px 12px 0}
+.tld.wgd .x{white-space:nowrap;border-color:#e9c25a;color:#ffe9a8;background:rgba(0,0,0,.25)}
+.wg-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wg-rays{position:absolute;left:50%;top:46%;width:240%;aspect-ratio:1;translate:-50% -50%;opacity:.55;
+  background:repeating-conic-gradient(from 0deg,rgba(255,226,140,.28) 0 6deg,transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 0,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 0,#000 18%,transparent 62%);animation:wgspin 40s linear infinite}
+.wg-stars i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px #fff,0 0 12px #ffe58a;animation:wgtw var(--f) var(--dl) ease-in-out infinite}
+.wg-leaves b{position:absolute;top:-30px;left:var(--x);width:var(--s);height:var(--s);opacity:0;
+  background:radial-gradient(circle at 50% 100%,transparent 18%,#ffd54a 19%,#f2b316 70%,transparent 71%);clip-path:polygon(50% 100%,0 25%,20% 5%,50% 18%,80% 5%,100% 25%);
+  animation:wgleaf var(--f) var(--dl) linear infinite}
+.wg-body{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 18px 18px;text-align:center;overflow:auto}
+.wg-rib{margin:0;padding:4px 26px;font:700 13px/1.4 system-ui,sans-serif;letter-spacing:.5em;text-indent:.5em;color:#3b2405;
+  background:linear-gradient(90deg,#b8860b,#ffe9a0,#f6c445,#fff3c4,#b8860b);background-size:200% 100%;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);animation:wgsh 3s linear infinite}
+.wg-ttl{margin:0!important;font:700 clamp(24px,7.4vw,36px)/1.25 "Klee One",serif!important;white-space:nowrap;
+  background:linear-gradient(100deg,#c8901a 0%,#fff6c8 20%,#ffd24a 35%,#fff 50%,#f0b52a 65%,#fff3b8 80%,#c8901a 100%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 2px 0 #5a3a06) drop-shadow(0 0 14px rgba(255,210,90,.6));animation:wgsh 4s linear infinite}
+.wgt{margin:0;font-size:clamp(15px,4.3vw,18px);line-height:1.8;color:#fff3cf;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.wgt b{color:#ffd54a}
+.wg-stage{position:relative;width:min(64vw,300px,40vh);aspect-ratio:3/4;flex:none;margin:6px 0;perspective:1200px}
+.wg-halo{position:absolute;inset:-22%;border-radius:50%;background:conic-gradient(#ff5f6d,#ffc371,#fff36b,#6bff95,#5fd3ff,#a77bff,#ff6bd6,#ff5f6d);filter:blur(26px);opacity:.75;animation:wgspin 6s linear infinite}
+.wg-card{position:absolute;inset:0;transform-style:preserve-3d}
+.wg-back,.wg-face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden}
+.wg-back{display:grid;place-items:center;border:3px solid #f6d77a;background:radial-gradient(circle at 50% 40%,#fff4c4 0,#f3c84b 18%,#a8740f 46%,#3a2560 47%,#1c1240 100%);
+  box-shadow:inset 0 0 0 6px #1c1240,inset 0 0 0 8px #e9c25a,0 0 30px rgba(255,214,90,.7);overflow:hidden}
+.wg-back::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,240,180,.18) 0 8deg,transparent 8deg 20deg);animation:wgspin 12s linear infinite}
+.wg-back span{position:relative;font:900 clamp(56px,18vw,96px)/1 serif;color:#fffbe6;text-shadow:0 0 12px #fff,0 0 30px #ffd54a,0 4px 0 #8a5a00}
+.wg-back small{position:absolute;bottom:9%;left:0;right:0;font:700 11px/1 system-ui,sans-serif;letter-spacing:.35em;color:#ffe7a0}
+.wg-face .pc{margin:0;height:100%}.wg-face .pc.im{background:none!important;border:0!important;padding:0;box-shadow:none!important}
+.wg-face img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 14px rgba(255,230,140,.85))}
+.wg-shine{position:absolute;inset:0;border-radius:12px;overflow:hidden;pointer-events:none}
+.wg-shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:45%;left:-60%;transform:skewX(-18deg);opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.15) 20%,rgba(255,120,200,.35) 35%,rgba(255,255,150,.55) 50%,rgba(120,220,255,.35) 65%,rgba(255,255,255,.15) 80%,transparent)}
+.wg-idle .wg-card{animation:wgfloat 3s ease-in-out infinite}.wg-idle .wg-face{display:none}.wg-idle .wg-halo{opacity:.45;inset:-12%}
+.wg-go{position:relative;z-index:3;min-height:56px;padding:12px 44px;border:0;border-radius:30px;font:800 clamp(18px,5.2vw,22px)/1.2 system-ui,sans-serif;color:#3b2405;cursor:pointer;
+  background:linear-gradient(180deg,#fff6c8,#ffd54a 45%,#e7a514);box-shadow:0 0 0 3px #7a4f05,0 0 0 5px #ffe9a0,0 6px 0 #7a4f05,0 0 30px rgba(255,214,90,.85);animation:wgpulse 1.6s ease-in-out infinite}
+.wg-go:disabled{filter:grayscale(.3) brightness(.85);animation:none}
+.wg-ur{margin:0;font:900 clamp(26px,8.4vw,40px)/1.1 system-ui,sans-serif;letter-spacing:.08em;white-space:nowrap}
+.wg-ur i{display:inline-block;font-style:normal;background:linear-gradient(90deg,#ff5f6d,#ffc371,#fff36b,#6bff95,#5fd3ff,#a77bff,#ff6bd6,#ff5f6d);background-size:400% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,255,255,.7));animation:wgsh 2.5s linear infinite}
+.wg-msg{margin:0;font:800 clamp(20px,6.2vw,28px)/1.3 "Klee One",serif;white-space:nowrap;color:#fff;text-shadow:0 0 10px #ff6bd6,0 0 22px #ffd54a,0 2px 0 #5a3a06}
+.wg-note{margin:0;font-size:14px;line-height:1.7;color:#ffeec0}
+.wg-fx{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.wg-fx>*{position:absolute}
+.wf-dark{inset:0;background:#000;opacity:0}
+.wf-flash{inset:0;background:radial-gradient(circle at 50% 45%,#fff 0,#fff8d0 40%,rgba(255,240,180,.0) 75%);opacity:0}
+.wf-ring{left:50%;top:44%;width:40px;height:40px;margin:-20px;border-radius:50%;border:6px solid #fff3b0;box-shadow:0 0 30px #ffd54a,inset 0 0 20px #ffd54a;opacity:0}
+.wf-burst{left:50%;top:44%;width:260%;aspect-ratio:1;translate:-50% -50%;opacity:0;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,95,109,.55) 0 4deg,transparent 4deg 10deg,rgba(255,243,107,.55) 10deg 14deg,transparent 14deg 20deg,rgba(95,211,255,.55) 20deg 24deg,transparent 24deg 30deg,rgba(167,123,255,.55) 30deg 34deg,transparent 34deg 40deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%)}
+.wf-in,.wf-sp{left:50%;top:44%;width:0;height:0}
+.wf-in i,.wf-sp i,.wf-fw i{position:absolute;left:0;top:0;width:var(--s,7px);height:var(--s,7px);margin:calc(var(--s,7px)/-2);border-radius:50%;background:var(--c,#fff);box-shadow:0 0 8px var(--c,#fff),0 0 16px var(--c,#fff);opacity:0}
+.wf-fw{left:var(--x);top:var(--y);width:0;height:0}
+.wf-rain b{position:absolute;top:-20px;left:var(--x);width:var(--s);height:calc(var(--s)*1.5);border-radius:2px;background:var(--c);opacity:0}
+.wf-rain b.lf{height:var(--s);border-radius:0;background:radial-gradient(circle at 50% 100%,transparent 18%,#ffd54a 19%,#f2b316 70%,transparent 71%);clip-path:polygon(50% 100%,0 25%,20% 5%,50% 18%,80% 5%,100% 25%)}
+/* 回したあとの流れ：ためる(0〜1.7s)→はじける(1.7s)→めくれる(1.8〜2.9s)→虹の光が走る→花火・紙吹雪・イチョウ→文字 */
+.wg-run .wg-card{animation:wgshake 1.7s cubic-bezier(.5,0,1,1) both,wgpop 1.1s 1.75s cubic-bezier(.2,1.4,.4,1) forwards}
+.wg-run .wg-back{opacity:0;animation:wgback .5s 1.7s ease-in both}
+.wg-run .wg-face{animation:wgface .9s 2.0s cubic-bezier(.2,1.2,.4,1) both}
+.wg-run .wg-halo{animation:wghalo 1.6s 1.7s ease-out both,wgspin 6s linear infinite}
+.wg-run .wg-shine::after{animation:wgsweep 1.2s 2.9s ease-in-out both,wgsweep 1.4s 6s ease-in-out infinite}
+.wg-run .wf-dark{animation:wgdark 2.4s ease both}
+.wg-run .wf-flash{animation:wgflash 1s 1.65s ease-out both}
+.wg-run .wf-ring{animation:wgring 1.3s calc(1.7s + var(--dl,0s)) cubic-bezier(.1,.8,.3,1) both}
+.wg-run .wf-burst{animation:wgburst 2.6s 1.7s ease-out both}
+.wg-run .wf-in i{animation:wgin .9s var(--dl) cubic-bezier(.6,0,1,.6) both}
+.wg-run .wf-sp i{animation:wgout 1.5s calc(1.72s + var(--dl)) cubic-bezier(.1,.7,.3,1) both}
+.wg-run .wf-fw i{animation:wgfw 1.6s var(--dl) cubic-bezier(.1,.7,.3,1) both}
+.wg-run .wf-rain b{animation:wgfall var(--f) var(--dl) linear infinite}
+.wg-run .wg-ur i{animation:wgletter .5s calc(3s + var(--i)*.07s) cubic-bezier(.2,1.6,.4,1) both,wgsh 2.5s linear infinite}
+.wg-run .wg-msg{animation:wgup .6s 3.9s cubic-bezier(.2,1.4,.4,1) both}
+.wg-run .wg-note{animation:wgfade .6s 4.4s ease both}
+.wgd.skip .wg-run *,.wgd.skip .wg-run{animation-delay:-30s!important}
+@keyframes wgspin{to{rotate:360deg}}
+@keyframes wgsh{to{background-position:-200% 0}}
+@keyframes wgtw{0%,100%{opacity:.15;scale:.6}50%{opacity:1;scale:1.2}}
+@keyframes wgleaf{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.9}100%{opacity:.7;transform:translate(var(--sw),110vh) rotate(var(--r))}}
+@keyframes wgfloat{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+@keyframes wgpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 0 0 3px #7a4f05,0 0 0 5px #ffe9a0,0 6px 0 #7a4f05,0 0 50px rgba(255,230,120,1)}}
+@keyframes wgshake{0%{transform:none;filter:brightness(1)}20%{transform:translateX(-3px) rotate(-1deg)}30%{transform:translateX(4px) rotate(1deg)}40%{transform:translateX(-5px) rotate(-2deg) scale(1.02)}50%{transform:translateX(6px) rotate(2deg) scale(1.03)}60%{transform:translateX(-8px) rotate(-3deg) scale(1.05);filter:brightness(1.4)}70%{transform:translateX(9px) rotate(3deg) scale(1.07)}80%{transform:translateX(-10px) rotate(-4deg) scale(1.09);filter:brightness(1.9)}90%{transform:translateX(10px) rotate(4deg) scale(1.11)}100%{transform:scale(1.14);filter:brightness(3)}}
+@keyframes wgpop{0%{transform:scale(.55);filter:brightness(3)}60%{transform:scale(1.08);filter:brightness(1.3)}100%{transform:none;filter:none}}
+@keyframes wgback{0%{opacity:1;transform:rotateY(0)}100%{opacity:0;transform:rotateY(90deg)}}
+@keyframes wgface{0%{opacity:0;transform:rotateY(-540deg)}100%{opacity:1;transform:none}}
+@keyframes wghalo{0%{opacity:0;scale:.2}40%{opacity:1;scale:1.25}100%{opacity:.75;scale:1}}
+@keyframes wgsweep{0%{opacity:0;left:-60%}15%{opacity:1}85%{opacity:1}100%{opacity:0;left:130%}}
+@keyframes wgdark{0%{opacity:0}60%{opacity:.6}72%{opacity:.6}100%{opacity:0}}
+@keyframes wgflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+@keyframes wgring{0%{opacity:1;transform:scale(.2);border-width:10px}100%{opacity:0;transform:scale(22);border-width:1px}}
+@keyframes wgburst{0%{opacity:0;rotate:0deg;scale:.3}15%{opacity:1}100%{opacity:0;rotate:120deg;scale:1}}
+@keyframes wgin{0%{opacity:0;transform:rotate(var(--a)) translateX(var(--d))}20%{opacity:1}100%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(.3)}}
+@keyframes wgout{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.4)}}
+@keyframes wgfw{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1.3)}60%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) translateY(30px) scale(.3)}}
+@keyframes wgfall{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:1}100%{opacity:.85;transform:translate(var(--sw),105vh) rotate(var(--r))}}
+@keyframes wgletter{0%{opacity:0;transform:translateY(30px) scale(.2) rotate(-30deg)}100%{opacity:1;transform:none}}
+@keyframes wgup{0%{opacity:0;transform:translateY(20px) scale(.6)}100%{opacity:1;transform:none}}
+@keyframes wgfade{from{opacity:0}to{opacity:1}}
+@media(max-width:380px){.setl .row .seg{padding-inline:10px}.eg .seg{padding-inline:2px}}
+@media(max-width:360px){.todai{width:78px}.setx{gap:8px}.setl .gobtn{padding-inline:14px}}
+.todai{flex:none;width:clamp(88px,30vw,170px);aspect-ratio:3/4;padding:0;border:0;background:none;border-radius:8px;cursor:pointer;filter:drop-shadow(0 0 10px rgba(255,214,90,.45))}
+.todai img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lab{width:4.5em;color:var(--chalk2);font-size:14px}
 .seg{min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk)}
@@ -76,34 +184,39 @@ body:not(.pre) .motto{display:none}
   .rev:empty,.rev.idle{display:none}
 }
 </style>
-<div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" alt="世界史 年号ゴロ道場"></h1><img class="logo" src="logo.webp" width="96" height="96" alt="だいすけ"></div><div class="tbtns"><button class="tlbtn" id="go-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>トップ</button><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>年表</button></div></div>
+<div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" alt="世界史 年号ゴロ道場"></h1><img class="logo" src="logo.webp" width="96" height="96" alt="だいすけ"></div><div class="tbtns"><button class="tlbtn" id="go-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>トップ</button><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>王朝年表</button></div></div>
 <p class="acct" id="acct" hidden></p>
 <div class="notice" id="notice" role="note" hidden><span class="nlab">お知らせ</span><span id="notice-t"></span></div>
 <img class="motto" src="motto.webp" width="721" height="314" alt="努力は必ず報われる。もし、報われない努力があるのなら、それは未だ努力とは呼べない。">
 <details class="set" id="set">
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
 <div class="ctl">
-  <div class="row"><span class="lab">モード</span>
-    <button class="seg" id="m-card" data-mode="card" aria-pressed="true">暗記カード</button>
-    <button class="seg" id="m-year" data-mode="year" aria-pressed="false">出来事→年号</button>
-    <button class="seg" id="m-event" data-mode="event" aria-pressed="false">年号→出来事</button>
-    <button class="seg" id="m-sortr" data-mode="sortr" aria-pressed="false">並べ替え（地域ごと）</button>
-    <button class="seg" id="m-sortx" data-mode="sortx" aria-pressed="false">並べ替え（地域をまたぐ）</button>
-    <button class="seg" id="m-same" data-mode="same" aria-pressed="false">同時代はどれ？</button>
+  <h2 class="sethd">▼まずはここで設定</h2>
+  <div class="row"><span class="lab wl">モード（６つの中から１つ選びタップ）</span>
+    <button class="seg gk-card" id="m-card" data-mode="card" aria-pressed="true">年号暗記カード</button>
+    <div class="mbar gk-card"><button class="cbar" id="open-gc-c" data-gc="card" aria-haspopup="dialog"><span class="cb-t">世界遺産カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div><!-- 世界遺産カード欄：年号暗記カードとクイズのモードのあいだに置く（年号暗記カードでたまる） -->
+    <button class="seg gk-quiz" id="m-year" data-mode="year" aria-pressed="false">出来事→年号</button>
+    <button class="seg gk-quiz" id="m-event" data-mode="event" aria-pressed="false">年号→出来事</button>
+    <button class="seg gk-quiz" id="m-sortr" data-mode="sortr" aria-pressed="false">並べ替え（地域ごと）</button>
+    <button class="seg gk-quiz" id="m-sortx" data-mode="sortx" aria-pressed="false">並べ替え（地域をまたぐ）</button>
+    <button class="seg gk-quiz" id="m-same" data-mode="same" aria-pressed="false">同時代はどれ？</button>
+    <div class="mbar gk-quiz"><button class="cbar" id="open-gc" data-gc="quiz" aria-haspopup="dialog"><span class="cb-t">人物カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div><!-- 人物カード欄：クイズのモードの下に置く（クイズでたまる） -->
   </div>
-  <div class="row" id="eras"><span class="lab">時代</span></div>
+  <div class="setx"><div class="setl">
+  <div class="row" id="eras"><span class="lab">時代</span><span class="eg" id="eg"></span></div>
   <div class="row"><span class="lab">問題数</span>
     <button class="seg" id="c-10" data-count="10" aria-pressed="true">10問</button>
     <button class="seg" id="c-20" data-count="20" aria-pressed="false">20問</button>
     <button class="seg" id="c-0" data-count="0" aria-pressed="false">全部</button>
   </div>
   <div class="row go"><button class="btn gobtn" id="go-start">この設定ではじめる</button></div>
+  </div><button class="todai" id="todai" type="button" hidden aria-label="東京大学カード（ウルトラレア）を大きく見る"><img src="cards/todai-m.webp" width="360" height="480" alt="" decoding="async"></button></div><!-- 初回ログイン記念ガチャで出る東京大学カードは、時代・問題数・はじめるボタンの右に置く -->
 </div>
 </details>
 <p class="rev" id="rev"></p>
 
 <style>
-.prog{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin:6px 0 0;min-height:44px}
+.prog{scroll-margin-top:8px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin:6px 0 0;min-height:44px}
 #pt{font:600 20px/1.2 "Klee One",serif;color:var(--chalk)}
 .score{display:flex;align-items:flex-end;gap:10px;margin-left:auto}
 #ps{font-size:14px;color:var(--chalk2);white-space:nowrap}
@@ -286,7 +399,215 @@ button.te:not(.h){background:color-mix(in srgb,var(--yellow) 8%,transparent)}
 .tld .x{min-height:44px;padding:8px 18px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk);font-weight:700}
 .tld .tlbody{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 20px 16px}
 .tld .tlw{flex:1;min-height:0;max-height:none}
+/* 国家・王朝年表（PDF の各ページを画像にしたもの）。拡大するとスクロールで見られる */
+.nzb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 0}
+.nzb #nz-out,.nzb #nz-in{min-width:44px;padding:8px 0;font-size:20px;line-height:1}
+#nz-v{min-width:3.5em;text-align:center;color:var(--chalk);font-weight:700}
+.nzv .nzprb{margin-left:auto}
+#tld.nzprv .nzprb{background:var(--yellow);color:#1d3a2f}
+.nzpr{display:none;flex:1;min-height:0;margin-top:10px;overflow:auto}
+#tld.nzprv .nzpr{display:block}#tld.nzprv .nzw,#tld.nzprv .nzb,#tld.nzprv.nzvv .nzt,#tld.nzprv.nzvv .nzinfo{display:none}
+.nzprh{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--chalk)}
+.nzpr ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.nzpr a{display:flex;flex-direction:column;gap:2px;min-height:48px;padding:10px 14px;border:1.5px solid rgba(255,255,255,.35);border-radius:10px;color:var(--chalk);text-decoration:none;font-size:15px;line-height:1.45}
+.nzpr a:hover,.nzpr a:focus-visible{border-color:var(--yellow);background:rgba(255,255,255,.06)}
+.nzpr a span::before{content:"🖨 ";}.nzpr small{color:var(--yellow);font-size:12px}
+.nzw{flex:1;min-height:0;margin-top:10px;overflow:auto;border-radius:8px;background:#fff;-webkit-overflow-scrolling:touch}
+#nzi{display:block;width:100%;height:auto;max-width:none}
+.nzv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}.nzv .seg{min-height:40px;padding:6px 14px;font-size:14px}
+.nzt{display:none;flex:1;min-height:0;margin-top:10px;overflow:auto;border-radius:8px;background:#fff;color:#222;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#tld.nzvv .nzt{display:block}#tld.nzvv .nzw,#tld.nzvv .nzb{display:none}
+.nzinfo{display:none;margin:8px 0 0;min-height:2.8em;font-size:14px;line-height:1.4;color:var(--chalk)}#tld.nzvv .nzinfo{display:block}
+.nzinfo b{color:var(--yellow)}
+/* 縦型の年表：上から下へ世紀、横に地域。王朝は縦長の帯で、名前は縦書き */
+.nzg{position:relative}
+.nzhd{position:sticky;top:0;z-index:3;display:flex;background:#fff;box-shadow:0 1px 0 #bbb}
+.nzcn{position:sticky;left:0;z-index:4;flex:none;background:#fff;font-size:10px;color:#666;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.nzrg{flex:none;border-left:1px solid #fff;background:var(--bg)}
+.nzrg>b{display:flex;align-items:center;justify-content:center;height:34px;padding:0 3px;background:var(--c);color:#fff;font-size:11px;line-height:1.15;text-align:center;overflow:hidden}
+.nzsb{display:flex}.nzsb span{flex:none;height:88px;writing-mode:vertical-rl;font-size:10px;line-height:1.1;color:#555;padding:4px 0;display:flex;align-items:center;overflow:hidden;border-left:1px dotted #ddd}
+.nzbd{position:relative}
+.nzax{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 #bbb}
+.nzax span{position:absolute;left:0;right:0;padding-top:3px;text-align:center;font-size:11px;font-weight:700;color:#444;border-top:1px solid #999;writing-mode:vertical-rl;display:flex;align-items:center}
+.nzcol{position:absolute;top:0;bottom:0}
+.nzln{position:absolute;left:0;right:0;border-top:1px solid #9a9a9a;z-index:1;pointer-events:none}
+button.nzbar{position:absolute;z-index:1;margin:0;padding:3px 1px;border:1px solid rgba(0,0,0,.55);border-radius:2px;min-height:0;min-width:0;background:var(--b);color:#1f1f1f;font:inherit;display:flex;align-items:center;justify-content:center;overflow:hidden;overflow:clip;cursor:pointer;box-shadow:none}
+button.nzbar.hx{background:repeating-linear-gradient(135deg,#ececec 0 4px,#cdcdcd 4px 6px)}
+button.nzbar.sel{outline:3px solid #ff6b3d;outline-offset:-1px;z-index:2}
+.nzbar>span{position:sticky;top:128px;bottom:6px;writing-mode:vertical-rl;max-height:100%;font-size:13px;line-height:1.15;font-weight:700;text-align:center}
+.nzbar small{display:block;font-size:10px;font-weight:400;color:#444}
+.nzbar.s1>span{font-size:11px}.nzbar.s1 small{font-size:9px}.nzbar.s2 small{display:none}.nzbar.s3>span{display:none}
+#tld .x{white-space:nowrap}
+@media(max-width:600px){.nzv{margin-top:6px}.nzv .seg,#tld .tlch .seg{min-height:36px}#tld .tlch{gap:6px}.nzinfo{font-size:13px}#tld h2{font-size:18px}#tld .tlch{display:grid;grid-template-columns:1fr 1fr;overflow:visible}#tld .tlch .seg{padding:6px 8px}.nzb{gap:6px}}
 html:has(.tld[open]){overflow:hidden}
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;min-height:48px;margin:0 0 8px;padding:8px 14px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--gk,var(--yellow)) 60%,transparent);background:transparent;color:var(--chalk);text-align:left}
+.cbar .cb-t{font-weight:700;white-space:nowrap}.cbar .cb-t b{color:var(--gk,var(--yellow))}
+.cbar .cb-m{flex:1 1 0;min-width:0;margin-left:auto;font-size:14px;color:var(--chalk2);text-align:right}
+#open-gc-c .cb-m{flex:0 0 auto;white-space:nowrap} /* 世界遺産カードの「次のガチャまであと〇個」は1行に（入らなければ下の行へ） */
+.cbar.ready{background:color-mix(in srgb,var(--gk,var(--yellow)) 16%,transparent);border-color:var(--gk,var(--yellow))}
+.cbar.ready .cb-m{color:var(--gk,var(--yellow));font-weight:700}
+.cbar .cb-bar{flex:0 0 100%;height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
+.cbar .cb-bar i{display:block;height:100%;background:var(--gk,var(--yellow))}
+.gk-card{--gk:#8fd3ff}.gk-quiz{--gk:#ffa8c5} /* 年号暗記カード＋世界遺産カード＝水色、クイズ＋人物カード＝桃色 */
+.seg.gk-card,.seg.gk-quiz{border:3px solid color-mix(in srgb,var(--gk) 85%,transparent);padding:6.5px 14.5px} /* モードの選択ボタンは太線（太くした分だけ内側の余白を減らして大きさを変えない） */
+.seg.gk-card[aria-pressed=true],.seg.gk-quiz[aria-pressed=true]{background:var(--gk);border-color:var(--gk);color:#1d3a2f}
+.lab.wl{width:100%} /* 長い見出しは1行まるごと使う */
+.mbar{flex-basis:100%}.mbar .cbar{max-width:560px;margin:0}
+@media(hover:hover){.cbar:hover{border-color:var(--gk,var(--yellow))}}
+.gcd{width:min(820px,96vw)}
+.gcbody{flex:1;min-height:0;overflow:auto;padding:8px 20px 20px}
+.gcp{margin:0 0 10px;color:var(--chalk2)}.gcp b{color:var(--yellow)}
+.gcgo{background:var(--yellow);color:#1d3a2f;box-shadow:inset 0 0 0 1.5px var(--yellow-edge),0 2px 0 var(--yellow-edge)}
+.gcgo:disabled{background:var(--chip);color:var(--chalk2);box-shadow:none}
+.stage{--t:.9s;display:grid;justify-items:center;gap:10px;margin:16px 0 8px;scroll-margin:80px 0 16px}
+.stage:empty{display:none}
+.stage .new{margin:0;font:600 22px/1.3 "Klee One",serif;color:var(--yellow)}
+/* ガチャの演出：ためる（ふるえて光る）→ はじける（光・粒・後ろの光の筋）→ めくれる → 文字が出る。★の数で色が変わる（人物カードはランクごとの演出を下に足す） */
+.gfx{--fx:#f3f0e6;--t:.9s;position:relative;isolation:isolate;display:grid;justify-items:center;width:100%;padding:22px 0;overflow:hidden;cursor:pointer}
+.gfx.k2{--fx:#9fd0ff}.gfx.k3{--fx:#ffd84a}
+.gfx .rays,.gfx .flash,.gfx .sparks{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.gfx .flash,.gfx .sparks{z-index:2} /* はじける光と粒はカードの手前に出す */
+.gfx .rays{inset:-40% -10%;opacity:0;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--fx) 55%,transparent) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent 100%);mask:radial-gradient(closest-side,#000 25%,transparent 100%);animation:raysIn .7s var(--t) ease-out forwards,spin 16s var(--t) linear infinite}
+.gfx.k3 .rays{background:repeating-conic-gradient(from 0deg,#ffd84a 0 6deg,transparent 6deg 15deg,#ff9fd2 15deg 21deg,transparent 21deg 30deg,#9fd0ff 30deg 36deg,transparent 36deg 45deg)}
+.gfx .flash{opacity:0;background:radial-gradient(circle at 50% 50%,#fff 0,var(--fx) 30%,transparent 70%);animation:flash .7s calc(var(--t) - .05s) ease-out both}
+.gfx .sparks i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--fx);box-shadow:0 0 8px var(--fx);opacity:0;animation:spark .8s calc(var(--t) + var(--w,0s)) cubic-bezier(.2,.7,.3,1) both}
+.gfx .sparks i:nth-child(3n){width:5px;height:5px;margin:-2.5px;background:#fff}
+.gfx.k1 .sparks i:nth-child(n+11){display:none}
+.flip.go{animation:charge var(--t) ease-in both}
+.flip.go .bk{animation:glow var(--t) ease-in both}
+@keyframes charge{0%{transform:scale(.85) translateY(14px);opacity:0}20%{transform:scale(1);opacity:1}30%,50%,70%,90%{transform:rotate(-1.5deg) translateX(-2px)}40%,60%,80%{transform:rotate(1.5deg) translateX(2px)}100%{transform:none}}
+@keyframes glow{from{box-shadow:0 0 0 transparent}to{box-shadow:0 0 34px 6px var(--fx)}}
+@keyframes raysIn{from{opacity:0;transform:scale(.5)}to{opacity:.9;transform:scale(1)}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes flash{0%{opacity:0;transform:scale(.4)}25%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+@keyframes spark{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1.2)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1*var(--d))) scale(.2)}}
+.stage .new.go{animation:pop .5s calc(var(--t) + .75s) cubic-bezier(.3,1.6,.5,1) both}
+.gfx.k3~.new.go,.stage .new.go.s3{background:linear-gradient(90deg,#ffd84a,#ff9fd2,#9fd0ff,#ffd84a) 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .5s calc(var(--t) + .75s) cubic-bezier(.3,1.6,.5,1) both,shine 2.4s calc(var(--t) + 1.2s) linear infinite}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:300% 0}}
+.pcm.fresh{animation:fresh .5s var(--tf,1.6s) cubic-bezier(.3,1.6,.5,1) both}
+@keyframes fresh{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.gfx.skip .flip.go,.gfx.skip .flip.go .in,.gfx.skip .flip.go .bk,.gfx.skip .flash,.gfx.skip .sparks i{animation:none}
+.gfx.skip .rays{opacity:.9;animation:spin 16s linear infinite}
+.stage:has(.skip) .new.go,.stage:has(.skip) .new.go.s3{animation:none;opacity:1}
+.flip{perspective:1200px;width:min(320px,100%,var(--fw,320px))}
+.flip .in{display:grid;transform-style:preserve-3d}
+.flip .in>*{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .bk{transform:rotateY(180deg);border-radius:14px;background:repeating-linear-gradient(45deg,#24473a 0 10px,#2b5243 10px 20px);border:3px solid var(--chalk2);display:grid;place-items:center;font:600 72px/1 "Klee One",serif;color:var(--chalk2)}
+.flip.go .in{animation:turn .85s var(--t) cubic-bezier(.3,.7,.3,1) both}
+@keyframes turn{0%{transform:rotateY(180deg) scale(.92)}65%{transform:rotateY(-14deg) scale(1.06)}100%{transform:none}}
+/* 人物カードの3ランク：ゴールド（★3）・シルバー（★2）・ブロンズ（★1）。
+   ゴールドは長くためて金色に輝き、二重の光・衝撃波・金の紙吹雪・画面のゆれ・カードを走る光。シルバーは銀色で、光の筋・衝撃波1つ・光が1回走る。ブロンズは控えめ */
+.stage:has(.rk.k1){--t:.9s}.stage:has(.rk.k2){--t:1.15s}.stage:has(.rk.k3){--t:1.6s}
+.gfx.rk.k1{--fx:#d9925a;--t:.9s}.gfx.rk.k2{--fx:#e4eaf1;--t:1.15s}.gfx.rk.k3{--fx:#ffd34d;--t:1.6s}
+.gfx.rk.k1 .rays{display:none}
+.gfx.rk.k2 .rays{background:repeating-conic-gradient(from 0deg,#f4f7fb 0 6deg,transparent 6deg 16deg,#9aa6b3 16deg 19deg,transparent 19deg 30deg)}
+.gfx.rk.k3 .rays{background:repeating-conic-gradient(from 0deg,#ffe27a 0 8deg,transparent 8deg 13deg,#fff6c8 13deg 16deg,transparent 16deg 22deg,#e0a800 22deg 26deg,transparent 26deg 32deg);animation:raysIn .6s var(--t) ease-out forwards,spin 9s var(--t) linear infinite}
+.gfx.rk.k2 .flip.go .bk{animation:glow2 var(--t) ease-in both}
+.gfx.rk.k3 .flip.go .bk{animation:glow3 var(--t) ease-in both}
+@keyframes glow2{0%{box-shadow:0 0 0 transparent}70%{border-color:var(--chalk2)}100%{border-color:#f4f7fb;box-shadow:0 0 40px 8px #e4eaf1}}
+@keyframes glow3{0%{box-shadow:0 0 0 transparent}25%{box-shadow:0 0 18px 2px #ffd34d}35%{box-shadow:0 0 6px 0 #ffd34d}55%{border-color:#ffd34d;box-shadow:0 0 30px 6px #ffd34d}65%{box-shadow:0 0 12px 2px #ffd34d}100%{border-color:#fff6c8;color:#ffd34d;box-shadow:0 0 70px 18px #ffd34d,0 0 0 4px #ffd34d}}
+.gfx .aura,.gfx .wave,.gfx .rain{position:absolute;pointer-events:none}
+.gfx .aura{inset:0;z-index:-2;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,214,77,.7),rgba(255,170,0,.2) 42%,transparent 72%);animation:aura 1.2s var(--t) ease-out both,auraP 2.4s calc(var(--t) + 1.2s) ease-in-out infinite}
+@keyframes aura{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes auraP{50%{opacity:.6}}
+.gfx .wave{left:50%;top:50%;z-index:1;width:60px;height:60px;margin:-30px;border-radius:50%;border:4px solid var(--fx);box-shadow:0 0 14px var(--fx);opacity:0;animation:wave .9s var(--t) ease-out both}
+.gfx .wave.w2{animation-delay:calc(var(--t) + .22s);border-width:2px}
+@keyframes wave{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(9)}}
+.gfx .flash.f2{animation-delay:calc(var(--t) + .3s)}
+.gfx.rk.k3{animation:shake .45s var(--t) both}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+.gfx .rain{inset:0;z-index:3;overflow:hidden}
+.gfx .rain b{position:absolute;top:-16px;left:var(--x);width:var(--s);height:calc(var(--s)*1.6);border-radius:2px;background:linear-gradient(135deg,#fff6c8,#ffd34d 45%,#c98f00);opacity:0;animation:fall var(--f) calc(var(--t) + var(--dl)) cubic-bezier(.3,.2,.6,1) both}
+.gfx .rain b:nth-child(4n){background:#fff;border-radius:50%;width:calc(var(--s)*.8);height:calc(var(--s)*.8);box-shadow:0 0 6px #fff}
+@keyframes fall{0%{opacity:0;transform:translateY(0) rotate(0) rotateY(0)}8%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(620px) translateX(var(--sw)) rotate(var(--r)) rotateY(900deg)}}
+.gfx.rk.k3 .sparks i{background:#ffd34d;box-shadow:0 0 10px #ffb800}
+.gfx.rk.k3 .sparks i:nth-child(n+19){width:7px;height:7px;margin:-3.5px;background:#fff6c8}
+.gfx.rk.k2 .sparks i{background:#eef2f7;box-shadow:0 0 8px #b8c2cc}
+.gfx.rk.k1 .sparks i{background:#d9925a;box-shadow:0 0 6px #a0612b}
+.flip .sheen{grid-area:1/1;z-index:2;pointer-events:none;border-radius:6px;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.8) 48%,rgba(255,255,255,.1) 56%,transparent 66%) 160% 0/250% 100% no-repeat;mix-blend-mode:screen;animation:sheen 1s calc(var(--t) + .85s) ease-in-out both}
+.gfx.rk.k3 .sheen{animation:sheen 1.1s calc(var(--t) + .85s) ease-in-out 2 both}
+@keyframes sheen{from{background-position:160% 0}to{background-position:-60% 0}}
+.stage .new.go.n3,.stage .new.go.n2{font-size:30px;-webkit-background-clip:text;background-clip:text;color:transparent;background-size:300% 100%}
+.stage .new.go.n3{background-image:linear-gradient(90deg,#b8860b,#ffd34d,#fff6c8,#ffd34d,#b8860b);filter:drop-shadow(0 0 10px rgba(255,200,0,.7));animation:pop .6s calc(var(--t) + .75s) cubic-bezier(.3,1.8,.5,1) both,shine 1.6s calc(var(--t) + 1.3s) linear infinite}
+.stage .new.go.n2{background-image:linear-gradient(90deg,#8a96a3,#e4eaf1,#fff,#e4eaf1,#8a96a3);filter:drop-shadow(0 0 6px rgba(220,230,240,.6));animation:pop .5s calc(var(--t) + .75s) cubic-bezier(.3,1.6,.5,1) both,shine 2.6s calc(var(--t) + 1.3s) linear infinite}
+.stage .new.go.n1{color:#e3a978}
+.stage:has(.skip) .new.go.n3,.stage:has(.skip) .new.go.n2,.stage:has(.skip) .new.go.n4{animation:none;opacity:1}
+/* 超レア：ゴールドの演出を虹色にする */
+.gfx.rk.sr{--fx:#ffb3f0}
+.gfx.rk.sr .rays{background:repeating-conic-gradient(from 0deg,#ff9fd2 0 7deg,transparent 7deg 12deg,#ffd84a 12deg 19deg,transparent 19deg 24deg,#9fffb0 24deg 31deg,transparent 31deg 36deg,#9fd0ff 36deg 43deg,transparent 43deg 48deg,#d59bff 48deg 55deg,transparent 55deg 60deg)}
+.gfx.rk.sr .aura{background:radial-gradient(circle at 50% 50%,rgba(255,180,240,.75),rgba(160,200,255,.3) 42%,transparent 72%)}
+.gfx.rk.sr .sparks i:nth-child(5n+1){background:#ff9fd2;box-shadow:0 0 10px #ff6fc0}.gfx.rk.sr .sparks i:nth-child(5n+2){background:#ffd84a;box-shadow:0 0 10px #ffb800}.gfx.rk.sr .sparks i:nth-child(5n+3){background:#9fffb0;box-shadow:0 0 10px #4fe07a}.gfx.rk.sr .sparks i:nth-child(5n+4){background:#9fd0ff;box-shadow:0 0 10px #4fa8ff}.gfx.rk.sr .sparks i:nth-child(5n){background:#d59bff;box-shadow:0 0 10px #b060ff}
+.gfx.rk.sr .rain b:nth-child(4n+1){background:#ff9fd2}.gfx.rk.sr .rain b:nth-child(4n+2){background:#9fffb0}.gfx.rk.sr .rain b:nth-child(4n+3){background:#9fd0ff}
+.gfx.rk.sr .wave{border-color:#d59bff;box-shadow:0 0 14px #ff9fd2}
+.stage .new.go.n4{font-size:32px;-webkit-background-clip:text;background-clip:text;color:transparent;background-image:linear-gradient(90deg,#ff9fd2,#ffd84a,#9fffb0,#9fd0ff,#d59bff,#ff9fd2);background-size:300% 100%;filter:drop-shadow(0 0 10px rgba(230,150,255,.7));animation:pop .6s calc(var(--t) + .75s) cubic-bezier(.3,1.6,.5,1) both,shine 2.4s calc(var(--t) + .75s) linear infinite}
+.gfx.skip,.gfx.skip .flip.go .bk,.gfx.skip .wave,.gfx.skip .rain b,.gfx.skip .sheen{animation:none}
+.gfx.skip .aura{animation:none;opacity:1}
+/* 世界遺産カード：光や粒は出さず、カードがふわっと出てめくれるだけ */
+.stage:has(.plain),.gfx.plain{--t:.3s}
+.gfx.plain .rays,.gfx.plain .flash,.gfx.plain .sparks{display:none}
+.gfx.plain .flip.go{animation:fadein .3s ease-out both}
+.gfx.plain .flip.go .bk{animation:none}
+.stage .gfx.plain~.new.go{animation:fadein .4s calc(var(--t) + .6s) ease-out both}
+.gfx.plain.skip .flip.go,.stage .gfx.plain.skip~.new.go{animation:none;opacity:1}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* ランクの枠とバッジ（ガチャのあとも、一覧から開いたときも同じ） */
+.pc.rk3,.pc.rk2,.pc.rk1{border:6px solid transparent;border-radius:14px;background-origin:border-box}
+.pc.rk3{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#fff6c8,#d4a017 25%,#fff3b0 50%,#b8860b 75%,#ffe27a) border-box;box-shadow:0 0 0 1px #8a6208,0 0 28px rgba(255,200,0,.55),0 10px 24px rgba(0,0,0,.3)}
+.pc.rk2{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#fff,#a8b3bf 25%,#f4f7fb 50%,#7d8894 75%,#e4eaf1) border-box;box-shadow:0 0 0 1px #5d6670,0 0 16px rgba(220,230,240,.4),0 10px 24px rgba(0,0,0,.3)}
+.pc.rk1{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#f0c49a,#a0612b 30%,#e3a978 55%,#7a4520) border-box;box-shadow:0 0 0 1px #5a3216,0 10px 24px rgba(0,0,0,.3)}
+.pc.rk4{border:6px solid transparent;border-radius:14px;background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#ff9fd2,#ffd84a,#9fffb0,#9fd0ff,#d59bff,#ff9fd2) border-box;box-shadow:0 0 0 1px #7a4c8a,0 0 32px rgba(220,150,255,.6),0 10px 24px rgba(0,0,0,.3)}
+.pc.im.rk4{padding:0;background:linear-gradient(135deg,#ff9fd2,#ffd84a,#9fffb0,#9fd0ff,#d59bff,#ff9fd2)}
+.pc.im.rk3,.pc.im.rk2,.pc.im.rk1{padding:0}
+.pc.im.rk3{background:linear-gradient(135deg,#fff6c8,#d4a017 25%,#fff3b0 50%,#b8860b 75%,#ffe27a);box-shadow:0 0 0 1px #8a6208,0 0 30px rgba(255,200,0,.6),0 10px 24px rgba(0,0,0,.35)}
+.pc.im.rk2{background:linear-gradient(135deg,#fff,#a8b3bf 25%,#f4f7fb 50%,#7d8894 75%,#e4eaf1);box-shadow:0 0 0 1px #5d6670,0 0 16px rgba(220,230,240,.45),0 10px 24px rgba(0,0,0,.35)}
+.pc.im.rk1{background:linear-gradient(135deg,#f0c49a,#a0612b 30%,#e3a978 55%,#7a4520)}
+.pc.im[class*=rk] .pci{border-radius:6px}
+.rkb{display:inline-block;padding:3px 10px;border-radius:10px;font:800 12px/1.2 "Zen Kaku Gothic New",sans-serif;letter-spacing:.06em;color:#2b1d00;white-space:nowrap}
+.rkb.rk4{background:linear-gradient(135deg,#ff9fd2,#ffd84a 30%,#9fffb0 55%,#9fd0ff 75%,#d59bff);color:#2b1d3a}
+.rkb.rk3{background:linear-gradient(135deg,#fff3b0,#e6b422 50%,#b8860b)}
+.rkb.rk2{background:linear-gradient(135deg,#fff,#c0c8d2 50%,#8a96a3);color:#1f262d}
+.rkb.rk1{background:linear-gradient(135deg,#f0c49a,#b87333 55%,#7a4520);color:#fff}
+.pcm .ms .rkb{padding:1px 7px;font-size:10.5px;margin-right:4px;vertical-align:1px}
+.pcm.rk4{box-shadow:inset 5px 0 0 #e98bff}.pcm.rk3{box-shadow:inset 5px 0 0 #d4a017}.pcm.rk2{box-shadow:inset 5px 0 0 #a8b3bf}.pcm.rk1{box-shadow:inset 5px 0 0 #b87333}
+.pc{position:relative;box-sizing:border-box;width:100%;padding:18px 18px 16px;border-radius:14px;background:var(--paper);color:var(--ink);text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.pc.s3{box-shadow:0 0 0 3px var(--yellow),0 0 30px color-mix(in srgb,var(--yellow) 55%,transparent)}
+.pch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stars{color:#c9a516;font-size:18px;letter-spacing:2px}
+.pcn{margin:12px 0 2px;font:600 30px/1.25 "Klee One",serif;text-wrap:balance}
+.pcl{margin:0 0 10px;font-size:14px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.pcd{margin:0 0 12px;font-size:15px;line-height:1.65}
+.pce{padding:10px 12px;border-radius:10px;background:var(--hl)}
+.pcy{margin:0 0 2px;font-weight:700;font-size:14px}
+.pcg{margin:0;font-size:14px}.pcg b{color:var(--red)}
+.pc.im,.pc.im.s3{padding:0;border-radius:0;background:none;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.pci{display:block;width:100%;height:auto;aspect-ratio:3/4}
+.flip:has(.im){width:min(380px,100%,var(--fw,380px))}
+.pcm.th{grid-template-columns:36px minmax(0,1fr);padding:6px 10px 6px 6px}.pcm.th img{grid-row:span 2;width:36px;height:48px;border-radius:4px;object-fit:cover}
+.gch{margin:20px 0 10px;font:600 18px/1.3 "Klee One",serif;color:var(--chalk)}
+.gcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gcgrid>.gcp{grid-column:1/-1}
+.etabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 12px}.etabs[hidden]{display:none}
+.etab{position:relative;display:grid;justify-items:center;gap:2px;min-height:52px;padding:6px 2px;border-radius:10px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk);font:600 16px/1.2 "Klee One",serif;cursor:pointer}
+.etab[data-era="超レア"]{font-size:clamp(12px,3.6vw,15px);white-space:nowrap;letter-spacing:-.04em;border-color:#e98bff}
+.etab small{font:500 11px/1.2 system-ui,sans-serif;color:var(--chalk2)}
+.etab[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:#1d3a2f}.etab[aria-pressed="true"] small{color:#1d3a2f}
+.etab b{position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--red);color:#fff;font:700 12px/20px system-ui,sans-serif}
+.pcm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:center;min-height:60px;padding:8px 10px;border-radius:10px;border:0;background:var(--paper);color:var(--ink);text-align:left}
+.pcm i{width:10px;height:10px;border-radius:50%}
+.pcm .mn{font-weight:700;font-size:14px;line-height:1.35}
+.pcm .ms{grid-column:2;font-size:12px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.pcm.no{display:grid;place-items:center;grid-template-columns:1fr;background:transparent;border:1.5px dashed var(--chalk2);color:var(--chalk2);font:600 22px/1 "Klee One",serif}
+/* まだ持っていないカードの点線は、ゴールド・シルバー・ブロンズ（世界遺産は★3・★2・★1）の色にする */
+.nk4{--nk:#ff8fc8}.nk3{--nk:#e6b422}.nk2{--nk:#c0c8d2}.nk1{--nk:#c98a55}
+.pcm.no.nk4,.pcm.no.nk3,.pcm.no.nk2,.pcm.no.nk1{border:2px dashed var(--nk);color:var(--nk)}
+.gcleg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px;font-size:13px;color:var(--chalk2)}
+.gcleg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.gcleg b{color:var(--nk)}
+.gcleg i{width:18px;height:12px;border:2px dashed var(--nk);border-radius:3px}
+.pcm[aria-pressed=true]{outline:3px solid var(--yellow);outline-offset:2px}
+.gcnote{margin:16px 0 0;font-size:13px;color:var(--chalk2)}.gcnote span{display:block;margin-top:4px;padding-left:1em;text-indent:-1em}
+.gcnew{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#ffd84a 30%,var(--paper))}
+.gcnew p{margin:0 0 8px;font-weight:700}
 @media(max-width:600px){.tld{width:100vw;height:100dvh;border-radius:0}.tld .tlhead{padding:10px 16px 0}.tld .tlbody{padding:0 16px 10px}.tld .tlnote{font-size:13px}.tld .lg{font-size:13px}}
 .gm{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#ffd84a;color:#1d3a2f;font-size:11px;font-weight:700;vertical-align:1px}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0 0;font-size:13px;color:var(--chalk2)}
@@ -294,12 +615,41 @@ html:has(.tld[open]){overflow:hidden}
 @media(max-width:600px){.tnote{max-width:calc(100vw - var(--cw,70px) - 44px)}.tlttl{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlch{padding-top:6px}.tl td{min-width:132px;width:132px}.tl th.c,.tl td.c{font-size:13px;padding-right:6px}.tl{font-size:13px}}
 </style>
 <dialog class="tld" id="tld" aria-labelledby="tld-h">
-  <div class="tlhead"><h2 id="tld-h">年表</h2><button class="x" id="close-tl">閉じる</button></div>
+  <div class="tlhead"><h2 id="tld-h">世紀ごとの国家・王朝 一覧年表</h2><button class="x" id="close-tl">閉じる</button></div>
   <div class="tlbody">
-  <div class="tlch" id="tlch" role="group" aria-label="章を選ぶ"></div>
-  <p class="tlttl" id="tlttl"></p>
-  <details class="lgw" id="lgw" open><summary>表の見方</summary><div class="lg"><span class="te hb h" aria-hidden="true">1494 イタリア戦争</span>いくつかの地域にかかわる出来事<button class="te" tabindex="-1" aria-hidden="true"><span class="ty">年号</span><span class="gm">ゴロ</span></button>タップでゴロ<span class="te era" aria-hidden="true">〈王政〉</span>その頃の政治体制・時期<span class="tnote mini" aria-hidden="true">吹き出しの内容</span>PDFの吹き出し</div></details>
-  <div class="scroll tlw" id="tlw"><table class="tl" id="tl"></table></div>
+  <div class="nzv" role="group" aria-label="表示の向き"><button class="seg" data-nv="v" aria-pressed="false">縦型</button><button class="seg" data-nv="h" aria-pressed="false">横型（A3）</button><button class="seg nzprb" id="nz-pr" aria-expanded="false" aria-controls="nzpr">印刷</button></div>
+  <div class="tlch" role="group" aria-label="ページを選ぶ"><button class="seg" data-pg="0" aria-pressed="true">① 前6〜5世紀</button><button class="seg" data-pg="1" aria-pressed="false">② 6〜15世紀</button><button class="seg" data-pg="2" aria-pressed="false">③ 16〜18世紀</button><button class="seg" data-pg="3" aria-pressed="false">④ 19〜20世紀</button></div>
+  <div class="nzb"><button class="seg" id="nz-out" aria-label="小さくする">－</button><span id="nz-v">100%</span><button class="seg" id="nz-in" aria-label="大きくする">＋</button><button class="seg" id="nz-fit">画面の幅に合わせる</button></div>
+  <div class="scroll nzw" id="nzw"><img id="nzi" src="nenpyo/1.webp" width="3971" height="2807" alt="世紀ごとの国家・王朝 一覧年表 ① 前6世紀〜5世紀" decoding="async"></div>
+  <div class="scroll nzt" id="nzt"></div>
+  <div class="scroll nzpr" id="nzpr"><p class="nzprh">印刷したい年表を選ぶと、PDF が別の画面で開きます。そこで印刷してください（用紙は A3 横がおすすめ。A4 にすると縮小されます）。</p><ul><li><a href="nenpyo/nenpyo.pdf" target="_blank" rel="noopener"><span>世紀ごとの国家・王朝 一覧年表</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch01-04.pdf" target="_blank" rel="noopener"><span>第1〜4章　文明の成立と古代文明の特質 〜 西アジアと地中海周辺の国家形成</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch05-07.pdf" target="_blank" rel="noopener"><span>第5〜7章　イスラーム教の成立とヨーロッパ世界の形成 〜 ヨーロッパ世界の変容と展開</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch08-10.pdf" target="_blank" rel="noopener"><span>第8〜10章　東アジア世界の展開とモンゴル帝国 〜 アジア諸帝国の繁栄</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch11.pdf" target="_blank" rel="noopener"><span>第11章　近世ヨーロッパ世界の動向</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch12.pdf" target="_blank" rel="noopener"><span>第12章　産業革命と環大西洋革命</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch13.pdf" target="_blank" rel="noopener"><span>第13章　イギリスの優位と欧米国民国家の形成</span><small>A3横・2枚</small></a></li><li><a href="nenpyo/print/ch14.pdf" target="_blank" rel="noopener"><span>第14章　アジア諸地域の動揺</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch15.pdf" target="_blank" rel="noopener"><span>第15章　帝国主義とアジアの民族運動</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch16-17.pdf" target="_blank" rel="noopener"><span>第16〜17章　第一次世界大戦と世界の変容 〜 第二次世界大戦と新しい国際秩序の形成（戦前まで）</span><small>A3横・2枚</small></a></li><li><a href="nenpyo/print/ch18-19.pdf" target="_blank" rel="noopener"><span>第18〜19章　冷戦と第三世界の台頭 〜 冷戦の終結と今日の世界（戦後史）</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/zettai.pdf" target="_blank" rel="noopener"><span>絶対王政の変遷一覧（ヨーロッパ各国の盛衰）</span><small>A3横・2枚</small></a></li></ul></div>
+  <p class="nzinfo" id="nzinfo" aria-live="polite"></p>
+  </div>
+</dialog>
+<dialog class="tld wgd" id="wgd" aria-labelledby="wgd-h">
+  <div class="wg-bg" aria-hidden="true"><div class="wg-rays"></div><div class="wg-stars" id="wg-stars"></div><div class="wg-leaves" id="wg-leaves"></div></div>
+  <div class="tlhead"><button class="x" id="close-wg">閉じる</button></div>
+  <div class="wg-body" id="wg-body">
+    <p class="wg-rib" id="wg-rib">WELCOME</p>
+    <h2 class="wg-ttl" id="wgd-h">初回ログイン記念ガチャ</h2>
+    <p class="wgt" id="wg-t"></p>
+    <div class="wg-stage" id="wg-stage"></div>
+    <div id="wg-after" aria-live="polite"></div>
+    <button class="wg-go" id="wg-pull" type="button">ガチャを回す</button>
+  </div>
+  <div class="wg-fx" id="wg-fx" aria-hidden="true"></div>
+</dialog>
+<dialog class="tld gcd" id="gcd" aria-labelledby="gcd-h">
+  <div class="tlhead"><h2 id="gcd-h">カード</h2><button class="x" id="close-gc">閉じる</button></div>
+  <div class="gcbody">
+    <div class="etabs" id="gc-eras" hidden></div>
+    <p class="gcp" id="gc-prog"></p>
+    <button class="btn gcgo" id="gc-pull">ガチャを回す</button>
+    <div class="stage" id="gc-stage" aria-live="polite"></div>
+    <h3 class="gch">集めたカード</h3>
+    <p class="gcleg" id="gc-leg"></p>
+    <div class="gcgrid" id="gc-grid"></div>
+    <p class="gcnote" id="gc-note"></p>
   </div>
 </dialog>
 <details class="list">
@@ -320,6 +670,7 @@ html:has(.tld[open]){overflow:hidden}
 .gate #set,.gate #rev,.gate .prog,.gate details.list,.gate .tbtns,.gate .motto,.gate #acct{display:none!important}
 .lf{display:grid;gap:14px;max-width:360px}
 .lf label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.lf label.lrem{display:flex;align-items:center;gap:10px;font-weight:400;font-size:14px;min-height:44px;cursor:pointer}.lf .lhint{margin:-8px 0 0;font-size:12px;line-height:1.6;color:#666}.lf .lrem input{width:22px;height:22px;margin:0;flex:none;accent-color:#2c5545}
 .lf input{min-height:48px;font:16px/1.4 inherit;padding:8px 12px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);background:var(--paper);color:var(--ink)}
 .lf input:focus-visible{outline:3px solid var(--yellow);outline-offset:1px}
 .lf .lerr{margin:0;min-height:1.4em;color:var(--red);font-weight:700;font-size:14px}
@@ -365,15 +716,27 @@ async function goroPasskeyRegister(){
   await goroPost('passkey/register',{id:c.id,clientDataJSON:b2u(c.response.clientDataJSON),attestationObject:b2u(c.response.attestationObject)});
 }
 function goroLoginForm(box,pre){
-  box.innerHTML=(pkOK?'<div class="pkl"><button class="btn" type="button">指紋・顔認証でログイン</button><p class="lerr" role="alert"></p><p class="or">はじめての人・登録していない人は、配られた紙の QR コードを読み取るか、ID とパスワードを入れてください。</p></div>':'')+'<form class="lf"><label>ID<input name="login" autocomplete="username" autocapitalize="off" spellcheck="false" required></label><label>パスワード<input name="password" type="password" autocomplete="current-password" required></label><p class="lerr" role="alert"></p><button class="btn">ログイン</button></form>';
+  box.innerHTML=(pkOK?'<div class="pkl"><button class="btn" type="button">指紋・顔認証でログイン</button><p class="lerr" role="alert"></p><p class="or">はじめての人・登録していない人は、配られた紙の QR コードを読み取るか、ID とパスワードを入れてください。</p></div>':'')+'<form class="lf"><label>ID<input name="login" autocomplete="username" autocapitalize="off" spellcheck="false" required></label><label>パスワード<input name="password" type="password" autocomplete="current-password" required></label><label class="lrem"><input type="checkbox" name="rem" checked>この端末に ID とパスワードを保存する</label><p class="lhint">チェックを入れたままログインすると、次から ID とパスワードが最初から入っています。家族などと使う端末では、チェックを外してください。</p><p class="lerr" role="alert"></p><button class="btn">ログイン</button></form>';
   const f=box.querySelector('form'),err=f.querySelector('.lerr'),btn=f.querySelector('button');
-  if(pre){f.login.value=pre.login||'';err.textContent=pre.error||''}
+  // チェックが入っていれば、ID とパスワードをこの端末（localStorage）に覚えておき、次から入れておく
+  let sv=null,sp=null;try{sv=localStorage.getItem('goro-login-id');sp=localStorage.getItem('goro-login-pw')}catch(e){}
+  if(sv)f.login.value=sv;if(sv&&sp)f.password.value=sp;
+  if(window.PasswordCredential&&navigator.credentials)navigator.credentials.get({password:true,mediation:'silent'}).then(c=>{
+    if(c&&c.password&&!f.password.value){f.login.value=c.id;f.password.value=c.password}}).catch(()=>{});
+  if(pre){f.login.value=pre.login||'';f.password.value='';err.textContent=pre.error||''}
   const pk=box.querySelector('.pkl');
   if(pk){const b=pk.querySelector('button'),pe=pk.querySelector('.lerr');b.onclick=async()=>{pe.textContent='';b.disabled=true;try{await goroPasskeyLogin();location.reload();return}catch(e){pe.textContent=pkErr(e)}b.disabled=false}}
   f.addEventListener('submit',async e=>{
     e.preventDefault();err.textContent='';btn.disabled=true;
-    try{await goroPost('login',{login:f.login.value.trim(),password:f.password.value});location.reload();return}
-    catch(e){err.textContent=e.status?e.message:NET}
+    try{
+      await goroPost('login',{login:f.login.value.trim(),password:f.password.value});
+      const id=f.login.value.trim();
+      try{if(f.rem.checked){localStorage.setItem('goro-login-id',id);localStorage.setItem('goro-login-pw',f.password.value)}
+        else{localStorage.removeItem('goro-login-id');localStorage.removeItem('goro-login-pw')}}catch(e){}
+      if(f.rem.checked&&window.PasswordCredential&&navigator.credentials){
+        try{await Promise.race([navigator.credentials.store(new PasswordCredential({id,password:f.password.value})),new Promise(r=>setTimeout(r,4000))])}catch(e){}}
+      location.reload();return}
+    catch(e){if(e.status===401)try{localStorage.removeItem('goro-login-pw')}catch(x){}err.textContent=e.status?e.message:NET}
     btn.disabled=false;
   });
   return f;
@@ -433,7 +796,7 @@ function showGate(a,pre){
   goroNotice(a.notice);
   document.getElementById('privacy').textContent='ログインすると、解いた結果と「まだ覚えていない」リストが先生の管理画面に記録されます。';
   const f=goroLoginForm(goroGateCard('ログイン',pkOK?'指紋・顔認証か、ID とパスワードでログインしてください':'先生から受け取った ID とパスワードを入れてください'),pre);
-  if(!pkOK||pre)f.login.focus();
+  if(!pkOK||pre)(f.password.value?f.querySelector('button'):f.login.value?f.password:f.login).focus();
 }
 function showAcct(a){
   goroNotice(a.notice);
@@ -456,7 +819,7 @@ function showAcct(a){
   }else{
     el.innerHTML='<button type="button" id="open-lg">生徒アカウントでログイン</button>';
     const d=document.getElementById('lgd');
-    el.querySelector('button').onclick=()=>{goroLoginForm(document.getElementById('lgd-f'));d.showModal();d.querySelector('button.btn,input').focus()};
+    el.querySelector('button').onclick=()=>{const f=goroLoginForm(document.getElementById('lgd-f'));d.showModal();(pkOK?d.querySelector('.pkl button'):f.password.value?f.querySelector('button'):f.login.value?f.password:f.login).focus()};
     document.getElementById('close-lg').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
   }
@@ -510,7 +873,7 @@ const st={mode:'card',eras:new Set(ERAS),count:10,review:false,q:[],i:0,score:0,
 const ring='<svg class="ring" viewBox="0 0 44 68" aria-hidden="true"><defs><linearGradient id="mt" x1="0" x2="1"><stop offset="0" stop-color="#8d939a"/><stop offset=".5" stop-color="#eef1f4"/><stop offset="1" stop-color="#7c8289"/></linearGradient></defs><ellipse cx="22" cy="34" rx="15" ry="30" fill="none" stroke="url(#mt)" stroke-width="5"/></svg><span class="hole"></span>';
 
 const eraBox=$('#eras');
-eraBox.insertAdjacentHTML('beforeend','<button class="seg" id="e-all" data-era="all" aria-pressed="true">全部</button>'+ERAS.map((e,i)=>`<button class="seg" id="e-${i}" data-era="${e}" aria-pressed="true">${e}</button>`).join(''));
+$('#eg').insertAdjacentHTML('beforeend','<button class="seg" id="e-all" data-era="all" aria-pressed="true">全部</button>'+ERAS.map((e,i)=>`<button class="seg" id="e-${i}" data-era="${e}" aria-pressed="true">${e}</button>`).join(''));
 
 const others=(d,f)=>DATA.filter(x=>x!==d&&x.r!==d.r&&f(x));
 function pickSpread(list,n,used){
@@ -545,6 +908,559 @@ const THEMES=[
 {n:'冷戦',s:'冷戦',d:'アメリカとソ連の対立が、朝鮮やベトナム、カリブ海で戦争や危機を生み、1989年に終わりを迎えた。',k:['1950|朝鮮戦争の開始','1959|キューバ革命','1962|キューバ危機','1965|ベトナム戦争の本格化（北爆開始）','1975|サイゴン陥落（ベトナム戦争終結）','1989|ベルリンの壁崩壊・マルタ会談（冷戦終結）','1991|ソ連の崩壊']}
 ];
 const THEME_OF=new Map();THEMES.forEach(t=>t.k.forEach(k=>THEME_OF.set(k,t)));
+/* 人物カード：id・名前・生没年・地域・レア度(1〜3)・ひとこと・関係する年号（「年|出来事」でデータと一致させる） */
+// 人物カード。並びは [id・名前・生没年・地域・レア度・ひとこと・関係する年号・時代]。時代は ERAS のどれか（ガチャは時代ごとに分かれる）
+const PEOPLE=[
+['sum','シュメール人','前3000頃〜前2000頃','西アジア',1,'メソポタミア南部にウル・ウルクなどの都市国家をつくった人々。くさび形文字や六十進法を生み出した。','','古代'],
+['hit','ヒッタイト人','前1680頃〜前1190頃','西アジア',1,'アナトリア（小アジア）に王国を建てた人々。早くから鉄器を使い、馬にひかせた戦車でバビロン第1王朝を滅ぼした。','','古代'],
+['ame','アメンホテプ4世','?〜前1334頃','アフリカ',2,'エジプト新王国のファラオ。アテンだけをまつる一神教を始め、都をテル＝エル＝アマルナに移した。写実的なアマルナ美術が生まれた。','','古代'],
+['gau','ガウタマ＝シッダールタ','前563頃〜前483頃','南アジア',3,'八正道の実践による解脱を説き、仏教を開いた。ヴァルナ制を否定し、商人などに支持された。','','古代'],
+['dar','ダレイオス1世','前550頃〜前486','西アジア',2,'アケメネス朝の最盛期の王。全国をサトラップ（知事）に治めさせ、「王の道」を整え、ペルセポリスを建てた。','前500|ペルシア戦争の開始（イオニアの反乱）','古代'],
+['kon','孔子','前551頃〜前479','東アジア',1,'春秋時代の魯の思想家。仁と礼による徳の政治を説き、儒家の祖となった。弟子たちが言行を『論語』にまとめた。','','古代'],
+['son','孫子','前6世紀〜前5世紀頃','東アジア',1,'春秋時代の兵法家。「彼を知り己を知れば百戦殆うからず」で知られる兵法書『孫子』を書いたとされる。','','古代'],
+['per','ペリクレス','前495頃〜前429','ヨーロッパ',1,'アテネ民主政の全盛期の指導者。パルテノン神殿を建て直した。ペロポネソス戦争の初めに疫病で亡くなった。','前431|ペロポネソス戦争の開始','古代'],
+['soc','ソクラテス','前469頃〜前399','ヨーロッパ',2,'アテネの哲学者。問答を通して「無知の知」を説いたが、裁判で死刑となった。弟子にプラトンがいる。','','古代'],
+['ari','アリストテレス','前384〜前322','ヨーロッパ',3,'プラトンに学び、アレクサンドロス大王の家庭教師をつとめた。学問を体系化し「万学の祖」と呼ばれる。','','古代'],
+['aso','アショーカ王','?〜前232頃','南アジア',1,'マウリヤ朝の最盛期の王。カリンガ征服の悲惨さを悔いて仏教に帰依し、ダルマ（法）による政治を磨崖碑・石柱碑に刻ませた。','','古代'],
+['shi','始皇帝','前259〜前210','東アジア',3,'中国をはじめて統一し、「皇帝」の称号を使った。','前221|秦の始皇帝が中国統一','古代'],
+['bok','冒頓単于','?〜前174','中央アジア',1,'匈奴を強大にし、漢の高祖を破った。','前209|匈奴の冒頓単于が即位','古代'],
+['ryu','劉邦','前256頃〜前195','東アジア',1,'農民の出身。秦の滅亡後、項羽との戦いに勝って漢（前漢）を建てた。高祖とよばれる。','前202|漢の建国','古代'],
+['wu','武帝（漢）','前156〜前87','東アジア',2,'匈奴と戦い、張騫を西方へ送って漢の最盛期を築いた。','前141|漢の武帝が即位','古代'],
+['phi','フィリッポス2世','前382〜前336','ヨーロッパ',2,'マケドニアの王。重装歩兵の密集隊形（ファランクス）で軍を強くし、カイロネイアの戦いでアテネ・テーベを破ってギリシアを従えた。','前338|カイロネイアの戦い','古代'],
+['ale','アレクサンドロス大王','前356〜前323','ヨーロッパ',3,'東方遠征でアケメネス朝を倒し、インダス川まで進んだ。','前334|アレクサンドロスの東方遠征','古代'],
+['han','ハンニバル','前247〜前183','アフリカ',2,'カルタゴの将軍。象を連れてアルプスを越え、ローマを追いつめた。','前264|ポエニ戦争の開始','古代'],
+['spa','スパルタクス','?〜前71','ヨーロッパ',1,'剣闘士を率いて、ローマに対する大反乱を起こした。','前73|スパルタクスの反乱','古代'],
+['cae','カエサル','前100〜前44','ヨーロッパ',3,'ガリアを征服し、独裁官となったが暗殺された。','前44|カエサル暗殺','古代'],
+['cle','クレオパトラ','前69〜前30','アフリカ',2,'プトレマイオス朝最後の女王。カエサルやアントニウスと結んだが、アクティウムの海戦に敗れ、エジプトはローマに併合された。','前30|プトレマイオス朝エジプトの滅亡','古代'],
+['aug','アウグストゥス','前63〜後14','ヨーロッパ',3,'アクティウムの海戦に勝ち、ローマの帝政を始めた。','前27|オクタウィアヌスがアウグストゥスの称号を得る（帝政開始）','古代'],
+['jes','イエス','前4頃〜後30頃','西アジア',3,'ユダヤ教の律法主義を批判して神の愛と隣人愛を説き、十字架にかけられた。弟子たちがキリスト教を広めた。','','古代'],
+['dou','董仲舒','前176頃〜前104頃','東アジア',1,'前漢の儒学者。武帝に儒学を国の学問とするよう説き、儒学が官学となるきっかけをつくった。','','古代'],
+['kob','光武帝','前6〜後57','東アジア',1,'漢を復興して後漢を建て、都を洛陽においた。','25|後漢の建国（光武帝）','古代'],
+['tra','トラヤヌス','53〜117','ヨーロッパ',2,'五賢帝の2人目。ダキアなどを征服して、ローマ帝国の領土を最大にした。','96|五賢帝時代の始まり','古代'],
+['mar','マルクス＝アウレリウス＝アントニヌス','121〜180','ヨーロッパ',2,'五賢帝の最後の皇帝。ストア派の哲学者でもあり『自省録』を書いた。中国の記録に「大秦王安敦」として出てくる。','166|大秦王安敦の使者が中国（日南郡）に来る','古代'],
+['him','卑弥呼','?〜248頃','東アジア',1,'倭の邪馬台国の女王。魏に使いを送り、「親魏倭王」の称号と金印を授かった（『魏志』倭人伝）。','','古代'],
+['kan','カニシカ王','?〜150頃','南アジア',1,'クシャーナ朝の最盛期の王。仏教を保護し、ギリシア風の仏像をつくるガンダーラ美術が栄えた。','','古代'],
+['dio','ディオクレティアヌス帝','244頃〜311頃','ヨーロッパ',3,'帝国を4人で分けて治める四帝分治制をしき、皇帝を神のようにあがめさせる専制君主政を始めた。キリスト教徒を大迫害した。','284|ディオクレティアヌス即位（専制君主政）','古代'],
+['con','コンスタンティヌス帝','?〜337','ヨーロッパ',3,'キリスト教を公認し、都をコンスタンティノープルに移した。','313|ミラノ勅令（キリスト教公認）','古代'],
+['the','テオドシウス帝','347〜395','ヨーロッパ',2,'キリスト教をローマ帝国の国教とし、ほかの宗教を禁じた。死後、帝国は東西に分かれた。','395|ローマ帝国の東西分裂','古代'],
+['hok','法顕','337頃〜422頃','東アジア',1,'東晋の僧。陸路でインドに渡って仏典を集め、海路で帰国して旅の記録『仏国記』を書いた。','399|法顕のインド訪問','古代'],
+['kou','孝文帝','467〜499','東アジア',1,'北魏の皇帝。均田制を始め、都を平城から洛陽に移して、鮮卑の服装や言葉を中国風に改める漢化政策を進めた。','','古代'],
+['odo','オドアケル','433頃〜493','ヨーロッパ',1,'ゲルマン人の傭兵隊長。476年に西ローマ皇帝を退位させ、西ローマ帝国を滅ぼした。','476|西ローマ帝国の滅亡','古代'],
+['clo','クローヴィス','466頃〜511','ヨーロッパ',2,'フランク王国を建て、正統派のキリスト教に改宗した。','481|クローヴィスがフランク王国を建国','古代'],
+['jus','ユスティニアヌス帝','483〜565','ヨーロッパ',3,'ローマ帝国の旧領を取り戻し、『ローマ法大全』をまとめさせた。','527|ユスティニアヌス帝の即位','中世'],
+['kho','ホスロー1世','?〜579','西アジア',2,'ササン朝の最盛期の王。ビザンツ帝国のユスティニアヌス帝と戦い、突厥と結んでエフタルを滅ぼした。','','中世'],
+['you','煬帝','569〜618','東アジア',1,'隋の第2代皇帝。華北と江南を結ぶ大運河を完成させたが、3度の高句麗遠征に失敗し、反乱の中で殺された。','612|隋の煬帝の高句麗遠征（第1回）','中世'],
+['gnj','玄奘','602〜664','東アジア',1,'唐の僧。陸路でインドに渡ってナーランダー僧院で学び、多くの経典を持ち帰って訳した。旅の記録が『大唐西域記』。','629|玄奘のインド訪問','中世'],
+['ali','アリー','600頃〜661','西アジア',1,'ムハンマドのいとこで娘婿。第4代正統カリフとなったが暗殺され、ウマイヤ朝が開かれた。アリーの子孫だけを指導者と認める人々がシーア派となった。','661|ウマイヤ朝の成立','中世'],
+['bu','則天武后','624頃〜705','東アジア',1,'中国史上ただ一人の女帝。唐の国号を周に改めて即位し、科挙で選んだ官僚を重く用いた。','690|武則天（則天武后）の即位','中世'],
+['gij','義浄','635〜713','東アジア',1,'唐の僧。海路でインドに渡り、行き帰りにシュリーヴィジャヤに滞在した。『南海寄帰内法伝』を書いた。','671|義浄のインド訪問','中世'],
+['cma','カール＝マルテル','688頃〜741','ヨーロッパ',2,'フランク王国の宮宰。トゥール・ポワティエ間の戦いでウマイヤ朝の軍を退け、西ヨーロッパのキリスト教世界を守った。','732|トゥール・ポワティエ間の戦い','中世'],
+['gen','玄宗','685〜762','東アジア',1,'唐の皇帝。前半は「開元の治」とよばれる安定した政治を行ったが、晩年は楊貴妃を寵愛し、安史の乱を招いた。','755|安史の乱','中世'],
+['yok','楊貴妃','719〜756','東アジア',1,'唐の玄宗に寵愛された妃。一族の楊国忠が力をふるい、安史の乱の中で殺された。白居易の「長恨歌」にうたわれた。','','中世'],
+['abe','阿倍仲麻呂','698〜770','東アジア',1,'遣唐使とともに唐に渡った留学生。科挙に合格して唐の役人となり、李白や王維と交わったが、日本には帰れなかった。','','中世'],
+['pip','ピピン','714〜768','ヨーロッパ',1,'カール＝マルテルの子。メロヴィング朝にかわってカロリング朝を開き、ラヴェンナ地方を教皇に寄進した。','751|カロリング朝の成立（ピピン即位）','中世'],
+['chm','カール大帝','742頃〜814','ヨーロッパ',3,'西ヨーロッパの大部分を統一し、800年に教皇レオ3世から西ローマ皇帝の冠を受けた。','800|カールの戴冠','中世'],
+['har','ハールーン＝アッラシード','766頃〜809','西アジア',2,'アッバース朝の最盛期のカリフ。都バグダードは人口100万の大都市となり、『千夜一夜物語』にも登場する。','','中世'],
+['ott','オットー1世','912〜973','ヨーロッパ',3,'レヒフェルトの戦いでマジャール人を破り、962年に教皇から皇帝の冠を受けた。神聖ローマ帝国の始まり。','962|神聖ローマ帝国の成立（オットー1世戴冠）','中世'],
+['shu','朱全忠','852〜912','東アジア',1,'黄巣の乱で反乱軍から唐側に寝返って力をつけ、907年に唐を滅ぼして後梁を建てた。五代十国時代の始まり。','907|唐の滅亡','中世'],
+['aba','耶律阿保機','872〜926','東アジア',1,'契丹（キタイ）の諸部族をまとめ、916年に遼（契丹）を建てた初代皇帝。契丹文字をつくり、926年に渤海を滅ぼした。','926|渤海の滅亡（契丹が滅ぼす）','中世'],
+['zha','趙匡胤','927〜976','東アジア',1,'960年に宋（北宋）を建てた初代皇帝（太祖）。節度使の力をおさえて文官が政治を動かす文治主義をとり、科挙に殿試を加えた。','960|宋（北宋）の建国','中世'],
+['hug','ユーグ＝カペー','940頃〜996','ヨーロッパ',1,'パリ伯。987年に諸侯に選ばれてフランス王となり、カペー朝を開いた。はじめ王の領地はせまかった。','987|カペー朝の成立','中世'],
+['vla','ウラディミル1世','?〜1015','ヨーロッパ',1,'キエフ公国の大公。ビザンツ帝国からギリシア正教を受け入れ、国の宗教とした。','','中世'],
+['tug','トゥグリル＝ベク','993頃〜1063','西アジア',2,'セルジューク朝を開いた。1055年にバグダードに入り、アッバース朝のカリフからスルタンの称号を受けた。','1055|セルジューク朝がバグダードに入城','中世'],
+['wil','ウィリアム1世','1027頃〜1087','ヨーロッパ',1,'ノルマンディー公。1066年にイングランドを征服してノルマン朝を開いた（ノルマン＝コンクェスト）。','1066|ノルマン＝コンクェスト（ノルマン朝の成立）','中世'],
+['was','王安石','1021〜1086','東アジア',1,'北宋の宰相。神宗のもとで青苗法・市易法などの新法を行い、国の財政を立て直して国を強くしようとしたが、旧法党の反対にあった。','','中世'],
+['gr7','グレゴリウス7世','1020頃〜1085','ヨーロッパ',1,'教会の改革を進めた教皇。叙任権をめぐって神聖ローマ皇帝ハインリヒ4世と争い、1077年にカノッサで皇帝に謝罪させた。','1075|聖職叙任権闘争の開始（グレゴリウス7世とハインリヒ4世）','中世'],
+['he4','ハインリヒ4世','1050〜1106','ヨーロッパ',1,'神聖ローマ皇帝。叙任権をめぐって教皇グレゴリウス7世と争い、破門されて、雪のカノッサで許しを求めた。','1077|カノッサの屈辱','中世'],
+['agu','完顔阿骨打','1068〜1123','東アジア',1,'女真（ジュシェン）を率いて1115年に金を建てた初代皇帝。猛安・謀克の制をつくり、宋と結んで遼を攻めた。','1115|金の建国','中世'],
+['urb','ウルバヌス2世','1042頃〜1099','ヨーロッパ',3,'1095年のクレルモン宗教会議で、イェルサレムを取り戻す十字軍をよびかけた教皇。','1096|第1回十字軍','中世'],
+['sal','サラーフ＝アッディーン','1138〜1193','西アジア',2,'アイユーブ朝を開き、1187年に十字軍からイェルサレムを取り戻した。第3回十字軍のリチャード1世と戦った。','1187|サラーフ＝アッディーン（サラディン）がイェルサレム奪回','中世'],
+['inn','インノケンティウス3世','1161〜1216','ヨーロッパ',3,'教皇権の絶頂期の教皇。「教皇は太陽、皇帝は月」と言い、第4回十字軍をよびかけた。','1202|第4回十字軍','中世'],
+['bra','ブラマンテ','1444〜1514','ヨーロッパ',1,'盛期ルネサンスのイタリアの建築家。教皇ユリウス2世に命じられて、サン＝ピエトロ大聖堂の建て直しの設計をした。','','近世'],
+['amv','アメリゴ＝ヴェスプッチ','1454〜1512','ヨーロッパ',1,'フィレンツェ出身の航海者。南アメリカの海岸を探検し、そこがアジアではなく「新大陸」だと唱えた。「アメリカ」という名前は彼の名からとられた。','','近世'],
+['jo2','ジョアン2世','1455〜1495','ヨーロッパ',1,'ポルトガル王。アフリカ西岸の探検を進め、バルトロメウ＝ディアスが喜望峰に着いた。スペインとトルデシリャス条約を結んだ。','1488|バルトロメウ＝ディアスが喜望峰に到達','近世'],
+['he7','ヘンリ7世','1457〜1509','ヨーロッパ',1,'バラ戦争に勝ってテューダー朝を開いたイギリス王。王権を強め、絶対王政の土台をつくった。','1485|テューダー朝の成立','近世'],
+['col','コロンブス','1451頃〜1506','ヨーロッパ',3,'ジェノヴァ生まれの航海者。スペイン女王イサベルの援助で大西洋を西へ進み、1492年にサンサルバドル島に着いた。','1492|コロンブスがアメリカ大陸（サンサルバドル島）到達','近世'],
+['leo','レオナルド＝ダ＝ヴィンチ','1452〜1519','ヨーロッパ',3,'「最後の晩餐」「モナ＝リザ」をえがいたルネサンスの万能の天才。解剖学や機械の研究にも打ちこんだ。','','近世'],
+['l10','レオ10世','1475〜1521','ヨーロッパ',2,'メディチ家出身の教皇。ラファエロらを保護し、サン＝ピエトロ大聖堂を建て直すために贖宥状を売り出した。これをルターが批判して宗教改革が始まった。','1517|ルターの「九十五カ条の論題」（宗教改革の始まり）','近世'],
+['lut','ルター','1483〜1546','ヨーロッパ',3,'贖宥状の販売を批判して「九十五カ条の論題」を出し、宗教改革を始めた。聖書をドイツ語に訳した。','1517|ルターの「九十五カ条の論題」（宗教改革の始まり）','近世'],
+['vas','ヴァスコ＝ダ＝ガマ','1469頃〜1524','ヨーロッパ',1,'ポルトガルの航海者。アフリカ南端の喜望峰をまわって、1498年にインドのカリカットに着き、ヨーロッパからインドへの航路を開いた。','1498|ヴァスコ＝ダ＝ガマがインドに到達','近世'],
+['sel','セリム1世','1470〜1520','西アジア',1,'オスマン帝国のスルタン。チャルディラーンの戦いでサファヴィー朝を破り、マムルーク朝を滅ぼしてメッカ・メディナの保護者となった。','1517|オスマン帝国がマムルーク朝を滅ぼす','近世'],
+['piz','ピサロ','1470頃〜1541','ヨーロッパ',1,'スペインの征服者。少ない兵でアンデス山地に入り、皇帝アタワルパを捕らえてインカ帝国を滅ぼした。のちにリマの町を建てた。','1532|ピサロがインカ帝国に侵入','近世'],
+['mag','マゼラン','1480頃〜1521','ヨーロッパ',1,'ポルトガル出身の航海者。スペイン王の援助で西へ向かい、太平洋を横断したが、フィリピンで殺された。部下が世界周航をなしとげた。','1519|マゼランの世界周航出発','近世'],
+['sul','スレイマン1世','1494〜1566','西アジア',3,'オスマン帝国の最盛期のスルタン。ウィーンを包囲し、プレヴェザの海戦に勝った。「立法者」とよばれる。','1529|ウィーン包囲戦（第1次）','近世'],
+['chi','チンギス＝カン','1162頃〜1227','中央アジア',1,'モンゴル高原の部族をまとめ、1206年にクリルタイで大ハンに選ばれてモンゴル帝国を建てた。騎馬軍団を率いて西へ遠征し、ホラズム＝シャー朝を倒した。','1206|チンギス＝カンの即位','中世'],
+['joh','ジョン王','1167〜1216','ヨーロッパ',2,'フランスのフィリップ2世に敗れて大陸の領土の多くを失い、貴族に迫られて大憲章（マグナ＝カルタ）を認めた。','1215|大憲章（マグナ＝カルタ）','中世'],
+['ogo','オゴデイ','1186〜1241','中央アジア',1,'チンギス＝カンの子で、モンゴル帝国の第2代大ハン。都カラコルムを建て、駅伝制（ジャムチ）を整えた。金を滅ぼし、バトゥをヨーロッパ遠征に送った。','1234|金の滅亡（モンゴルが滅ぼす）','中世'],
+['bat','バトゥ','1207〜1255','中央アジア',1,'チンギス＝ハンの孫。ヨーロッパ遠征でワールシュタットの戦いに勝ち、南ロシアにキプチャク＝ハン国を建てた。','1236|バトゥの西征','中世'],
+['mng','モンケ','1209〜1259','中央アジア',1,'モンゴル帝国の第4代大ハン。弟のフビライを南宋や大理へ、フレグを西アジアへ遠征させた。フランスから来たルブルックに会った。','1254|ルブルックのモンゴル訪問・モンゴルが大理を滅ぼす','中世'],
+['lo9','ルイ9世','1214〜1270','ヨーロッパ',2,'カペー朝のフランス王。南フランスのアルビジョワ派を平定し、2度の十字軍を起こしたが、チュニスで病死した。','1270|第7回十字軍（ルイ9世がチュニスで病死し失敗）','中世'],
+['bac','ロジャー＝ベーコン','1214頃〜1294頃','ヨーロッパ',2,'イギリスのフランチェスコ会修道士。観察と実験を重んじ、近代科学のさきがけとなった。','','中世'],
+['hul','フレグ','1218〜1265','西アジア',1,'チンギス＝ハンの孫。西アジアに遠征して1258年にバグダードを落とし、アッバース朝を滅ぼしてイル＝ハン国を建てた。','1258|アッバース朝の滅亡','中世'],
+['gha','ガザン＝ハン','1271〜1304','西アジア',1,'イル＝ハン国の君主。イスラーム教に改宗して国の宗教とし、宰相ラシード＝アッディーンを用いて税制などを改めた。','','中世'],
+['bo8','ボニファティウス8世','1235頃〜1303','ヨーロッパ',1,'教皇権が最も強いと主張した教皇。聖職者への課税をめぐってフランス王フィリップ4世と争い、アナーニ事件でとらえられた。','1303|アナーニ事件','中世'],
+['mcv','モンテ＝コルヴィノ','1247〜1328','ヨーロッパ',1,'イタリアのフランチェスコ会修道士。教皇の使者として元の大都に来て、中国で初めてカトリックを布教し、大都の大司教になった。','','中世'],
+['mpo','マルコ＝ポーロ','1254〜1324','ヨーロッパ',1,'ヴェネツィアの商人。元の大都に来てフビライに仕えた。帰国後に語った旅の話は『世界の記述』（東方見聞録）にまとめられ、ヨーロッパ人のアジアへの関心を高めた。','1275|マルコ＝ポーロが大都に到着','中世'],
+['ph4','フィリップ4世','1268〜1314','ヨーロッパ',1,'カペー朝のフランス王。三部会を開き、アナーニ事件で教皇ボニファティウス8世をとらえ、教皇庁をアヴィニョンに移させた。','1303|アナーニ事件','中世'],
+['ka4','カール4世','1316〜1378','ヨーロッパ',1,'神聖ローマ皇帝。金印勅書を出して、7人の選帝侯が皇帝を選ぶしくみを定めた。プラハ大学をつくった。','','中世'],
+['wyc','ウィクリフ','1320頃〜1384','ヨーロッパ',1,'イギリスのオクスフォード大学の神学者。教会の権威を批判し、聖書を英語に訳した。その説はフスに受けつがれた。','','中世'],
+['edb','エドワード黒太子','1330〜1376','ヨーロッパ',1,'イギリス王エドワード3世の長男。百年戦争のはじめ、クレシーやポワティエの戦いでフランス軍を破った。','1346|クレシーの戦い','中世'],
+['tim','ティムール','1336〜1405','中央アジア',1,'チャガタイ＝ハン国の分裂のなかから出て、1370年にティムール朝を開いた。サマルカンドを都とし、アンカラの戦いでオスマン帝国を破った。','1370|ティムール朝の成立','中世'],
+['zyz','朱元璋','1328〜1398','東アジア',2,'貧しい農家の出身で、紅巾の乱に加わり、1368年に明を建てた初代皇帝（洪武帝）。元を北へ追いやり、里甲制を整え、魚鱗図冊・賦役黄冊をつくった。','1368|明の建国','中世'],
+['bay','バヤジット1世','1360頃〜1403','西アジア',1,'オスマン帝国のスルタン。ニコポリスの戦いでヨーロッパの十字軍を破ったが、アンカラの戦いでティムールに敗れてとらえられた。','1402|アンカラの戦い','中世'],
+['yon','永楽帝','1360〜1424','東アジア',1,'明の第3代皇帝。靖難の役で甥から位を奪い、都を北京に移して紫禁城を建てた。鄭和に南海遠征をさせ、モンゴルにも自ら遠征した。','1405|鄭和の南海遠征','中世'],
+['hus','フス','1370頃〜1415','ヨーロッパ',2,'ベーメン（ボヘミア）の神学者。ウィクリフの説を受けついで教会を批判し、コンスタンツ公会議で異端とされて火刑になった。','1414|コンスタンツ公会議','中世'],
+['zhe','鄭和','1371〜1434頃','東アジア',1,'明の永楽帝に仕えたイスラーム教徒の宦官。大船団を率いて7回の南海遠征を行い、アフリカ東岸まで達した。','1405|鄭和の南海遠征','中世'],
+['jea','ジャンヌ＝ダルク','1412〜1431','ヨーロッパ',1,'百年戦争でフランスを救った農民の少女。オルレアンの包囲を破り、シャルル7世をランスで戴冠させた。のちに火刑となった。','1429|ジャンヌ＝ダルクがオルレアンの包囲を破る','中世'],
+['me2','メフメト2世','1432〜1481','西アジア',2,'オスマン帝国のスルタン。1453年にコンスタンティノープルを落としてビザンツ帝国を滅ぼし、この町（イスタンブル）を都とした。','1453|ビザンツ帝国の滅亡','中世'],
+['iv3','イヴァン3世','1440〜1505','ヨーロッパ',1,'モスクワ大公。キプチャク＝ハン国の支配から独立し、ビザンツ皇帝のめいと結婚してツァーリ（皇帝）の称号を使った。','','中世'],
+['he8','ヘンリ8世','1491〜1547','ヨーロッパ',2,'テューダー朝のイギリス王。離婚問題で教皇と対立し、1534年に首長法を出してイギリス国教会をつくり、ローマ＝カトリック教会から離れた。','1534|首長法（イギリス国教会成立）','近世'],
+['fr1','フランソワ1世','1494〜1547','ヨーロッパ',1,'ヴァロワ朝のフランス王。イタリア戦争で神聖ローマ皇帝カール5世と争った。レオナルド＝ダ＝ヴィンチを招くなどルネサンス文化を保護し、シャンボール城を建てた。','1494|イタリア戦争','近世'],
+['ka5','カール5世','1500〜1558','ヨーロッパ',3,'神聖ローマ皇帝とスペイン王を兼ね、ヴォルムス帝国議会にルターを呼び出した。','1519|カール5世の即位（神聖ローマ皇帝）','近世'],
+['xav','フランシスコ＝ザビエル','1506〜1552','ヨーロッパ',1,'イエズス会をつくった一人。アジアでの布教にあたり、1549年に日本に来て、初めてキリスト教を伝えた。','','近世'],
+['cal','カルヴァン','1509〜1564','ヨーロッパ',3,'ジュネーヴで宗教改革を進め、予定説を説いた。その教えは商工業者に広まり、ユグノーやピューリタンを生んだ。','','近世'],
+['fe2','フェリペ2世','1527〜1598','ヨーロッパ',3,'スペインの全盛期の王。レパントの海戦でオスマン帝国を破り、ポルトガルも併合して「太陽の沈まぬ国」を築いた。','1556|フェリペ2世即位（ネーデルラントがスペイン領に）','近世'],
+['nob','織田信長','1534〜1582','東アジア',1,'日本の戦国大名。長篠の戦いで鉄砲隊を活用し、楽市・楽座などの新しい政策を進めて、天下統一の土台をつくった。','','近世'],
+['hid','豊臣秀吉','1537〜1598','東アジア',1,'織田信長のあとをついで日本を統一した。太閤検地や刀狩を行った。2度にわたって朝鮮に出兵した（壬辰・丁酉倭乱）。','','近世'],
+['akb','アクバル','1542〜1605','南アジア',1,'ムガル帝国の第3代皇帝。北インドを広く支配し、マンサブダール制で役人を位分けした。ヒンドゥー教徒にかけていた人頭税（ジズヤ）をやめ、宗教の融和をはかった。','','近世'],
+['tok','徳川家康','1543〜1616','東アジア',1,'関ヶ原の戦いに勝ち、1603年に江戸幕府を開いた。朱印船貿易をすすめた。','','近世'],
+['yss','李舜臣','1545〜1598','東アジア',1,'朝鮮王朝の水軍の将軍。豊臣秀吉の朝鮮出兵のとき、亀甲船を使って日本の水軍を何度も破った。','','近世'],
+['sha','シェークスピア','1564〜1616','ヨーロッパ',1,'エリザベス1世の時代のイギリスの劇作家。『ハムレット』『ロミオとジュリエット』などを書いた。','','近世'],
+['iv4','イヴァン4世','1530〜1584','ヨーロッパ',2,'正式にツァーリ（皇帝）を名のったモスクワ大公。カザン＝ハン国を併合し、貴族をおさえる恐怖政治を行った。「雷帝」とよばれる。','','近世'],
+['wor','オラニエ公ウィレム','1533〜1584','ヨーロッパ',1,'オランダ独立戦争の指導者。スペインの支配に立ち向かい、北部の州をまとめてユトレヒト同盟を結んだ。暗殺されたが「オランダ独立の父」とよばれる。','1568|オランダ独立戦争の開始','近世'],
+['eli','エリザベス1世','1533〜1603','ヨーロッパ',3,'統一法でイギリス国教会を確立し、スペインの無敵艦隊を破った。東インド会社をつくったテューダー朝最後の女王。','1588|スペイン無敵艦隊（アルマダ）がイギリスに敗北','近世'],
+['hn4','アンリ4世','1553〜1610','ヨーロッパ',2,'ブルボン朝を開いたフランス王。もとユグノーだったがカトリックに改宗し、1598年にナントの王令を出してユグノー戦争を終わらせた。','1598|ナントの王令','近世'],
+['nur','ヌルハチ','1559〜1626','東アジア',2,'女真（ジュシェン）の諸部をまとめ、1616年に後金を建てた。八旗という軍事・行政のしくみをつくり、満洲文字をつくらせた。','1616|ヌルハチの即位・後金（のちの清）の建国','近世'],
+['ab1','アッバース1世','1571〜1629','西アジア',2,'サファヴィー朝の最盛期のシャー。オスマン帝国からイラクなどを取り戻し、ポルトガルからホルムズ島を奪った。新しい都イスファハーンは「世界の半分」とよばれた。','','近世'],
+['ja1','ジェームズ1世','1566〜1625','ヨーロッパ',2,'スコットランド王からイングランド王となり、ステュアート朝を開いた。王権神授説を唱えて議会と対立した。『欽定訳聖書』をつくらせた。','1603|ステュアート朝の成立（イギリス）','近世'],
+['hob','ホッブズ','1588〜1679','ヨーロッパ',1,'イギリスの政治思想家。『リヴァイアサン』で、人は自然のままだと「万人の万人に対する闘争」になると考え、社会契約によって強い国家が必要だと説いた。','','近世'],
+['hot','ホンタイジ','1592〜1643','東アジア',1,'ヌルハチの子で、後金の第2代皇帝。内モンゴルを従え、1636年に国号を清と改めた。朝鮮も従わせた。','1636|国号を清に改める','近世'],
+['ch1','チャールズ1世','1600〜1649','ヨーロッパ',3,'ステュアート朝のイギリス王。王権神授説をとって議会と対立し、権利の請願を無視して議会を開かなかった。ピューリタン革命に敗れ、1649年に処刑された。','1649|チャールズ1世の処刑','近世'],
+['crm','クロムウェル','1599〜1658','ヨーロッパ',3,'ピューリタン革命の指導者。鉄騎隊を率いて王党派を破り、チャールズ1世を処刑して共和政を始めた。のちに護国卿となって独裁政治を行った。','1642|ピューリタン革命の開始','近世'],
+['l13','ルイ13世','1601〜1643','ヨーロッパ',1,'ブルボン朝のフランス王。宰相リシュリューを用いて三部会を開かなくなり、ユグノーの拠点ラ＝ロシェルを落として、絶対王政の土台を固めた。','','近世'],
+['lzc','李自成','1606〜1645','東アジア',1,'明の末に農民反乱を率いた指導者。1644年に北京を落として明を滅ぼしたが、呉三桂が招き入れた清の軍に敗れた。','1644|明の滅亡（李自成の乱）','近世'],
+['gos','呉三桂','1612〜1678','東アジア',1,'明の将軍。李自成が明を滅ぼすと、山海関を開いて清軍を招き入れた。のちに三藩の乱を起こした。','1644|明の滅亡（李自成の乱）','近世'],
+['aur','アウラングゼーブ','1618〜1707','南アジア',2,'ムガル帝国の第6代皇帝。帝国の領土を最大にしたが、厳格なイスラーム教徒で、ジズヤ（人頭税）を復活させたため、ヒンドゥー教徒などの反発をまねいた。','','近世'],
+['clb','コルベール','1619〜1683','ヨーロッパ',1,'ルイ14世の財務総監。重商主義の政策をとり、王立マニュファクチュアをつくり、東インド会社を立て直して、フランスの産業と貿易を育てた。','','近世'],
+['fwi','フリードリヒ＝ヴィルヘルム','1620〜1688','ヨーロッパ',1,'「大選帝侯」とよばれたブランデンブルク選帝侯。常備軍をつくってプロイセンの軍事国家の土台を築き、ポツダム勅令でフランスのユグノーを受け入れた。','','近世'],
+['tei','鄭成功','1624〜1662','東アジア',1,'母は日本人。明の復興をめざして清と戦い、オランダ人を追い出して台湾を拠点とした。','','近世'],
+['l14','ルイ14世','1638〜1715','ヨーロッパ',3,'「太陽王」とよばれたブルボン朝のフランス王。「朕は国家なり」と言われる絶対王政の最盛期を築き、ヴェルサイユ宮殿を建てた。ナントの王令を廃止し、スペイン継承戦争を起こした。','1701|スペイン継承戦争の開始','近世'],
+['ch2','チャールズ2世','1630〜1685','ヨーロッパ',1,'ピューリタン革命で処刑されたチャールズ1世の子。1660年に亡命先から帰って王になった（王政復古）。王立協会を認めるなど科学も保護した。','','近世'],
+['pe1','ピョートル1世','1672〜1725','ヨーロッパ',3,'「大帝」とよばれたロシア皇帝。西ヨーロッパにならって国を改革し、北方戦争でスウェーデンを破ってバルト海に進出した。新しい都ペテルブルクを建てた。','1682|ピョートル1世の即位','近世'],
+['kxi','康熙帝','1654〜1722','東アジア',2,'清の第4代皇帝。三藩の乱をしずめ、台湾の鄭氏を降伏させた。ロシアとネルチンスク条約を結んで国境を決めた。','1689|ネルチンスク条約','近世'],
+['yzh','雍正帝','1678〜1735','東アジア',2,'清の第5代皇帝。軍機処を置いて皇帝の権力を強め、地丁銀制を全国に広めた。ロシアとキャフタ条約を結び、キリスト教の布教を禁止した。','1727|キャフタ条約','近世'],
+['loc','ロック','1632〜1704','ヨーロッパ',2,'イギリスの哲学者。『統治二論』で、人民には政府に抵抗する権利（抵抗権）があると唱え、名誉革命を支持した。その考えはアメリカ独立宣言にも影響を与えた。','1688|名誉革命','近世'],
+['wal','ウォルポール','1676〜1745','ヨーロッパ',1,'イギリスのホイッグ党の政治家で、事実上の最初の首相。議会の多数派が内閣をつくり、議会に責任を負う責任内閣制の始まりとなった。','','近世'],
+['cas','カスティリオーネ','1688〜1766','ヨーロッパ',1,'イタリア出身のイエズス会宣教師。清の宮廷画家として仕え、円明園の設計にも加わった。','','近世'],
+['vol','ヴォルテール','1694〜1778','ヨーロッパ',1,'フランスの啓蒙思想家。『哲学書簡』でカトリック教会の不寛容や絶対王政を批判した。プロイセンのフリードリヒ2世とも交流した。','','近世'],
+['mth','マリア＝テレジア','1717〜1780','ヨーロッパ',2,'オーストリアのハプスブルク家の君主。オーストリア継承戦争でプロイセンにシュレジエンを奪われ、取り戻すために長年の敵フランスと手を結んで（外交革命）七年戦争を戦った。','1740|オーストリア継承戦争の開始','近世'],
+['ek2','エカチェリーナ2世','1729〜1796','ヨーロッパ',3,'ロシアの女帝で啓蒙専制君主。プガチョフの農民反乱をおさえ、3回のポーランド分割に加わり、クリミア半島を手に入れてロシアの領土を大きく広げた。','1772|第1回ポーランド分割','近世'],
+['fr2','フリードリヒ2世','1712〜1786','ヨーロッパ',2,'プロイセンの王で、「君主は国家第一の僕」と述べた啓蒙専制君主。オーストリア継承戦争と七年戦争でシュレジエンを守り、ヴォルテールを招いた。','1756|七年戦争の開始','近世'],
+['kay','ジョン＝ケイ','1704〜1779頃','ヨーロッパ',1,'イギリスの発明家。1733年に飛び杼を発明して、布を織る速さを大きく上げ、産業革命のきっかけの一つとなった。','','近世'],
+['qia','乾隆帝','1711〜1799','東アジア',3,'清の最盛期の皇帝。ジュンガルを滅ぼして新疆とし、清の領土を最大にした。ヨーロッパとの貿易を広州1港に限った。','1758|清がジュンガルを滅ぼす（のち「新疆」と名づける）','近世'],
+['gwa','ワシントン','1732〜1799','南北アメリカ',2,'アメリカ独立戦争で植民地軍の総司令官となって勝利を導き、合衆国憲法ができたあと初代大統領になった。','1775|アメリカ独立戦争の開始','近世'],
+['wat','ワット','1736〜1819','ヨーロッパ',2,'スコットランドの技術者。蒸気機関を改良して、工場の機械を動かす動力に使えるようにし、産業革命を大きく進めた。','1769|ワットが蒸気機関を改良','近世'],
+['jef','ジェファソン','1743〜1826','南北アメリカ',1,'アメリカ独立宣言の主な起草者で、第3代大統領。フランスからルイジアナを買い取って、アメリカの領土を大きく広げた。','1776|アメリカ独立宣言','近世'],
+['l16','ルイ16世','1754〜1793','ヨーロッパ',3,'ブルボン朝のフランス王。財政の立て直しのため1789年に三部会を開いたが、フランス革命が起こった。ヴァレンヌ逃亡事件で信頼を失い、王政が廃止されて1793年に処刑された。','1789|フランス革命（バスティーユ牢獄襲撃）','近世'],
+['man','マリ＝アントワネット','1755〜1793','ヨーロッパ',2,'オーストリアのマリア＝テレジアの娘で、フランス王ルイ16世の王妃。フランス革命のときヴァレンヌ逃亡事件で国民の信頼を失い、夫のあとで処刑された。','1792|フランス第一共和政の成立','近世'],
+['rob','ロベスピエール','1758〜1794','ヨーロッパ',2,'フランス革命のジャコバン派の指導者。公安委員会を中心に恐怖政治を行ったが、テルミドールの反動（1794年）で処刑された。','1792|フランス第一共和政の成立','近世'],
+['tou','トゥサン＝ルヴェルチュール','1743〜1803','南北アメリカ',1,'ハイチ革命の指導者。フランス領サン＝ドマングで黒人奴隷を率いて立ち上がり、のちのハイチ独立（世界で初めての黒人の共和国）への道を開いた。','1791|ハイチ革命の始まり','近世'],
+['dav','ダヴィド','1748〜1825','ヨーロッパ',1,'フランスの古典主義の画家。革命期に「ホラティウス兄弟の誓い」をえがき、のちにナポレオンの宮廷画家として「ナポレオンの戴冠式」をえがいた。','1804|ナポレオンが皇帝に即位','近世'],
+['laf','ラ＝ファイエット','1757〜1834','ヨーロッパ',1,'フランスの貴族・軍人。アメリカ独立戦争に義勇兵として参加し、フランス革命では人権宣言の起草に加わり、国民衛兵の司令官になった。','1789|フランス革命（バスティーユ牢獄襲撃）','近世'],
+['nap','ナポレオン＝ボナパルト','1769〜1821','ヨーロッパ',3,'フランスの軍人。1799年のクーデタで実権をにぎり、ナポレオン法典をつくり、1804年に皇帝になった。ヨーロッパの大部分を支配したが、ロシア遠征に失敗して没落した。','1804|ナポレオンが皇帝に即位','近代'],
+['met','メッテルニヒ','1773〜1859','ヨーロッパ',3,'オーストリアの外相・宰相。ウィーン会議を主導し、正統主義にもとづくウィーン体制で自由主義やナショナリズムをおさえた。1848年の三月革命で失脚した。','1814|ウィーン会議の開始','近代'],
+['c10','シャルル10世','1757〜1836','ヨーロッパ',2,'ルイ16世の弟で、復古王政のフランス王。亡命貴族を助けるなど反動的な政治を行い、アルジェリアに出兵したが、1830年の七月革命で倒れた。','1830|フランス七月革命','近代'],
+['lph','ルイ＝フィリップ','1773〜1850','ヨーロッパ',2,'七月革命のあとに即位したフランス王（七月王政）。大資本家を支えとした政治を行ったが、1848年の二月革命で退位した。','1848|フランス二月革命・ドイツ三月革命（諸国民の春）','近代'],
+['mon','モンロー','1758〜1831','南北アメリカ',1,'アメリカの第5代大統領。1823年にモンロー宣言を出し、アメリカとヨーロッパはおたがいに干渉しないと唱えた。','1823|モンロー宣言','近代'],
+['jac','ジャクソン','1767〜1845','南北アメリカ',1,'アメリカの第7代大統領。初めての西部出身の大統領で、ジャクソニアン＝デモクラシーとよばれる民主政治を進めたが、先住民強制移住法で先住民を西へ追いやった。','','近代'],
+['maa','ムハンマド＝アリー','1769〜1849','アフリカ',2,'オスマン帝国のエジプト総督。マムルークの勢力をなくし、軍隊や産業の近代化を進めた。2度のエジプト＝トルコ戦争でエジプトの総督の位を子孫に伝える権利を得た。','1805|ムハンマド＝アリーがエジプト総督に','近代'],
+['al1','アレクサンドル1世','1777〜1825','ヨーロッパ',1,'ロシア皇帝。ナポレオンのロシア遠征を退け、ウィーン会議のあとに神聖同盟を唱えて、ヨーロッパの保守的な体制を支えた。','1815|神聖同盟・四国同盟','近代'],
+['bol','ボリバル','1783〜1830','南北アメリカ',1,'「解放者」とよばれる南アメリカの独立運動の指導者。ベネズエラなどをスペインの支配から解放し、大コロンビアをつくった。','1819|大コロンビアの独立（ボリバル）','近代'],
+['lin','林則徐','1785〜1850','東アジア',1,'清の役人。欽差大臣として広州に送られ、外国商人のアヘンを没収して処分した。これをきっかけにイギリスがアヘン戦争を起こした。','1840|アヘン戦争','近代'],
+['na3','ナポレオン3世','1808〜1873','ヨーロッパ',3,'ナポレオン1世の甥。二月革命のあと大統領になり、クーデタを経て皇帝となった（第二帝政）。クリミア戦争に加わりパリを改造したが、普仏戦争で捕虜となった。','1853|クリミア戦争の開始','近代'],
+['bis','ビスマルク','1815〜1898','ヨーロッパ',3,'プロイセンの首相。「鉄血政策」で軍備を強め、普墺戦争・普仏戦争に勝って1871年にドイツを統一した。ドイツ帝国の宰相として、ビスマルク体制とよばれる同盟網をつくった。','1862|ビスマルクが首相に（鉄血政策）','近代'],
+['vic','ヴィクトリア女王','1819〜1901','ヨーロッパ',3,'イギリスの女王。その時代、イギリスは「世界の工場」として栄え、世界中に植民地を広げた。1877年にインド皇帝になった。','1877|インド帝国の成立','近代'],
+['wi1','ヴィルヘルム1世','1797〜1888','ヨーロッパ',2,'プロイセン王。ビスマルクを首相にして軍備を強め、普墺戦争・普仏戦争に勝った。1871年、ヴェルサイユ宮殿でドイツ皇帝に即位した。','1871|ドイツ帝国の成立','近代'],
+['dis','ディズレーリ','1804〜1881','ヨーロッパ',1,'イギリス保守党の首相。スエズ運河会社の株を買い取り、ヴィクトリア女王をインド皇帝にしてインド帝国をつくった。第2回選挙法改正も行った。','1875|イギリスがスエズ運河会社の株を買収','近代'],
+['hau','オスマン','1809〜1891','ヨーロッパ',1,'フランスのセーヌ県知事。ナポレオン3世のもとでパリの大改造を行い、広い大通りや上下水道・公園を整えて、今のパリの町並みをつくった。','','近代'],
+['lnc','リンカン','1809〜1865','南北アメリカ',2,'アメリカの第16代大統領。南北戦争で北部を率い、1863年に奴隷解放宣言を出した。ゲティスバーグで「人民の、人民による、人民のための政治」と演説した。','1863|奴隷解放宣言','近代'],
+['hon','洪秀全','1814〜1864','東アジア',1,'キリスト教の影響を受けて上帝会をつくり、1851年に太平天国を建てて清に反乱を起こした。南京を都（天京）とし、天朝田畝制度を唱えた。','1851|太平天国の乱','近代'],
+['al2','アレクサンドル2世','1818〜1881','ヨーロッパ',1,'ロシア皇帝。クリミア戦争に敗れたあと、1861年に農奴解放令を出すなど「大改革」を進めた。のちに暗殺された。','','近代'],
+['mrx','マルクス','1818〜1883','ヨーロッパ',2,'ドイツの思想家。エンゲルスと『共産党宣言』を書き、『資本論』で資本主義のしくみを分析して、科学的社会主義を唱えた。第1インターナショナルの指導にもあたった。','1848|フランクフルト国民議会・『共産党宣言』','近代'],
+['vem','ヴィットーリオ＝エマヌエーレ2世','1820〜1878','ヨーロッパ',1,'サルデーニャ王で、1861年に成立したイタリア王国の最初の王。首相カヴールやガリバルディの力でイタリア統一を進めた。','1861|アメリカ南北戦争の開始・イタリア王国成立','近代'],
+['dia','ディアス','1830〜1915','南北アメリカ',1,'メキシコの大統領。30年以上も独裁を続け、外国の資本を入れて鉄道を建設するなど近代化を進めたが、メキシコ革命で倒された。','1910|メキシコ革命の開始','近代'],
+['mdh','ミドハト＝パシャ','1822〜1884','西アジア',2,'オスマン帝国の大宰相。1876年に、アジアで初めての憲法とされるミドハト憲法をつくったが、アブデュルハミト2世に追放された。','','近代'],
+['cix','西太后','1835〜1908','東アジア',1,'清の同治帝・光緒帝の時代に実権をにぎった皇太后。戊戌の変法をつぶし（戊戌の政変）、義和団戦争では列強に宣戦した。','1900|義和団戦争','近代'],
+['jch','ジョゼフ＝チェンバレン','1836〜1914','ヨーロッパ',1,'イギリスの政治家。植民地相として南アフリカ戦争を進め、帝国特恵関税を唱えて大英帝国の結びつきを強めようとした。','1899|南アフリカ戦争の開始','近代'],
+['hay','ジョン＝ヘイ','1838〜1905','南北アメリカ',2,'アメリカの国務長官。1899年に中国についての門戸開放宣言を出し、門戸開放・機会均等・領土保全を唱えた。','1899|門戸開放宣言（ジョン＝ヘイ）','近代'],
+['afg','アフガーニー','1838〜1897','西アジア',1,'イスラーム世界の改革思想家。ムスリムが団結してヨーロッパ列強に抵抗しようと呼びかけ（パン＝イスラーム主義）、ウラービー運動やイランのタバコ＝ボイコット運動に影響を与えた。','','近代'],
+['ura','ウラービー','1841〜1911','アフリカ',1,'エジプトの軍人。イギリスとフランスによる支配に反対し、「エジプト人のためのエジプト」を掲げて立ち上がったが、イギリス軍に敗れた。','1881|ウラービー運動','近代'],
+['ito','伊藤博文','1841〜1909','東アジア',1,'日本の初代内閣総理大臣。大日本帝国憲法の制定を進めた。韓国統監となったが、ハルビン駅で安重根に暗殺された。','','近代'],
+['ab2','アブデュルハミト2世','1842〜1918','西アジア',2,'オスマン帝国のスルタン。露土戦争を理由にミドハト憲法を停止して専制政治を行い、パン＝イスラーム主義を利用した。青年トルコ革命のあとに退位させられた。','1877|露土戦争（ロシア＝トルコ戦争）','近代'],
+['wi2','ヴィルヘルム2世','1859〜1941','ヨーロッパ',3,'ドイツ皇帝。ビスマルクを辞めさせて、海軍を増強する「世界政策」を進め、イギリスと対立した。第一次世界大戦に敗れ、ドイツ革命で亡命した。','1890|ビスマルク辞職（再保障条約の更新拒否・社会主義者鎮圧法廃止）','近代'],
+['mck','マッキンリー','1843〜1901','南北アメリカ',1,'アメリカの大統領。米西戦争に勝ってフィリピン・グアム・プエルトリコを手に入れ、ハワイも併合した。','1898|ファショダ事件・アメリカ＝スペイン（米西）戦争・戊戌の変法','近代'],
+['chu','チュラロンコン','1853〜1910','東南アジア',1,'タイ（シャム）のラタナコーシン（チャクリ）朝の王（ラーマ5世）。奴隷制の廃止など近代化を進め、イギリスとフランスの間でうまく立ち回って独立を守った。','','近代'],
+['ton','同治帝','1856〜1875','東アジア',1,'清の皇帝。母の西太后が政治を動かした。太平天国の乱がおさえられ、洋務運動が進んだこの時代は「同治中興」とよばれる。','','近代'],
+['til','ティラク','1856〜1920','南アジア',1,'インドの民族運動の急進派の指導者。ベンガル分割令に反対し、国民会議派のカルカッタ大会でスワラージ（自治）・スワデーシ（国産品愛用）などを唱えた。','','近代'],
+['tro','セオドア＝ローズヴェルト','1858〜1919','南北アメリカ',2,'アメリカの第26代大統領。「棍棒外交」でカリブ海に進出し、パナマ運河の建設を始めた。日露戦争のポーツマス条約を仲立ちし、ノーベル平和賞を受けた。','1914|パナマ運河の開通','近代'],
+['kyw','康有為','1858〜1927','東アジア',1,'清末の思想家。光緒帝を動かして、日本の明治維新にならった改革（戊戌の変法）を進めたが、西太后らの政変で日本に亡命した。','1898|ファショダ事件・アメリカ＝スペイン（米西）戦争・戊戌の変法','近代'],
+['dre','ドレフュス','1859〜1935','ヨーロッパ',1,'フランスのユダヤ系の陸軍大尉。1894年にスパイの疑いで有罪にされた（ドレフュス事件）。作家ゾラらが支えて再審となり、1906年に無罪となった。','','近代'],
+['ysk','袁世凱','1859〜1916','東アジア',2,'清の北洋軍を率いた軍人。辛亥革命のとき宣統帝を退位させ、孫文にかわって中華民国の臨時大総統になった。のちに皇帝になろうとして反対にあった。','1912|中華民国の成立','近代'],
+['sun','孫文','1866〜1925','東アジア',3,'中国の革命家。中国同盟会をつくって三民主義を唱えた。1911年の辛亥革命で清が倒れ、中華民国の臨時大総統になった。','1911|辛亥革命','近代'],
+['riz','ホセ＝リサール','1861〜1896','東南アジア',1,'フィリピンの民族運動の指導者。小説でスペインの植民地支配を批判し、平和的な改革を求めたが、フィリピン革命が始まると処刑された。','1896|フィリピン革命の開始','近代'],
+['sto','ストルイピン','1862〜1911','ヨーロッパ',1,'第1次ロシア革命のあとのロシアの首相。ミール（農村共同体）を解体して自作農を育てる改革を進める一方、革命運動をきびしく取りしまった。','','近代'],
+['pbc','ファン＝ボイ＝チャウ','1867〜1940','東南アジア',1,'ベトナムの民族運動の指導者。フランスの支配からの独立をめざし、日本に若者を留学させるドンズー（東遊）運動を進めた。','','近代'],
+['agi','アギナルド','1869〜1964','東南アジア',1,'フィリピン革命の指導者。スペインからの独立を宣言してフィリピン共和国の大統領になったが、フィリピン＝アメリカ戦争でアメリカに敗れた。','1896|フィリピン革命の開始','近代'],
+['ni2','ニコライ2世','1868〜1918','ヨーロッパ',2,'ロシア最後の皇帝。日露戦争に敗れ、血の日曜日事件のあとの十月宣言で国会（ドゥーマ）を開いた。ロシア革命で退位し、のちに処刑された。','1904|日露戦争','近代'],
+['nie','ニーチェ','1844〜1900','ヨーロッパ',1,'ドイツの哲学者。「神は死んだ」と述べてキリスト教の道徳を批判し、「超人」や「力への意志」を説いた。20世紀の思想や文学に大きな影響をあたえた。','','近代'],
+['gua','光緒帝','1871〜1908','東アジア',1,'清の皇帝。康有為らを用いて戊戌の変法を始めたが、西太后らの政変（戊戌の政変）で幽閉され、改革は約100日で終わった。','1898|ファショダ事件・アメリカ＝スペイン（米西）戦争・戊戌の変法','近代'],
+['anj','安重根','1879〜1910','東アジア',1,'朝鮮の独立運動家。1909年、ハルビン駅で伊藤博文を暗殺した。獄中で「東洋平和論」を書いた。','','近代'],
+['pyi','宣統帝','1906〜1967','東アジア',1,'清の最後の皇帝（溥儀）。2歳で即位したが、辛亥革命で中華民国ができ、1912年に退位した。のちに満洲国の皇帝にされた。','1912|中華民国の成立','近代'],
+['len','レーニン','1870〜1924','ヨーロッパ',3,'ロシアのボリシェヴィキの指導者。1917年の十月革命で世界で初めての社会主義政権を立て、1922年にソヴィエト社会主義共和国連邦をつくった。','1917|ロシア革命','現代'],
+['gan','ガンディー','1869〜1948','南アジア',3,'インドの独立運動の指導者で「マハトマ（偉大な魂）」と呼ばれた。非暴力・不服従（サティヤーグラハ）を唱え、1930年の「塩の行進」などでイギリスの支配に抵抗した。','','現代'],
+['cks','蒋介石','1887〜1975','東アジア',3,'中国国民党の指導者。孫文の死後に北伐を進め、1927年に南京国民政府を立てた。日中戦争を指導し、戦後の国共内戦に敗れて台湾に移った。','1927|南京国民政府の成立','現代'],
+['kem','ムスタファ＝ケマル','1881〜1938','西アジア',3,'トルコ共和国の初代大統領。オスマン帝国が敗れたあと独立戦争を指導し、1923年に共和国を建てた。政教分離や文字改革などで近代化を進め、「アタテュルク（父なるトルコ人）」と呼ばれる。','1923|トルコ共和国の成立','現代'],
+['fdr','フランクリン＝ローズヴェルト','1882〜1945','南北アメリカ',3,'アメリカの第32代大統領で、ただ一人4選された。ニューディール政策で世界恐慌からの立て直しをはかり、第二次世界大戦では連合国を指導して国際連合の創設に力を尽くした。','1933|ヒトラー政権成立・ニューディール開始','現代'],
+['chc','チャーチル','1874〜1965','ヨーロッパ',3,'第二次世界大戦中のイギリスの首相。挙国一致内閣を率いてナチス・ドイツに抵抗し、1941年にはローズヴェルトと大西洋憲章を発表した。戦後は「鉄のカーテン」演説で冷戦を予告した。','1941|大西洋憲章','現代'],
+['dgl','ド＝ゴール','1890〜1970','ヨーロッパ',3,'フランスの軍人・政治家。1940年にロンドンで「自由フランス」をつくって抵抗をよびかけた。1958年に第五共和政を始めて大統領となり、1962年にアルジェリアの独立を認めた。','1962|アルジェリアの独立','現代'],
+['ein','アインシュタイン','1879〜1955','ヨーロッパ',2,'ドイツ生まれのユダヤ系の物理学者。特殊相対性理論・一般相対性理論を発表し、1921年にノーベル物理学賞を受けた。ナチスが政権をとるとアメリカに亡命した。','','現代'],
+['trk','トロツキー','1879〜1940','ヨーロッパ',2,'ロシア革命の指導者の一人。赤軍をつくって内戦を戦った。レーニンの死後、世界革命論（永続革命論）を唱えて一国社会主義論のスターリンと対立し、国外に追放され、メキシコで暗殺された。','1917|ロシア革命','現代'],
+['tit','ティトー','1892〜1980','ヨーロッパ',2,'ユーゴスラヴィアの指導者。第二次世界大戦中はパルチザンを率いて自力でドイツから国土を解放した。戦後はソ連と対立して独自の社会主義を進め、非同盟諸国の中心となった。','','現代'],
+['hrd','ハーディング','1865〜1923','南北アメリカ',2,'アメリカの第29代大統領（共和党）。第一次世界大戦後に「平常への復帰」を唱えて当選し、1921年からワシントン会議を開いて海軍軍縮条約や九か国条約を結んだ。','1921|ワシントン会議の開始','現代'],
+['coo','クーリッジ','1872〜1933','南北アメリカ',2,'アメリカの第30代大統領（共和党）。自由放任の経済政策のもとで「永遠の繁栄」とよばれた1920年代の好景気をむかえた。1928年には不戦条約が結ばれた。','1928|不戦条約（ブリアン・ケロッグ条約）','現代'],
+['hoo','フーヴァー','1874〜1964','南北アメリカ',2,'アメリカの第31代大統領（共和党）。就任した1929年に世界恐慌が起こった。1931年に戦債・賠償の支払いを1年止めるフーヴァー＝モラトリアムを出したが、不況を立て直せなかった。','1929|世界恐慌','現代'],
+['hcm','ホー＝チ＝ミン','1890〜1969','東南アジア',2,'ベトナムの独立運動の指導者。1930年にインドシナ共産党をつくり、ベトナム独立同盟（ベトミン）を率いた。1945年にベトナム民主共和国の独立を宣言して大統領（国家主席）になった。','1930|インドシナ共産党の結成','現代'],
+['zxl','張学良','1901〜2001','東アジア',2,'中国東北の軍閥の指導者で、張作霖の子。1928年に父が日本軍に爆殺されると国民政府に従った（易幟）。1936年の西安事件で蒋介石をとらえ、内戦をやめて抗日で協力するよう求めた。','1928|張作霖爆殺事件','現代'],
+['cdx','陳独秀','1879〜1942','東アジア',2,'中国の思想家。雑誌『新青年』を出して「民主と科学」を唱え、新文化運動を進めた。1921年に中国共産党をつくり、最初の指導者（総書記）になった。','','現代'],
+['ibs','イブン＝サウード','1880〜1953','西アジア',1,'アラビア半島のワッハーブ派の王家サウード家の指導者。1902年にリヤドを取り戻し、ヒジャーズとネジドを統一して1932年にサウジアラビア王国を建てた。','','現代'],
+['kar','カラハン','1889〜1937','ヨーロッパ',1,'ソヴィエト政権の外交官。1919年のカラハン宣言で、帝政ロシアが中国と結んだ不平等条約を捨てると表明し、中国の知識人に共感を広げた。','','現代'],
+['str','シュトレーゼマン','1878〜1929','ヨーロッパ',1,'ヴァイマル共和国の首相・外相。レンテンマルクを出してインフレをおさえた。1925年にロカルノ条約を結び、翌年ドイツの国際連盟加盟を実現して、ノーベル平和賞を受けた。','','現代'],
+['mcd','マクドナルド','1866〜1937','ヨーロッパ',1,'イギリス労働党の指導者。1924年にイギリスで初めての労働党内閣を組織し、ソ連を承認した。世界恐慌のなかで、1931年に挙国一致内閣をつくった。','','現代'],
+['jin','ジンナー','1876〜1948','南アジア',1,'全インド＝ムスリム連盟の指導者。1940年のラホール決議でイスラーム教徒の国の分離独立を求め、1947年にパキスタンを建てて初代総督になった。','','現代'],
+['suk','スカルノ','1901〜1970','東南アジア',1,'インドネシアの独立運動の指導者。1945年に独立を宣言して初代大統領になり、オランダとの独立戦争を戦った。1955年にはアジア＝アフリカ会議（バンドン会議）を開いた。','1945|インドネシア独立宣言（スカルノ）','現代'],
+['zzl','張作霖','1875〜1928','東アジア',1,'中国東北（満洲）の奉天派の軍閥の指導者。北京政府の実権をにぎったが、1928年に北伐軍に敗れて引きあげる途中、日本の関東軍に列車ごと爆殺された。','1928|張作霖爆殺事件','現代'],
+['hsh','胡適','1891〜1962','東アジア',1,'中国の思想家。1917年に『新青年』で口語（白話）で書く文学を唱え、文学革命を進めた。陳独秀らとともに新文化運動の中心となった。','','現代'],
+['khr','フルシチョフ','1894〜1971','ヨーロッパ',3,'ソ連の指導者（共産党第一書記）。1956年にスターリン批判を行い、西側との平和共存を唱えた。人工衛星スプートニクの打ち上げを進め、1962年のキューバ危機ではミサイルを引きあげた。','1956|スターリン批判','現代'],
+['ken','ケネディ','1917〜1963','南北アメリカ',3,'アメリカの第35代大統領（民主党）。「ニューフロンティア」を唱えた。1962年のキューバ危機ではソ連と交渉して核戦争を避け、翌年部分的核実験禁止条約を結んだが、ダラスで暗殺された。','1962|キューバ危機','現代'],
+['mlk','キング牧師','1929〜1968','南北アメリカ',3,'アメリカの黒人の牧師で、公民権運動の指導者。非暴力を貫き、1963年のワシントン大行進で「私には夢がある」と演説した。1964年の公民権法の成立につながり、ノーベル平和賞を受けた。','','現代'],
+['gor','ゴルバチョフ','1931〜2022','ヨーロッパ',3,'ソ連最後の指導者。ペレストロイカ（改革）とグラスノスチ（情報公開）を進め、新思考外交で軍縮を進めた。1989年のマルタ会談で冷戦の終結を宣言し、1991年のソ連解体で辞任した。','1989|ベルリンの壁崩壊・マルタ会談（冷戦終結）','現代'],
+['dxp','鄧小平','1904〜1997','東アジア',3,'文化大革命のあとの中国の最高指導者。「改革・開放」政策を進め、経済特区をつくって市場経済を取り入れ、中国を経済大国へと導いた。1989年の天安門事件では民主化運動をおさえた。','','現代'],
+['mdl','マンデラ','1918〜2013','アフリカ',3,'南アフリカの黒人解放運動の指導者。アパルトヘイト（人種隔離政策）に反対して27年間とらえられた。釈放後、アパルトヘイトの廃止を進め、1994年に南アフリカで初めての黒人大統領になった。','1994|マンデラが南アフリカ大統領に就任','現代'],
+['oba','オバマ','1961〜','南北アメリカ',3,'アメリカの第44代大統領（民主党）で、初めてのアフリカ系の大統領。医療保険改革（オバマケア）を進め、「核なき世界」をよびかけて2009年にノーベル平和賞を受けた。','','現代'],
+['mao','毛沢東','1893〜1976','東アジア',2,'中国共産党の指導者。長征を経て党の指導権をにぎり、国共内戦に勝って1949年に中華人民共和国の成立を宣言し、国家主席になった。のちに大躍進政策や文化大革命を進めた。','1949|中華人民共和国の成立','現代'],
+['ade','アデナウアー','1876〜1967','ヨーロッパ',2,'西ドイツ（ドイツ連邦共和国）の初代首相（在任1949〜63年）。「経済の奇跡」とよばれる復興を進め、NATOへの加盟やフランスとの和解、ヨーロッパ石炭鉄鋼共同体（ECSC）への参加など、西側との結びつきを強めた。','','現代'],
+['wbr','ブラント','1913〜1992','ヨーロッパ',2,'西ドイツの首相（社会民主党）。東ヨーロッパの国々との関係を改める東方外交を進め、1970年にワルシャワのユダヤ人追悼碑の前でひざまずいた。1972年に東西ドイツ基本条約を結び、ノーベル平和賞を受けた。','','現代'],
+['kis','キッシンジャー','1923〜2023','南北アメリカ',2,'アメリカの国際政治学者で、ニクソン政権の大統領補佐官・国務長官。1971年に秘密に中国を訪れてニクソン訪中を準備した。1973年のベトナム和平協定を進め、ノーベル平和賞を受けた。','','現代'],
+['sih','シハヌーク','1922〜2012','東南アジア',2,'カンボジアの国王・国家元首。1953年にフランスからの完全独立を実現し、冷戦のなかで中立の外交を進めた。クーデタや内戦で国を追われたが、1993年に国王にもどった。','','現代'],
+['att','アトリー','1883〜1967','ヨーロッパ',1,'イギリス労働党の首相。第二次世界大戦の直後の選挙で勝ち、「ゆりかごから墓場まで」の社会保障制度を整え、重要な産業を国有化して福祉国家の土台をつくった。インドやパキスタンの独立も認めた。','','現代'],
+['eis','アイゼンハワー','1890〜1969','南北アメリカ',1,'アメリカの第34代大統領（共和党）。第二次世界大戦では連合軍の最高司令官としてノルマンディー上陸作戦を指揮した。大統領として朝鮮戦争を休戦させ、1955年のジュネーヴ4巨頭会談に出た。','1955|ジュネーヴ4巨頭会談','現代'],
+['gom','ゴムウカ','1905〜1982','ヨーロッパ',1,'ポーランドの共産党（統一労働者党）の指導者。1956年のポズナニ暴動のあと第一書記にもどり、ソ連の介入を防ぎながら自由化を進めた。','1956|ポズナニ暴動（ポーランド）','現代'],
+['nkr','エンクルマ','1909〜1972','アフリカ',1,'ガーナの独立運動の指導者。1957年にサハラ以南のアフリカで最初に独立を実現し、初代首相・大統領になった。パン＝アフリカ主義を唱え、アフリカ統一機構（OAU）の結成にも力を尽くした。','1957|ガーナの独立（エンクルマ）','現代'],
+['ngo','ゴ＝ディン＝ジエム','1901〜1963','東南アジア',1,'南ベトナム（ベトナム共和国）の初代大統領。1955年にアメリカの支援でベトナム共和国を建てた。反共の独裁を進めて仏教徒を弾圧し、1963年のクーデタで殺された。','','現代'],
+['fca','カストロ','1926〜2016','南北アメリカ',1,'キューバ革命の指導者。1959年に親米のバティスタ政権を倒して首相になった。アメリカと対立してソ連に近づき、社会主義を宣言した。1962年のキューバ危機の当事者でもある。','1959|キューバ革命','現代'],
+['sad','サダト','1918〜1981','アフリカ',1,'エジプトの大統領で、ナセルの後継者。1973年に第4次中東戦争を起こしたあと、イスラエルとの和平に転じた。1979年にエジプト＝イスラエル平和条約を結んでノーベル平和賞を受けたが、のちに暗殺された。','1973|第4次中東戦争','現代'],
+['ara','アラファト','1929〜2004','西アジア',1,'パレスチナ解放機構（PLO）の議長。イスラエルへの抵抗運動を率いた。1993年にパレスチナ暫定自治協定（オスロ合意）を結び、翌年ノーベル平和賞を受けて、パレスチナ自治政府の長になった。','','現代'],
+['yel','エリツィン','1931〜2007','ヨーロッパ',1,'ロシア連邦の初代大統領。1991年の保守派のクーデタに戦車の上から抵抗をよびかけて失敗させた。同じ年、独立国家共同体（CIS）をつくってソ連を解体し、市場経済への移行を進めた。','','現代'],
+['cln','クリントン','1946〜','南北アメリカ',1,'アメリカの第42代大統領（民主党）。冷戦が終わった1990年代に、情報技術（IT）による好景気をむかえた。1993年にはイスラエルとPLOのパレスチナ暫定自治協定の調印を仲立ちした。','','現代'],
+['ass','アウン＝サン＝スー＝チー','1945〜','東南アジア',1,'ミャンマー（ビルマ）の民主化運動の指導者で、独立運動の指導者アウン＝サンの娘。国民民主連盟（NLD）を率い、長い自宅軟禁にたえて非暴力の民主化運動を続け、1991年にノーベル平和賞を受けた。','','現代'],
+['tru','トルーマン','1884〜1972','南北アメリカ',1,'アメリカの第33代大統領（民主党）。ローズヴェルトの急死で大統領になり、原爆の投下を決めた。1947年にトルーマン＝ドクトリンで共産主義の「封じ込め」を打ち出し、マーシャル＝プランやNATOの結成を進めた。','','現代'],
+['neh','ネルー','1889〜1964','南アジア',1,'インドの独立運動の指導者で、独立後の初代首相（在任1947〜64年）。1954年に周恩来と平和五原則を発表し、非同盟の中立外交を進めて、アジア・アフリカの国々の連帯をよびかけた。','','現代'],
+['nas','ナセル','1918〜1970','アフリカ',1,'エジプトの大統領。1952年のエジプト革命で王政を倒し、1956年にスエズ運河の国有化を宣言して第2次中東戦争を政治的な勝利にみちびいた。アラブ民族主義の指導者として人気を集めた。','1956|スエズ運河国有化・第2次中東戦争（スエズ戦争）','現代'],
+['nag','ナジ＝イムレ','1896〜1958','ヨーロッパ',1,'ハンガリーの首相。1956年のハンガリー反ソ暴動で民衆に推されて首相になり、一党独裁の廃止やワルシャワ条約機構からの脱退を宣言したが、ソ連軍に鎮圧されて処刑された。','','現代'],
+['dl14','ダライ＝ラマ14世','1935〜','東アジア',1,'チベット仏教の最高指導者。1959年のチベット反乱のあとインドに亡命し、ダラムサラに亡命政府をつくった。非暴力でチベットの自治を訴え続け、1989年にノーベル平和賞を受けた。','','現代'],
+['lbj','ジョンソン','1908〜1973','南北アメリカ',1,'アメリカの第36代大統領（民主党）。ケネディの暗殺で大統領になり、1964年に公民権法を成立させて「偉大な社会」をかかげた。一方で1965年に北ベトナムへの爆撃（北爆）を始め、ベトナム戦争を拡大した。','1965|ベトナム戦争の本格化（北爆開始）','現代'],
+['shr','スハルト','1921〜2008','東南アジア',1,'インドネシアの第2代大統領。1965年の九・三〇事件をきっかけに実権をにぎり、スカルノに代わった。約30年にわたる「開発独裁」で経済成長を進めたが、1998年のアジア通貨危機のなかで退陣した。','1965|インドネシアの九・三〇事件','現代'],
+['nix','ニクソン','1913〜1994','南北アメリカ',1,'アメリカの第37代大統領（共和党）。1971年にドルと金の交換を停止し（ドル＝ショック）、1972年に中国を訪問した。1973年にベトナム和平協定を結んで撤兵したが、ウォーターゲート事件で辞任した。','','現代'],
+['tha','サッチャー','1925〜2013','ヨーロッパ',1,'イギリスで初めての女性首相（保守党）。「鉄の女」とよばれ、国営企業の民営化や規制の緩和など「小さな政府」をめざす改革を進めた。1982年のフォークランド戦争ではアルゼンチンに勝った。','1982|フォークランド戦争','現代'],
+['siq','シケイロス','1896〜1974','南北アメリカ',1,'メキシコの画家。メキシコ革命のあと、リベラ・オロスコとともに民衆のための大きな壁画を描くメキシコ壁画運動を進め、社会の変革をうったえた。','','現代'],
+['trp','トランプ','1946〜','南北アメリカ',1,'アメリカの第45代・第47代大統領（共和党）。「アメリカ＝ファースト（米国第一主義）」をかかげ、減税や規制緩和、移民の制限、中国などへの関税の引き上げを進めた。','','現代'],
+['frd','フロイト','1856〜1939','ヨーロッパ',1,'オーストリアの精神科医で、精神分析学をはじめた。人の心の奥にある「無意識」に注目し、『夢判断』を書いた。20世紀の心理学や文学・芸術に大きな影響をあたえた。','','現代'],
+['msh','マーシャル','1880〜1959','南北アメリカ',1,'アメリカの軍人・政治家。第二次世界大戦中は陸軍参謀総長として軍を率いた。国務長官として1947年にヨーロッパの復興を援助するマーシャル＝プランを発表し、1953年にノーベル平和賞を受けた。','','現代'],
+['mac','マッカーサー','1880〜1964','南北アメリカ',1,'アメリカの陸軍元帥。第二次世界大戦後、連合国軍最高司令官（GHQ）として日本の占領と戦後改革を指揮した。朝鮮戦争では国連軍の司令官として仁川上陸作戦を行った。','1950|朝鮮戦争の開始','現代'],
+['mos','モサデグ','1882〜1967','西アジア',1,'イランの首相。1951年にイギリス資本の石油会社を接収する石油国有化を行い、民族運動を率いたが、1953年にアメリカ・イギリスが後押ししたクーデタで失脚した。','','現代'],
+['pa2','パフレヴィー2世','1919〜1980','西アジア',1,'イランのパフレヴィー朝最後の皇帝（シャー）。アメリカと結んで近代化を進め、1963年から土地改革などの「白色革命」を行った。急な西洋化への反発から起こった1979年のイラン革命で国を追われた。','','現代'],
+['brz','ブレジネフ','1906〜1982','ヨーロッパ',1,'ソ連の指導者（在任1964〜82年）。1968年に「プラハの春」をワルシャワ条約機構軍でおさえ、制限主権論（ブレジネフ＝ドクトリン）を唱えた。アメリカと核軍縮を進める一方、1979年にアフガニスタンに侵攻した。','1979|ソ連のアフガニスタン侵攻','現代'],
+['lky','リー＝クアンユー','1923〜2015','東南アジア',1,'シンガポールの初代首相。1965年にマレーシアから分離・独立したシンガポールを率い、長く政権をにぎって、国を世界有数の金融・貿易の中心に育てた。','','現代'],
+['mub','ムバラク','1928〜2020','アフリカ',1,'エジプトの大統領。1981年にサダトが暗殺されたあと大統領になり、約30年にわたって政権を続けた。アメリカと協調したが、2011年の「アラブの春」の民衆運動で退陣した。','','現代'],
+['bss','ブッシュ（父）','1924〜2018','南北アメリカ',1,'アメリカの第41代大統領（共和党）。1989年のマルタ会談でゴルバチョフと冷戦の終結を宣言した。1991年の湾岸戦争では多国籍軍を組織してイラクをクウェートから撤退させた。','','現代'],
+['rab','ラビン','1922〜1995','西アジア',1,'イスラエルの首相。軍人として第3次中東戦争を指揮した。1993年にPLOとパレスチナ暫定自治協定（オスロ合意）を結んでノーベル平和賞を受けたが、1995年に反対派のユダヤ人に暗殺された。','','現代'],
+['put','プーチン','1952〜','ヨーロッパ',1,'ロシア連邦の大統領・首相。ソ連解体後の混乱のあと、2000年に大統領となって中央集権を強めた。2014年にクリミアを併合し、2022年にウクライナへの侵攻を始めた。','','現代'],
+['bsj','ブッシュ（子）','1946〜','南北アメリカ',1,'アメリカの第43代大統領（共和党）で、ブッシュ（父）の子。2001年の同時多発テロのあと「対テロ戦争」をかかげてアフガニスタンを攻撃し、2003年にはイラク戦争を始めた。','','現代'],
+['zel','周恩来','1898〜1976','東アジア',1,'中華人民共和国の初代首相（総理）で、外相も兼ねた。1954年にネルーと平和五原則を発表し、1955年のアジア＝アフリカ会議（バンドン会議）でも活躍した。巧みな外交で毛沢東を支えた。','','現代'],
+['lsq','劉少奇','1898〜1969','東アジア',1,'中華人民共和国の第2代国家主席。大躍進政策が失敗したあと、鄧小平らと経済の立て直しを進めたが、文化大革命で「実権派」として攻撃されて失脚し、獄中で亡くなった。','','現代'],
+['hgf','華国鋒','1921〜2008','東アジア',1,'毛沢東の後継者として中国共産党の主席・首相になった。1976年に「四人組」を逮捕して文化大革命を終わらせたが、のちに鄧小平らに実権をうばわれた。','','現代'],
+['jzm','江沢民','1926〜2022','東アジア',1,'中国共産党の総書記・国家主席。鄧小平の後継者として改革・開放を続け、1997年の香港返還や2001年のWTO（世界貿易機関）加盟を実現した。','','現代'],
+['hjt','胡錦濤','1942〜','東アジア',1,'中国共産党の総書記・国家主席（在任2002〜12年）。「和諧（調和のとれた）社会」をかかげて格差の是正をめざした。2008年の北京オリンピックを開き、中国は世界第2位の経済大国になった。','','現代'],
+['xjp','習近平','1953〜','東アジア',1,'中国共産党の総書記・国家主席。「中華民族の偉大な復興（中国の夢）」をかかげ、アジアとヨーロッパを結ぶ経済圏構想「一帯一路」を進めて、党の権力を強めた。','','現代'],
+['syr','李承晩','1875〜1965','東アジア',1,'大韓民国の初代大統領。長く独立運動を続け、1948年に大韓民国の成立を宣言した。朝鮮戦争のあとも反共の独裁を続けたが、1960年の四月革命で退陣した。','1950|朝鮮戦争の開始','現代'],
+['pch','朴正熙','1917〜1979','東アジア',1,'韓国の大統領（在任1963〜79年）。軍事クーデタで実権をにぎり、1965年に日韓基本条約を結んだ。開発独裁で「漢江の奇跡」とよばれる経済成長を進めたが、1979年に暗殺された。','','現代'],
+['kys','金泳三','1927〜2015','東アジア',1,'韓国の大統領。長く民主化運動を続け、1993年に軍人出身でない初めての本格的な文民政権をつくり、軍の改革や汚職の追放を進めた。','','現代'],
+['kdj','金大中','1924〜2009','東アジア',1,'韓国の大統領。民主化運動の指導者として迫害にたえた。北朝鮮との和解をめざす「太陽政策」を進め、2000年に初めての南北首脳会談を実現して、ノーベル平和賞を受けた。','','現代'],
+['lth','李登輝','1923〜2020','東アジア',1,'台湾（中華民国）の総統（在任1988〜2000年）で、初めての台湾出身の総統。民主化を進め、1996年に初めての総統の直接選挙を実現した。','','現代'],
+['csb','陳水扁','1950〜','東アジア',1,'台湾の総統（在任2000〜08年）。民主進歩党（民進党）から当選し、台湾で初めての選挙による政権交代を実現した。台湾独自の意識を重んじる政策を進めた。','','現代'],
+['tiw','蔡英文','1956〜','東アジア',1,'台湾で初めての女性の総統（在任2016〜24年、民進党）。民主主義と自由を守ることをかかげ、半導体産業を強めて、中国の圧力に向き合いながら国際社会との結びつきを広げた。','','現代'],
+['rea','レーガン','1911〜2004','南北アメリカ',1,'アメリカの第40代大統領（共和党）。「強いアメリカ」をかかげ、減税と規制緩和（レーガノミクス）を進めた。ソ連と対決したあと、ゴルバチョフと1987年に中距離核戦力（INF）全廃条約を結んだ。','','現代'],
+['lwa','ワレサ','1943〜','ヨーロッパ',1,'ポーランドの労働運動の指導者。1980年に自主管理労組「連帯」をつくり、民主化運動を率いた。1983年にノーベル平和賞を受け、1990年に大統領になった。','','現代'],
+['wsn','ウィルソン','1856〜1924','南北アメリカ',1,'アメリカの大統領。第一次世界大戦に参戦し、1918年に「十四カ条の平和原則」を発表して民族自決や国際連盟の設立を唱えた。','1920|国際連盟の発足','現代'],
+// 超レア（rar:4）：人類史の転換点となった出来事のカード。時代「全部」のクイズでたまる超レアガチャだけで出る（時代の欄は出来事の時代）
+['sr-agr','農耕・牧畜の開始','前9000年頃','西アジア',4,'肥沃な三日月地帯を中心に、狩りや採集から、作物を育て家畜を飼う暮らしへ移った（新石器革命）。人々は村をつくって定住し、人口が増え、のちの都市や国家が生まれるもとになった。','','古代'],
+['sr-wri','文字の発明','前3000年頃','西アジア',4,'メソポタミアでくさび形文字、エジプトで神聖文字（ヒエログリフ）が生まれた。法や知識を正確に書き残せるようになり、記録の残る歴史時代が始まった。','','古代'],
+['sr-ham','ハンムラビ法典の制定','前18世紀','西アジア',4,'バビロン第1王朝のハンムラビ王が定めた法典。「目には目を、歯には歯を」の同害復讐の考えで知られ、成文法による統治の原型となった。','','古代'],
+['sr-iro','鉄器の普及','前12世紀頃〜','西アジア',4,'ヒッタイトが独占していた製鉄の技術が、その滅亡をきっかけに各地へ広まった。青銅より安くて丈夫な鉄の農具で耕地が広がり、鉄の武器は国どうしの争いのあり方を変えた。','','古代'],
+['sr-ale','ペルシア戦争とアレクサンドロス大王の東方遠征','前5世紀〜前4世紀','ヨーロッパ',4,'ギリシアがペルシア戦争でアケメネス朝を退けたのち、アレクサンドロス大王が東方遠征でペルシアを倒してインドに達した。ギリシア文化とオリエント文化がとけあったヘレニズム文化が生まれた。','前334|アレクサンドロスの東方遠征','古代'],
+['sr-qin','秦の中国統一','前221年','東アジア',4,'秦王の政（始皇帝）が戦国の七雄を倒して中国を初めて統一した。郡県制をしき、文字・度量衡・貨幣を統一し、万里の長城を築いた。','前221|秦の始皇帝が中国統一','古代'],
+['sr-slk','シルクロードの開通','前2世紀','中央アジア',4,'漢の武帝が張騫を西域に送ったことをきっかけに、東西を結ぶ交易路が本格的に開けた。中国の絹や西方のガラス、仏教などが行き来した。','前139|張騫を大月氏に派遣','古代'],
+['sr-chr','キリスト教の公認','313年','ヨーロッパ',4,'ローマ皇帝コンスタンティヌスがミラノ勅令でキリスト教を公認し、長い迫害が終わった。392年にはテオドシウス帝のもとで国教となった。','313|ミラノ勅令（キリスト教公認）','古代'],
+['sr-isl','イスラーム教の誕生と拡大','7世紀','西アジア',4,'ムハンマドが神の啓示を受けてイスラーム教を開いた。信仰はまたたく間に西アジア・北アフリカ・イベリア半島へと広がり、東西の交易と学問の中心となる大きな文明圏ができた。','610|イスラーム教の成立（ムハンマドが神の啓示を受ける）','中世'],
+['sr-cru','十字軍の遠征','1096〜1291年','西アジア',4,'聖地イェルサレムの奪回をめざして西ヨーロッパのキリスト教国が送った遠征軍。軍事的には失敗したが、東方の文化や香辛料がヨーロッパに入り、商業の復活につながった。','1096|第1回十字軍','中世'],
+['sr-mon','モンゴル帝国の台頭','13世紀','中央アジア',4,'チンギス＝カンが遊牧民をまとめて建てた帝国。アジアから東ヨーロッパにまたがる史上最大の陸の帝国となり、駅伝制（ジャムチ）で東西の行き来がさかんになった（パクス＝モンゴリカ）。','1206|チンギス＝カンの即位','中世'],
+['sr-bld','ペスト（黒死病）の大流行','14世紀','ヨーロッパ',4,'14世紀にユーラシアからヨーロッパに広がった疫病で、ヨーロッパの人口の約3分の1が亡くなった。働き手が減って農民の地位が上がり、荘園制がくずれる一因となった。','','中世'],
+['sr-prt','活版印刷術の改良','1450年頃','ヨーロッパ',4,'ドイツのグーテンベルクが金属の活字を使う印刷術を改良し、本を大量に刷れるようになった。聖書や学問が人々に広まり、宗教改革や科学革命を支えた。','','中世'],
+['sr-cst','コンスタンティノープルの陥落','1453年','ヨーロッパ',4,'オスマン帝国のメフメト2世がコンスタンティノープルを攻め落とし、ビザンツ（東ローマ）帝国が滅んだ。逃れた学者たちがイタリアのルネサンスを後押しした。','1453|ビザンツ帝国の滅亡','中世'],
+['sr-dis','大航海時代の幕開け','1492年〜','南北アメリカ',4,'コロンブスのアメリカ大陸到達をきっかけに、ヨーロッパの国々が海外へ進出した。新旧の大陸を結ぶ交易（コロンブス交換）が始まり、世界が一つに結ばれていった。','1492|コロンブスがアメリカ大陸（サンサルバドル島）到達','近世'],
+['sr-ref','宗教改革','1517年','ヨーロッパ',4,'ルターが贖宥状（免罪符）を批判して「九十五カ条の論題」を発表した。聖書だけを信仰のよりどころとするプロテスタントが生まれ、カトリック教会の権威がゆらいだ。','1517|ルターの「九十五カ条の論題」（宗教改革の始まり）','近世'],
+['sr-sci','科学革命','16〜17世紀','ヨーロッパ',4,'コペルニクスの地動説からニュートンの万有引力の法則まで、観察と実験、数学にもとづく近代科学の方法が確立した。のちの啓蒙思想や産業革命の土台となった。','','近世'],
+['sr-wsp','ウェストファリア条約','1648年','ヨーロッパ',4,'三十年戦争を終わらせた条約。神聖ローマ帝国の領邦にほぼ完全な主権が認められ、対等な主権国家が並び立つ近代ヨーロッパの国際秩序（主権国家体制）が確立した。','1648|ウェストファリア条約','近世'],
+['sr-glo','名誉革命と権利の章典','1688〜1689年','ヨーロッパ',4,'イギリスで国王ジェームズ2世が追われ、血を流さずに王が交代した（名誉革命）。翌年の権利の章典で議会が王より上に立つことが定められ、立憲君主政と議会政治の土台ができた。','1688|名誉革命','近世'],
+['sr-ind','産業革命','18世紀後半〜','ヨーロッパ',4,'18世紀後半のイギリスで、紡績機や蒸気機関などの発明から始まった技術の大変革。手作業から機械による大量生産へ移り、資本主義の社会が成立した。','1769|ワットが蒸気機関を改良','近世'],
+['sr-ame','アメリカ独立革命','1775〜1783年','南北アメリカ',4,'イギリスの課税に反発した13植民地が独立戦争を起こし、1776年に独立宣言を発表した。パリ条約で独立が認められ、近代的な共和国が生まれた。','1776|アメリカ独立宣言','近世'],
+['sr-fra','フランス革命','1789年','ヨーロッパ',4,'パリの民衆がバスティーユ牢獄を襲ったことから始まった革命。人権宣言で自由・平等と国民主権をうたい、絶対王政と身分制を打ち倒した。','1789|フランス革命（バスティーユ牢獄襲撃）','近世'],
+['sr-opi','アヘン戦争','1840〜1842年','東アジア',4,'アヘンの密輸をめぐって起こったイギリスと清の戦争。敗れた清は南京条約で香港島をゆずり、5港を開いた。欧米の列強が東アジアに進出するきっかけとなった。','1840|アヘン戦争','近代'],
+['sr-mei','明治維新','1868年','東アジア',4,'江戸幕府が倒れて明治政府ができ、封建的なしくみを廃止した。富国強兵・殖産興業・文明開化を進め、アジアで最初に近代国家への道を歩んだ。','1868|明治維新','近代'],
+['sr-ww1','第一次世界大戦','1914〜1918年','世界',4,'列強の対立から始まった世界規模の戦争。国民も産業もすべてつぎこむ総力戦となり、戦車や飛行機などの新兵器が使われた。ドイツ・ロシア・オーストリア・オスマンの4つの帝国が倒れ、戦後には国際連盟がつくられた。','1914|第一次世界大戦の開始','近代'],
+['sr-rus','ロシア革命','1917年','ヨーロッパ',4,'第一次世界大戦のさなかにロマノフ朝が倒れ、レーニンひきいるボリシェヴィキが十月革命で権力をにぎった。史上初の社会主義国家（のちのソ連）が生まれた。','1917|ロシア革命','現代'],
+['sr-dep','世界恐慌','1929年','南北アメリカ',4,'1929年10月のニューヨーク株式市場の大暴落から始まり、世界中に広がった経済危機。アメリカはニューディール、イギリス・フランスはブロック経済で対応し、ドイツ・イタリアではファシズムが勢いを強めた。','1929|世界恐慌','現代'],
+['sr-ww2','第二次世界大戦と原子爆弾の投下','1939〜1945年','世界',4,'史上最大の戦争。ホロコーストや空襲で多くの人が犠牲になり、1945年8月には広島と長崎に原子爆弾が落とされた。戦後には国際連合がつくられ、米ソの冷戦が始まった。','1945|第二次世界大戦の終結・国際連合の発足','現代'],
+['sr-ber','ベルリンの壁の崩壊とソ連の解体','1989〜1991年','ヨーロッパ',4,'1989年11月にベルリンの壁が崩れ、翌年に東西ドイツが統一した。1991年12月にはソ連が解体し、半世紀近く続いた東西の冷戦が終わった。','1989|ベルリンの壁崩壊・マルタ会談（冷戦終結）','現代'],
+['sr-net','インターネットとAIの普及','1990年代〜2020年代','世界',4,'1990年代にインターネットが広まり、スマートフォンをへて2020年代には生成AIが急速に進んだ。世界中の人と情報が一瞬でつながり、産業や暮らしのあり方が大きく変わった。','','現代'],
+].map(([id,n,life,r,rar,d,k,era])=>({id,n,life,r,rar,d,k,era}));
+// 絵のあるカード：public/cards/<id>.webp（864×1152、送ってもらった絵をそのまま）と <id>-s.webp（一覧用 96×128）
+const CARD_IMG=new Set(['sr-agr','sr-wri','sr-iro','sr-glo','sr-mei','sr-bld','sr-ber','sr-mon','sr-rus','sr-sci','sr-prt','sr-ind','sr-ref','sr-cru','sr-qin','sr-dep','sr-dis','sr-ham','sr-ale','sr-slk','sr-chr','sr-isl','sr-cst','sr-wsp','sr-ame','sr-fra','sr-opi','sr-ww1','sr-ww2','sr-net','zel','lsq','hgf','jzm','hjt','xjp','syr','pch','kys','kdj','lth','csb','tiw','rea','lwa','frd','msh','mac','mos','pa2','brz','lky','mub','bss','rab','put','bsj','tru','neh','nas','nag','dl14','lbj','shr','nix','tha','siq','trp','nie','att','eis','gom','nkr','ngo','fca','sad','ara','yel','cln','ass','mao','ade','wbr','kis','sih','khr','ken','mlk','gor','dxp','mdl','oba','ibs','kar','str','mcd','jin','suk','zzl','hsh','ein','trk','tit','hrd','coo','hoo','hcm','zxl','cdx','gan','cks','kem','fdr','chc','dgl','shi','bok','wu','ale','han','spa','cae','aug','kob','con','clo','jus','inn','gau','ari','jes','chm','ott','urb','ka5','eli','dio','col','leo','lut','sul','cal','fe2','qia','ame','dar','soc','cle','the','cma','sal','joh','iv4','phi','tra','har','tug','hus','mar','kho','lo9','bac','aso','kan','odo','ali','vla','gr7','gha','ka4','wyc','edb','jea','iv3','sum','hit','per','pip','wil','he4','bat','hul','ph4','jo2','kon','kou','gnj','bu','gij','gen','abe','shu','hug','bo8','he7','son','ryu','dou','him','hok','you','yok','bay','zhe','sel','mag','sha','tok','gos','tei','cas','piz','dia','jch','ura','mck','kyw','sto','gua','anj','wsn','al1','al2','vem','vol','dis','dre','was','agu','aba','zha','wal','clb','jef','kay','tou','bra','fwi','bol','laf','l13','agi','afg','ab2','wor','ja1','ch2','pbc','fr1','hob','chu','til','riz','mon','ito','hon','cix','pyi','ton','lin','akb','ogo','hau','jac','dav','chi','tim','mpo','mng','mcv','amv','vas','xav','hot','yon','nob','hid','lzc','yss','aur','ab1','hn4','nur','he8','mrx','me2','l10','kxi','zyz','yzh','wi1','hay','tro','ni2','mdh','maa','lnc','ysk','c10','fr2','man','mth','lph','loc','rob','gwa','wat','vic','wi2','ek2','crm','ch1','nap','na3','bis','pe1','met','l14','l16','len','sun']);
+// 年号暗記カードのガチャで出る世界遺産カード（クイズの人物カードとは別）。
+// 並びは PEOPLE と同じ [id・名前・国や場所・地域・レア度・ひとこと・関係する年号]（年号はなければ ''）。
+// 絵は public/cards/<id>.webp と <id>-s.webp。id は人物カードと重ならないように付け、CARD_IMG にも足す。
+const SITES=[
+['h-ver','ヴェルサイユ宮殿','フランス','ヨーロッパ',1,'ルイ14世が建てた、絶対王政を象徴するバロック様式の宮殿。',''],
+['h-ang','アンコール・ワット','カンボジア','東南アジア',1,'12世紀前半にクメール王朝のスールヤヴァルマン2世が建てた石造寺院。',''],
+['h-msm','モン・サン・ミシェル','フランス','ヨーロッパ',1,'干潟に浮かぶ島の修道院。巡礼地や要塞として使われた。',''],
+['h-mac','マチュ・ピチュ','ペルー','南北アメリカ',1,'アンデス山脈の尾根にあるインカ帝国の都市遺跡。',''],
+['h-giz','ギザのピラミッド','エジプト','アフリカ',1,'古王国時代につくられたクフ王などの巨大なピラミッドとスフィンクス。',''],
+['h-taj','タージ・マハル','インド','南アジア',1,'ムガル帝国のシャー・ジャハーンが妃のために建てた白大理石の墓廟。',''],
+['h-gwc','万里の長城','中国','東アジア',1,'春秋・戦国時代から明代まで、歴代王朝が北方民族に備えて築いた長城。',''],
+['h-col','コロッセオ','イタリア','ヨーロッパ',1,'古代ローマの巨大な円形闘技場。剣闘士の試合が行われた。',''],
+['h-sag','サグラダ・ファミリア','スペイン','ヨーロッパ',1,'ガウディが手がけ、1882年の着工から今も建設が続くバルセロナの教会。',''],
+['h-pet','ペトラ遺跡','ヨルダン','西アジア',1,'岩壁を削ってつくられたナバテア王国の隊商都市。',''],
+['h-gcy','グランド・キャニオン','アメリカ合衆国','南北アメリカ',1,'コロラド川がけずってできた大峡谷（自然遺産）。',''],
+['h-itu','厳島神社','日本','東アジア',1,'平清盛が造営した、海に浮かぶように建つ神社。',''],
+['h-sto','ストーンヘンジ','イギリス','ヨーロッパ',1,'先史時代につくられた巨大な環状列石。',''],
+['h-ven','ヴェネツィアとその潟','イタリア','ヨーロッパ',1,'潟の島々に築かれた水の都。海上交易で栄えた共和国の中心。',''],
+['h-pis','ピサの斜塔','イタリア','ヨーロッパ',1,'ピサのドゥオモ広場に建つ、傾いたロマネスク様式の鐘楼。',''],
+['h-chi','チチェン・イッツァ','メキシコ','南北アメリカ',1,'ユカタン半島にあるマヤ文明の遺跡。ピラミッド「エル・カスティーヨ」が有名。',''],
+['h-cap','カッパドキア','トルコ','西アジア',1,'奇岩が並ぶ高原に、岩窟教会や地下都市が残る（複合遺産）。',''],
+['h-dub','ドゥブロヴニク旧市街','クロアチア','ヨーロッパ',1,'城壁に囲まれたアドリア海の港町。海洋共和国として栄えた。',''],
+['h-gbr','グレート・バリア・リーフ','オーストラリア','世界',1,'オーストラリア北東岸に広がる世界最大のサンゴ礁（自然遺産）。',''],
+['h-ulu','ウルル','オーストラリア','世界',1,'先住民アボリジニの聖地である巨大な一枚岩（複合遺産）。',''],
+['h-lib','自由の女神像','アメリカ合衆国','南北アメリカ',1,'アメリカ独立100周年を記念してフランスから贈られた像。',''],
+['h-kin','金閣寺（鹿苑寺）','日本','東アジア',1,'室町幕府3代将軍の足利義満が建てた、北山文化を代表する建物。',''],
+['h-acr','アテネのアクロポリス','ギリシア','ヨーロッパ',1,'アテネの丘に建つパルテノン神殿など、古代ギリシアの神殿群。',''],
+['h-met','メテオラ','ギリシア','ヨーロッパ',1,'奇岩の頂に建てられたギリシア正教の修道院群（複合遺産）。',''],
+['h-koe','ケルン大聖堂','ドイツ','ヨーロッパ',1,'1248年に着工し、600年以上かけて完成したゴシック様式の大聖堂。',''],
+['h-ist','イスタンブルの歴史地区','トルコ','西アジア',1,'ローマ・ビザンツ・オスマンの都。ハギア・ソフィアやブルーモスクが並ぶ。',''],
+['h-alh','アルハンブラ宮殿','スペイン','ヨーロッパ',1,'グラナダにあるナスル朝の宮殿。イベリア半島最後のイスラーム王朝が築いた。',''],
+['h-rap','ラパ・ヌイ国立公園','チリ（イースター島）','世界',1,'太平洋の孤島に立つモアイ像の島。',''],
+['h-yel','イエローストーン国立公園','アメリカ合衆国','南北アメリカ',1,'1872年にできた世界初の国立公園。間欠泉や熱水泉が広がる（自然遺産）。',''],
+['h-bor','ボロブドゥール寺院遺跡群','インドネシア','東南アジア',1,'ジャワ島でシャイレンドラ朝が8〜9世紀に建てた大乗仏教の寺院。',''],
+['h-sig','シーギリヤの古代都市','スリランカ','南アジア',1,'5世紀にカッサパ1世が巨大な岩山の上に築いた王宮の跡。',''],
+['h-him','姫路城','日本','東アジア',1,'「白鷺城」とよばれる、17世紀初めの天守が残る城。',''],
+['h-aug','アウグストゥスブルク城','ドイツ','ヨーロッパ',1,'ブリュールにある18世紀の選帝侯の宮殿。ロココ様式とフランス式庭園。',''],
+['h-ell','エローラ石窟群','インド','南アジア',1,'仏教・ヒンドゥー教・ジャイナ教の石窟寺院が並ぶ。カイラーサナータ寺院が有名。',''],
+['h-bag','バガン遺跡群','ミャンマー','東南アジア',1,'11〜13世紀のパガン朝が建てた数千の仏塔や寺院。',''],
+['h-suk','スコータイの歴史都市','タイ','東南アジア',1,'タイ最初の統一王朝スコータイ朝の都の跡。',''],
+['h-cha','シャンボール城','フランス','ヨーロッパ',1,'フランソワ1世が建てたロワール渓谷のルネサンス様式の城。',''],
+['h-moh','モヘンジョダロの考古遺跡','パキスタン','南アジア',1,'インダス文明を代表する都市遺跡。大浴場や下水道が残る。',''],
+['h-igu','イグアス国立公園','アルゼンチン・ブラジル','南北アメリカ',1,'国境にまたがる世界最大級の滝の群れ（自然遺産）。',''],
+['h-vic','ヴィクトリアの滝','ザンビア・ジンバブエ','アフリカ',1,'ザンベジ川にかかる世界最大規模の滝（自然遺産）。',''],
+['h-abu','アブ・シンベル神殿','エジプト','アフリカ',1,'新王国のラメス2世が岩山を掘って建てた神殿。移設を機に世界遺産条約が生まれた。',''],
+['h-shi','白川郷の合掌造り集落','日本','東アジア',1,'急な茅葺き屋根の合掌造りの家が残る、岐阜県・富山県の集落。',''],
+['h-gal','ガラパゴス諸島','エクアドル','南北アメリカ',1,'独自に進化した生き物が暮らす火山の島々。ダーウィンの進化論のきっかけになった（自然遺産）。',''],
+['h-naz','ナスカの地上絵','ペルー','南北アメリカ',1,'ペルー南部の乾いた大地に描かれたハチドリやサルなどの巨大な絵。',''],
+['h-pom','ポンペイの遺跡','イタリア','ヨーロッパ',1,'79年のヴェスヴィオ火山の噴火で埋もれた古代ローマの都市。',''],
+['h-pra','プラハ歴史地区','チェコ','ヨーロッパ',1,'「百塔の街」とよばれるボヘミアの都。カレル橋やプラハ城が残る。',''],
+['h-sam','サマルカンド','ウズベキスタン','中央アジア',1,'ティムール朝の都として栄えたシルクロードの要地。「青の都」。',''],
+['h-qin','秦始皇帝陵と兵馬俑坑','中国','東アジア',1,'中国を統一した始皇帝の陵墓と、それを守る等身大の兵士や馬の像。',''],
+['h-fuj','富士山','日本','東アジア',1,'信仰の山で、葛飾北斎らの浮世絵にも描かれた日本最高峰（文化遺産）。',''],
+['h-yak','屋久島','日本','東アジア',1,'縄文杉などの屋久杉の原生林が広がる島（自然遺産）。',''],
+].map(([id,n,life,r,rar,d,k])=>({id,n,life,r,rar,d,k}));
+SITES.forEach(x=>CARD_IMG.add(x.id)); // 世界遺産カードはすべて絵のカード
+// ガチャは2種類。記録は別々の localStorage に持つ（quiz は以前からの goro-gacha をそのまま使う）
+// 超レア：時代を「全部」にして解いたクイズの正解でたまる、別枠の人物ガチャ（カードは rar:4。どの時代のガチャにも入らない）
+const SR='超レア',GERAS=[...ERAS,SR];
+const G={
+  quiz:{key:'goro-gacha',per:50,P:PEOPLE,bar:'#open-gc',name:'人物カード',thing:'人物',cntw:'人',cnt:s=>s.c,unit:'問',lab:'クイズの正解 合計',
+    note:'クイズ（4択・並べ替え・同時代）で正解すると、その問題の時代に回数がたまります。同じ時代で50問正解するごとに、その時代の人物ガチャを1回回せます。\n年号暗記カードの「覚えた」は数えません。\nカードはゴールド・シルバー・ブロンズの3ランクで、出やすさはおよそ 1：3：6 です。\n時代を「全部」にして解いたときは、30問正解するごとに「超レア」のガチャも1回回せます（超レアのカードは「超レア」のタブから回します）。',
+    out:s=>({c:s.c,used:s.used,own:s.own,e:s.e,u:s.u,free:s.free})},
+  card:{key:'goro-gacha-card',per:10,P:SITES,bar:'#open-gc-c',name:'世界遺産カード',thing:'世界遺産',cntw:'枚',cnt:s=>s.seen.length,unit:'個',lab:'年号暗記カードで覚えた年号',
+    note:'年号暗記カードで「覚えた」を押した年号が10個ふえるごとに、ガチャを1回回せます。同じ年号は何度「覚えた」を押しても1個と数えます。クイズの正解は数えません。',
+    out:s=>({seen:s.seen,used:s.used,own:s.own})}
+};
+for(const g of Object.values(G)){
+  g.s={c:0,seen:[],used:0,own:[],e:{},u:{},free:0};g.got=false;
+  try{const o=JSON.parse(localStorage.getItem(g.key)||'{}');if(o&&typeof o==='object'){g.s.c=+o.c||0;g.s.used=+o.used||0;
+    g.s.seen=Array.isArray(o.seen)?[...new Set(o.seen.filter(x=>typeof x==='string'))]:[];
+    g.s.own=Array.isArray(o.own)?[...new Set(o.own)].filter(id=>g.P.some(p=>p.id===id)):[]; // 同じカードが2回入っていても1枚にする
+    if(g===G.quiz){const num=x=>{const r={};if(x&&typeof x==='object')for(const e of GERAS)r[e]=Math.max(0,+x[e]||0);return r};
+      // 時代別にする前の記録：そのとき残っていたガチャの回数は「どの時代でも回せる回数」にする
+      if(o.e&&typeof o.e==='object'){g.s.e=num(o.e);g.s.u=num(o.u);g.s.free=Math.max(0,+o.free||0)}
+      else g.s.free=Math.max(0,Math.floor(g.s.c/g.per)-g.s.used)}}}catch(e){}
+  if(g===G.quiz){for(const e of GERAS){g.s.e[e]=g.s.e[e]||0;g.s.u[e]=g.s.u[e]||0}g.s.free=g.s.free||0}
+}
+// ためし引き（/?try=1。管理者画面のボタンから開く）：空の状態から10回ずつ引けて、記録は何も残さない
+const TRY=new URLSearchParams(location.search).get('try')==='1';
+if(TRY){for(const g of Object.values(G)){g.s={c:0,seen:[],used:g===G.card?-10:0,own:[],e:{},u:{},free:g===G.quiz?10:0};g.got=false;
+  if(g===G.quiz)for(const e of GERAS){g.s.e[e]=0;g.s.u[e]=0}}
+  const b=document.createElement('div');b.className='notice';b.setAttribute('role','note');
+  b.innerHTML='<span class="nlab">ためし引きモード</span>人物カード・世界遺産カードのガチャを10回ずつ引けます。記録は残りません（ページを開き直すと元に戻ります）。';
+  document.getElementById('notice').before(b)}
+// 人物ガチャは時代ごと：e[時代]＝その時代の正解数、u[時代]＝その時代で回した回数、free＝どの時代でも回せる回数
+const eraP=e=>e===SR?PEOPLE.filter(p=>p.rar===4):PEOPLE.filter(p=>p.era===e&&p.rar!==4);
+const perE=e=>e===SR?30:G.quiz.per; // 超レアは30問ごと、ほかは50問ごと
+const eraLeft=e=>eraP(e).some(p=>!G.quiz.s.own.includes(p.id));
+const ePulls=e=>{const q=G.quiz;return Math.max(0,Math.floor(q.s.e[e]/perE(e))-q.s.u[e])};
+const eUse=e=>eraLeft(e)?ePulls(e)+(e===SR?0:G.quiz.s.free):0; // その時代で今回せる回数
+const eNext=e=>perE(e)-G.quiz.s.e[e]%perE(e);
+const saveGc=g=>{if(TRY)return;try{localStorage.setItem(g.key,JSON.stringify(g.out(g.s)))}catch(e){}};
+const pulls=g=>g===G.quiz?GERAS.reduce((a,e)=>a+ePulls(e),0)+g.s.free:Math.max(0,Math.floor(g.cnt(g.s)/g.per)-g.s.used);
+const leftTo=g=>g===G.quiz?Math.min(...ERAS.map(eNext)):g.per-g.cnt(g.s)%g.per;
+// 正解した問題の時代に1問たす（並べ替えは、いちばん多い時代。同じ数なら古い方）
+function addCorrect(ds){const g=G.quiz,es=ds.map(d=>d.era).filter(e=>ERAS.includes(e));if(!es.length)return;
+  const era=ERAS.reduce((a,e)=>es.filter(x=>x===e).length>es.filter(x=>x===a).length?e:a,es[0]);
+  const b=Math.floor(g.s.e[era]/g.per);g.s.c++;g.s.e[era]++;if(Math.floor(g.s.e[era]/g.per)>b){g.got=true;g.gotEra=era}
+  // 時代を「全部」にして解いているときは、超レアの回数もたまる（復習モードはのぞく）
+  if(!st.review&&st.eras.size===ERAS.length){const s2=Math.floor(g.s.e[SR]/perE(SR));g.s.e[SR]++;if(Math.floor(g.s.e[SR]/perE(SR))>s2){g.got=true;g.gotEra=SR}}
+  saveGc(g)}
+function addLearned(k){const g=G.card;if(g.s.seen.includes(k))return;const b=Math.floor(g.s.seen.length/g.per);g.s.seen.push(k);saveGc(g);if(Math.floor(g.s.seen.length/g.per)>b)g.got=true}
+const gcBanner=id=>{const g=G[id];if(!g.got)return '';const n=g.cnt(g.s);
+  if(id==='quiz'){const e=g.gotEra,ok=eraP(e).length>0;
+    return `<div class="gcnew"><p>${e===SR?'時代「全部」':e}の問題の正解が合計${g.s.e[e]}問になりました。${g.name}（${e}）のガチャを1回回せます。${ok?'':`（${e}のカードは準備中です。用意できたら回せます）`}</p>${ok?`<button class="btn gcgo" data-gc="quiz" data-era="${e}">ガチャを回す</button>`:''}</div>`}
+  const what=`覚えた年号が${n}個`;
+  return `<div class="gcnew"><p>${what}になりました。${g.name}のガチャを1回回せます。${g.P.length?'':'（カードは準備中です。用意できたら回せます）'}</p>${g.P.length?`<button class="btn gcgo" data-gc="${id}">ガチャを回す</button>`:''}</div>`};
+const evOf=p=>DATA.find(x=>x.k===p.k);
+/* 人物カードのランク：★3＝ゴールド・★2＝シルバー・★1＝ブロンズ */
+const RANK={4:'超レア',3:'ゴールド',2:'シルバー',1:'ブロンズ'};
+const isPc=p=>PEOPLE.includes(p);
+const rkb=p=>`<span class="rkb rk${p.rar}">${RANK[p.rar]}</span>`;
+function pcard(p){const d=evOf(p),ev=d?`<div class="pce"><p class="pcy">${esc(fy(d.v))}年　${esc(d.ev)}</p><p class="pcg">${fmtG(d.g)}</p></div>`:'',rk=isPc(p)?` rk${p.rar}`:'',hd=`<div class="pch"><span class="rg r${REG.indexOf(p.r)}">${esc(p.r)}</span>${rk?rkb(p):`<span class="stars" aria-label="レア度 ${p.rar}">${'★'.repeat(p.rar)}</span>`}</div>`;
+  if(CARD_IMG.has(p.id))return `<article class="pc im s${p.rar}${rk}"><img class="pci" src="cards/${p.id}.webp" width="864" height="1152" alt="${esc(p.n)}のカード${rk?`（${RANK[p.rar]}）`:''}：${esc(p.d)}" decoding="async"></article>`;
+  return `<article class="pc s${p.rar}${rk}">${hd}<h4 class="pcn">${esc(p.n)}</h4><p class="pcl">${esc(p.life)}</p><p class="pcd">${esc(p.d)}</p>${ev}</article>`}
+function syncCbar(){
+  for(const g of Object.values(G)){
+    const b=$(g.bar);if(!b)continue;
+    if(g===G.quiz){const all=g.s.own.length>=g.P.length,can=GERAS.filter(e=>eUse(e)),n=pulls(g);
+      b.querySelector('.cb-own').textContent=g.s.own.length;b.querySelector('.cb-all').textContent=g.P.length;
+      b.querySelector('.cb-m').textContent=can.length?`${can.join('・')}のガチャを回せます`:n?`たまったガチャ ${n}回（カードは準備中）`:all?'今あるカードは全部そろいました':`次のガチャまで あと${leftTo(g)}問`;
+      b.querySelector('.cb-bar i').style.width=(can.length?100:(g.per-leftTo(g))/g.per*100)+'%';b.classList.toggle('ready',can.length>0);continue}
+    const n=pulls(g),all=g.P.length>0&&g.s.own.length>=g.P.length;
+    b.querySelector('.cb-own').textContent=g.s.own.length;b.querySelector('.cb-all').textContent=g.P.length;
+    b.querySelector('.cb-m').textContent=all?'全部そろいました':!g.P.length?`カードは準備中（たまったガチャ ${n}回）`:n?`ガチャを${n}回回せます`:`次のガチャまであと${leftTo(g)}${g.unit}`;
+    b.querySelector('.cb-bar i').style.width=(n||all?100:(g.per-leftTo(g))/g.per*100)+'%';b.classList.toggle('ready',!!n&&!all&&g.P.length>0);
+  }
+}
+let gcShow=null,pulling=false,gcCur='quiz',gcFresh=null,gcT=0,gcEra='古代';
+function drawGc(){
+  const g=G[gcCur],q=g===G.quiz,P=q?eraP(gcEra):g.P,own=g.s.own.filter(id=>P.some(p=>p.id===id)),n=q?eUse(gcEra):pulls(g),all=P.length>0&&own.length>=P.length;
+  $('#gcd-h').textContent=g.name;$('#gc-note').innerHTML=[...g.note.split('\n'),...(q&&g.s.free?[`前からためていたガチャ（あと${g.s.free}回）は、どの時代でも回せます。`]:[]),'記録はこの端末のブラウザにだけ保存されます。'].map(t=>`<span>※${esc(t.replace(/(?<![0-9])[0-9](?![0-9])/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)))}</span>`).join(''); // 説明は1つずつ改行して「※」をつけ、1けたの数字だけ全角にする（2けた以上は半角のまま）
+  const et=$('#gc-eras');et.hidden=!q;
+  if(q)et.innerHTML=GERAS.map(e=>{const k=eUse(e);return `<button class="etab" data-era="${e}" aria-pressed="${e===gcEra}">${e}${k?`<b>${k}</b>`:''}<small>${eraP(e).length?`${g.s.own.filter(id=>eraP(e).some(p=>p.id===id)).length}/${eraP(e).length}`:'準備中'}</small></button>`}).join('');
+  $('#gc-prog').innerHTML=q?`${gcEra===SR?'時代「全部」':gcEra}の問題の正解 合計<b>${g.s.e[gcEra]}</b>問`+(P.length?`　集めたカード <b>${own.length}</b> / ${P.length}枚`:'')+(all||!P.length?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${eNext(gcEra)}問`)
+    :`${g.lab}<b>${g.cnt(g.s)}</b>${g.unit}　集めたカード <b>${g.s.own.length}</b> / ${P.length}枚`+(all?'':n?`　ガチャを<b>${n}</b>回回せます`:`　次のガチャまであと${leftTo(g)}${g.unit}`);
+  // ランクごとの「集めた枚数／全部の枚数」（まだ持っていないカードの点線もランクの色にしている）
+  $('#gc-leg').innerHTML=P.length?[4,3,2,1].filter(r=>P.some(p=>p.rar===r)).map(r=>`<span class="nk${r}"><i aria-hidden="true"></i>${RANK[r]}${q?'':`（${'★'.repeat(r)}）`} <b>${own.filter(id=>P.find(p=>p.id===id).rar===r).length}</b> / ${P.filter(p=>p.rar===r).length}</span>`).join(''):'';
+  const pb=$('#gc-pull');pb.disabled=!n||all||!P.length||pulling;pb.textContent=!P.length?(q?`${gcEra}のカードは準備中です`:'カードは準備中です'):all?`${P.length}${g.cntw}すべて集めました`:n?`ガチャを回す（あと${n}回）`:'まだ回せません';
+  $('#gc-grid').innerHTML=P.length?[...P].sort((a,b)=>b.rar-a.rar).map(p=>g.s.own.includes(p.id)?`<button class="pcm${CARD_IMG.has(p.id)?' th':''} rk${p.rar}${gcFresh===p.id?' fresh':''}" data-pc="${p.id}" aria-pressed="${gcShow===p.id}">${CARD_IMG.has(p.id)?`<img src="cards/${p.id}-s.webp" width="36" height="48" alt="" loading="lazy">`:`<i class="r${REG.indexOf(p.r)}"></i>`}<span class="mn">${esc(p.n)}</span><span class="ms">${q?rkb(p):'★'.repeat(p.rar)}${q?'':'　'}${esc(p.life)}</span></button>`:`<div class="pcm no nk${p.rar}" aria-label="まだ持っていない${RANK[p.rar]}のカード">？</div>`).join(''):(q?`<p class="gcp">${gcEra}の人物カードは準備中です。${gcEra===SR?'時代「全部」':gcEra}の問題で正解した回数はたまっていくので、カードがそろったら回せます。</p>`:'<p class="gcp">このガチャのカードは準備中です。ガチャの回数はたまっていくので、カードがそろったら回せます。</p>');
+  syncCbar();
+}
+async function pull(){
+  const gg=G[gcCur],q=gg===G.quiz;
+  if(pulling||!(q?eUse(gcEra):pulls(gg)))return;const left=(q?eraP(gcEra):gg.P).filter(p=>!gg.s.own.includes(p.id));if(!left.length)return;
+  const W={1:60,2:30,3:10,4:1},gs=[1,2,3,4].filter(r=>left.some(p=>p.rar===r));
+  let x=Math.random()*gs.reduce((a,r)=>a+W[r],0),rar=gs[gs.length-1];
+  for(const r of gs){if((x-=W[r])<0){rar=r;break}}
+  const g=left.filter(p=>p.rar===rar),p=g[Math.floor(Math.random()*g.length)];
+  if(gg.s.own.includes(p.id))return; // 持っているカードは出さない（念のため）
+  gg.s.used++;if(q){if(ePulls(gcEra))gg.s.u[gcEra]++;else gg.s.free--}gg.s.own.push(p.id);saveGc(gg);gcShow=p.id;
+  if(CARD_IMG.has(p.id)){pulling=true;$('#gc-pull').disabled=true;const im=new Image();im.src=`cards/${p.id}.webp`;await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);pulling=false}
+  // 粒は放射状に散らす（★が多いほど多く・遠くへ。人物カードのゴールドはさらに多く）
+  // 世界遺産カードは★に関係なく、カードがめくれるだけの落ち着いた演出にする
+  const SRp=q&&p.rar===4,R=q?Math.min(p.rar,3):0,sn=!q?0:SRp?44:R===3?32:R===2?22:10,far=SRp?240:R===3?210:R===2?150:110; // 超レアはゴールドの演出を虹色にして、さらに多く
+  const sp=Array.from({length:sn},(_,i)=>`<i style="--a:${Math.round(i*360/sn+Math.random()*12)}deg;--d:${far+Math.round(Math.random()*70)}px;--w:${(Math.random()*.15).toFixed(2)}s"></i>`).join('');
+  // ゴールドは金の紙吹雪を降らせる
+  const rain=R===3?`<div class="rain" aria-hidden="true">${Array.from({length:36},()=>`<b style="--x:${(Math.random()*100).toFixed(1)}%;--s:${6+Math.round(Math.random()*6)}px;--dl:${(Math.random()*1.4).toFixed(2)}s;--f:${(1.8+Math.random()*1.2).toFixed(2)}s;--r:${Math.round(Math.random()*720-360)}deg;--sw:${Math.round(Math.random()*80-40)}px"></b>`).join('')}</div>`:'';
+  const fx=R===3?'<div class="aura"></div><div class="wave"></div><div class="wave w2"></div><div class="flash f2"></div>':R===2?'<div class="wave"></div>':'';
+  const msg=SRp?'超レアが出た！！':R===3?'ゴールドが出た！':R===2?'シルバーが出た！':R===1?'ブロンズの人物カード':`新しい${gg.thing}カード！`;
+  $('#gc-stage').innerHTML=`<div class="gfx ${q?`k${R} rk${SRp?' sr':''}`:'plain'}" title="タップで演出をとばす">${fx}<div class="rays"></div><div class="flash"></div><div class="sparks" aria-hidden="true">${sp}</div><div class="flip go"><div class="in"><div class="bk" aria-hidden="true">？</div>${pcard(p)}${R>=2?'<span class="sheen" aria-hidden="true"></span>':''}</div></div>${rain}</div><p class="new go${SRp?' n4':R?` n${R}`:''}">${msg}</p>`;
+  fitGc();
+  $('#gc-grid').style.setProperty('--tf',(R===3?2.3:R===2?1.85:q?1.6:1.1)+'s');
+  gcFresh=p.id;drawGc();
+  // 演出が終わるまでは次を回せないようにする（動きを減らす設定のときは待たない）
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){pulling=true;$('#gc-pull').disabled=true;clearTimeout(gcT);gcT=setTimeout(gcDone,R===3?3600:R===2?2700:q?2200:1500)}
+}
+// ガチャを回したら、カードと「〇〇が出た！」がスクロールしなくても画面に収まるように、見えている高さに合わせてカードの幅を決める（絵のカードは縦:横＝4:3）
+function fitGc(){
+  const body=$('#gcd .gcbody'),stg=$('#gc-stage'),f=stg.querySelector('.flip'),g=stg.querySelector('.gfx'),m=stg.querySelector('.new');if(!f||!g||!m)return;
+  stg.style.removeProperty('--fw');body.scrollTop=0;
+  const top=stg.getBoundingClientRect().top,bottom=Math.min(body.getBoundingClientRect().bottom,innerHeight)-12;
+  const pad=g.offsetHeight-f.offsetHeight,h=bottom-top-pad-m.offsetHeight-10;
+  stg.style.setProperty('--fw',Math.max(140,Math.floor(h*3/4))+'px');
+  const r=stg.getBoundingClientRect();if(r.bottom>bottom)body.scrollTop+=r.bottom-bottom; // それでも入らない小さな画面では、カードの上まで送る
+}
+function gcDone(skip){clearTimeout(gcT);if(!pulling)return;pulling=false;gcFresh=null;const f=$('#gc-stage .gfx');if(f&&skip)f.classList.add('skip');drawGc()}
+function showPc(id){const p=G[gcCur].P.find(x=>x.id===id);if(!p)return;gcDone();gcShow=id;gcFresh=null;$('#gc-stage').innerHTML=`<div class="flip">${pcard(p)}</div>`;drawGc();$('#gc-stage').scrollIntoView({block:'nearest'})}
+/* 初回ログイン記念ガチャ：ログインして最初の1回だけ回せる。出るのは東京大学カード（ウルトラレア）だけ。
+   回したかどうかはサーバー（students.welcome）に残すので、ほかの端末でもカードが出て、ガチャは二度と出ない。ためし引き（?try=1）では毎回出して、記録しない */
+const TODAI=`<article class="pc im"><img class="pci" src="cards/todai.webp" width="864" height="1152" alt="東京大学カード（ウルトラレア・UUR）：1877年に東京開成学校と東京医学校を合わせてできた、日本でいちばん古い総合国立大学。多くのノーベル賞受賞者や首相、世界的な研究者を生み出してきた学問の最高峰。" decoding="async"></article>`;
+let hasTodai=!TRY&&!!(me&&me.welcome);
+const wgd=$('#wgd'),showTodai=()=>{$('#todai').hidden=!hasTodai};
+const R_=(a,b)=>a+Math.random()*(b-a),rgb=['#ff5f6d','#ffc371','#fff36b','#6bff95','#5fd3ff','#a77bff','#ff6bd6','#ffffff','#ffd54a'],pickC=()=>rgb[Math.floor(Math.random()*rgb.length)];
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+// 背景の星とイチョウの葉は一度だけ作る
+$('#wg-stars').innerHTML=many(46,()=>`<i style="--x:${R_(0,100).toFixed(1)}%;--y:${R_(0,100).toFixed(1)}%;--s:${R_(1.5,3.6).toFixed(1)}px;--f:${R_(1.6,3.6).toFixed(2)}s;--dl:-${R_(0,3).toFixed(2)}s"></i>`);
+$('#wg-leaves').innerHTML=many(12,()=>`<b style="--x:${R_(0,100).toFixed(1)}%;--s:${Math.round(R_(14,24))}px;--f:${R_(7,12).toFixed(1)}s;--dl:-${R_(0,12).toFixed(1)}s;--sw:${Math.round(R_(-80,80))}px;--r:${Math.round(R_(-540,540))}deg"></b>`);
+const wgCard=`<div class="wg-halo"></div><div class="wg-card"><div class="wg-back"><span>？</span><small>ULTRA RARE</small></div><div class="wg-face">${TODAI}<div class="wg-shine"></div></div></div>`;
+function openWg(first){
+  wgd.classList.remove('skip','wg-run');$('#wg-body').classList.remove('wg-run');$('#wg-fx').classList.remove('wg-run');
+  $('#wgd-h').textContent=first?'初回ログイン記念ガチャ':'東京大学カード';
+  $('#wg-rib').textContent=first?'WELCOME':'ULTRA RARE';
+  $('#wg-t').innerHTML=first?'はじめてのログイン、おめでとう！<br>記念ガチャを<b>1回だけ</b>回せます。':'初回ログイン記念ガチャで手に入れた、ウルトラレア（UUR）のカード。';
+  $('#wg-t').hidden=false;$('#wg-after').innerHTML='';$('#wg-fx').innerHTML='';
+  $('#wg-pull').hidden=!first;$('#wg-pull').disabled=false;
+  const stg=$('#wg-stage');stg.className='wg-stage'+(first?' wg-idle':'');stg.innerHTML=first?wgCard:`<div class="wg-halo"></div><div class="wg-card"><div class="wg-face">${TODAI}<div class="wg-shine"></div></div></div>`;
+  wgd.showModal();
+}
+let wgBusy=false;
+async function wgPull(){
+  const b=$('#wg-pull');if(wgBusy)return;wgBusy=true;b.disabled=true;
+  if(!TRY){try{const r=await api('welcome',{method:'POST',body:'{}'});if(!r.ok)throw 0}catch(e){$('#wg-t').textContent='通信できませんでした。電波のよいところで、もう一度「ガチャを回す」を押してください。';b.disabled=false;wgBusy=false;return}}
+  const im=new Image();im.src='cards/todai.webp';await Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
+  b.hidden=true;$('#wg-t').hidden=true;
+  // ためる：光の粒が中心へ吸いこまれる → はじける：閃光・衝撃波・虹の光・粒 → 花火を何発も・紙吹雪とイチョウが降りつづける
+  const pin=many(36,i=>`<i style="--a:${Math.round(i*10+R_(0,8))}deg;--d:${Math.round(R_(160,300))}px;--dl:${R_(0,.9).toFixed(2)}s;--c:${pickC()};--s:${Math.round(R_(4,8))}px"></i>`);
+  const pout=many(90,i=>`<i style="--a:${Math.round(i*4+R_(0,4))}deg;--d:${Math.round(R_(180,460))}px;--dl:${R_(0,.18).toFixed(2)}s;--c:${pickC()};--s:${Math.round(R_(5,11))}px"></i>`);
+  const fw=many(9,k=>`<div class="wf-fw" style="--x:${R_(12,88).toFixed(0)}%;--y:${R_(8,62).toFixed(0)}%">${(()=>{const c=pickC(),t=2.3+k*.55+R_(0,.3),n=26;return many(n,i=>`<i style="--a:${Math.round(i*360/n)}deg;--d:${Math.round(R_(60,110))}px;--dl:${t.toFixed(2)}s;--c:${Math.random()<.25?'#fff':c};--s:${Math.round(R_(4,7))}px"></i>`)})()}</div>`);
+  const rain=`<div class="wf-rain" style="inset:0">${many(70,i=>`<b class="${i%4===0?'lf':''}" style="--x:${R_(0,100).toFixed(1)}%;--s:${Math.round(R_(7,14))}px;--c:${pickC()};--f:${R_(2.4,4.2).toFixed(2)}s;--dl:${(2.1+R_(0,3)).toFixed(2)}s;--sw:${Math.round(R_(-90,90))}px;--r:${Math.round(R_(-720,720))}deg"></b>`)}</div>`;
+  $('#wg-fx').innerHTML=`<div class="wf-dark"></div><div class="wf-burst"></div><div class="wf-in">${pin}</div><div class="wf-flash"></div><div class="wf-ring"></div><div class="wf-ring" style="--dl:.15s"></div><div class="wf-ring" style="--dl:.32s"></div><div class="wf-sp">${pout}</div>${fw}${rain}`;
+  $('#wg-after').innerHTML=`<p class="wg-ur" aria-label="ULTRA RARE">${[...'ULTRA RARE'].map((c,i)=>c===' '?' ':`<i style="--i:${i}">${c}</i>`).join('')}</p><p class="wg-msg">東京大学カードが出た！！</p><p class="wg-note">東京大学カードは、トップの「この設定ではじめる」の横にかざられます。</p>`;
+  const stg=$('#wg-stage');stg.classList.remove('wg-idle');
+  wgd.classList.add('wg-run');$('#wg-body').classList.add('wg-run');$('#wg-fx').classList.add('wg-run');
+  hasTodai=true;showTodai();wgBusy=false;
+}
+// 演出中にタップすると、終わりまで飛ばす
+$('#wg-fx').parentElement.addEventListener('pointerdown',e=>{if($('#wg-fx').innerHTML&&!e.target.closest('#close-wg'))wgd.classList.add('skip')});
+$('#wg-pull').addEventListener('click',wgPull);
+$('#close-wg').addEventListener('click',()=>wgd.close());
+wgd.addEventListener('click',e=>{if(e.target===wgd)wgd.close()});
+$('#todai').addEventListener('click',()=>openWg(false));
+showTodai();
+if(TRY||(me&&!me.welcome))openWg(true);
 const fy=v=>v<0?'前'+(-v):String(v);
 const span=v=>{const a=v-30,b=v+30;return `${fy(a)}〜${a<0&&b>0?'後'+b:fy(b)}年`};
 const diffLab=n=>n===0?'同じ年':(n>0?'＋':'−')+Math.abs(n)+'年';
@@ -615,7 +1531,7 @@ function drawTally(s){
   }
   box.innerHTML=h;shown=s;
 }
-const MODE={card:'暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
+const MODE={card:'年号暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
 function syncSum(){
   const e=st.eras.size===ERAS.length?'全時代':st.eras.size?ERAS.filter(x=>st.eras.has(x)).join('・'):'時代なし';
   $('#sum').textContent=`${MODE[st.mode]}・${e}・${st.count?st.count+'問':'全問'}`;
@@ -624,6 +1540,7 @@ const wide=matchMedia('(min-width:601px)');
 const fitSet=()=>{if(wide.matches||document.body.classList.contains('pre'))$('#set').open=true};
 fitSet();wide.addEventListener('change',fitSet);
 function syncCtl(){
+  syncCbar();
   syncSum();
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===st.mode));
   document.querySelectorAll('[data-count]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.count===st.count));
@@ -639,10 +1556,11 @@ function start(review){
   if(st.mode==='sortr'){const q=p.filter(canSortR);if(q.length)p=q}
   p=shuffle(p.slice());
   st.q=st.count&&!st.review?p.slice(0,st.count):p;
-  st.i=0;st.score=0;st.missed=[];st.res=[];st.done=false;
+  st.i=0;st.score=0;st.missed=[];st.res=[];st.done=false;G.card.got=false;
   load();
 }
 function load(){
+  G.quiz.got=false;
   st.pick=null;st.sel=[];st.checked=false;
   if(st.i>=st.q.length)st.done=true;
   else{const d=st.q[st.i];if(isSort(st.mode))st.items=makeSort(d,st.mode==='sortr');else if(st.mode==='same')st.opts=makeSame(d);else st.opts=makeOpts(d)}
@@ -670,14 +1588,14 @@ function draw(){
   if(st.done){
     const pct=Math.round(st.score/n*100);
     c.innerHTML=ring+`<p class="ask">結果</p><h2 class="big yr">${st.score} / ${n}</h2><p class="ans">正答率 ${pct}%</p>`+
-      `<div class="act res-act"><button class="btn" id="again">もう一度</button>${st.missed.length?`<button class="btn red" id="go-rev2">まだ覚えていない${st.missed.length}問に挑戦</button>`:''}</div>`+
+      (st.mode==='card'?gcBanner('card'):'')+`<div class="act res-act"><button class="btn" id="again">もう一度</button>${st.missed.length?`<button class="btn red" id="go-rev2">まだ覚えていない${st.missed.length}問に挑戦</button>`:''}</div>`+
       (st.missed.length?`<p class="ask" style="margin-left:0">間違えた問題</p><ul class="miss">${st.missed.map(d=>`<li><span class="y">${esc(yr(d))}</span>${tag(d)}${esc(d.ev)}<br><span class="goro">${fmtG(d.g)}</span></li>`).join('')}</ul>`:'<p class="goro">全問正解。お見事！</p>');
     return;
   }
   const d=st.q[st.i];
   if(st.mode==='card'){
     c.innerHTML=ring+`<div class="back"><p class="yr2">${esc(yr(d))}</p><p class="cev">${tag(d)}${esc(d.ev)}</p><p class="goro cg">${fmtG(d.g)}</p></div>`+
-      `<div class="act"><button class="btn alt" id="prev" ${st.i?'':'disabled'}>前へ</button><button class="btn red" id="still">まだ覚えていない</button><button class="btn" id="got">覚えた</button></div>`+
+      `<div class="act"><button class="btn alt" id="prev" ${st.i?'':'disabled'}>前へ</button><button class="btn red" id="still">まだ覚えていない</button><button class="btn" id="got">覚えた</button></div>${gcBanner('card')}`+
       worldHtml(d)+
       `<p class="key">スペース／Enter で「覚えた」、← で前のカード</p>`;
     return;
@@ -686,7 +1604,7 @@ function draw(){
     const o=st.items.slice().sort((a,b)=>a.v-b.v),ok=st.checked&&sortOk();
     c.innerHTML=ring+`<p class="ask">${st.mode==='sortr'?`地域ごとの並べ替え（${esc(d.r)}）`:'地域をまたぐ並べ替え'}</p><h2 class="big sm">いちばん古いものから順に選んでください</h2>`+
       `<div class="sl">${st.items.map((x,k)=>{const pos=st.sel.indexOf(k);const good=st.checked&&o[pos]===x;return `<button class="si ${pos>=0?'on':''} ${st.checked?(good?'good':'bad'):''}" data-s="${k}" ${st.checked?'aria-disabled="true"':''}><span class="sn">${pos>=0?pos+1:''}</span><span class="stx">${tag(x)}${esc(x.ev)}</span>${st.checked?`<span class="sy">${esc(yr(x))}${good?'':`<small>正しくは${o.indexOf(x)+1}番目</small>`}</span>`:''}</button>`}).join('')}</div>`+
-      (st.checked?`<div class="fb"><p class="verdict ${ok?'ok':'ng'}">${ok?'正解！':'ざんねん'}</p><p class="ask" style="margin-left:0">正しい順番</p><ol class="nl ord">${o.map(x=>`<li><span class="ny">${esc(yr(x))}</span>${tag(x)}<span>${esc(x.ev)}</span><span class="ngo">${fmtG(x.g)}</span></li>`).join('')}</ol><div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`
+      (st.checked?`<div class="fb"><p class="verdict ${ok?'ok':'ng'}">${ok?'正解！':'ざんねん'}</p>${gcBanner('quiz')}<p class="ask" style="margin-left:0">正しい順番</p><ol class="nl ord">${o.map(x=>`<li><span class="ny">${esc(yr(x))}</span>${tag(x)}<span>${esc(x.ev)}</span><span class="ngo">${fmtG(x.g)}</span></li>`).join('')}</ol><div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`
         :`<div class="act" style="margin-top:18px"><button class="btn alt" id="sreset" ${st.sel.length?'':'disabled'}>やり直す</button><button class="btn" id="scheck" ${st.sel.length===st.items.length?'':'disabled'}>判定する</button></div><p class="key">タップした順に番号が付きます。もう一度タップすると外せます。</p>`);
     const nx=$('#nx');if(nx)nx.focus({preventScroll:true});
     return;
@@ -701,7 +1619,7 @@ function draw(){
   c.innerHTML=ring+head+
     `<div class="opts">${st.opts.map((o,k)=>`<button class="opt ${isY?'yr':''} ${cls(o)}" data-k="${k}" ${done?'aria-disabled="true"':''}><span class="n">${k+1}</span><span>${lab(o)}</span>${done&&o===tgt?circle():''}</button>`).join('')}</div>`+
     (!done?`<p class="key">数字キー 1〜4 でも答えられます</p>`:
-      `<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p>`+
+      `<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p>${gcBanner('quiz')}`+
       [d].concat(isS?[tgt]:[]).map(x=>`<p class="ans">${esc(yr(x))}　${tag(x)}${esc(x.ev)}</p><p class="goro">${fmtG(x.g)}</p>`).join('')+
       `<div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`);
   const nx=$('#nx');if(nx)nx.focus({preventScroll:true});
@@ -710,7 +1628,7 @@ function answer(k){
   if(st.pick!==null||st.done||!['year','event','same'].includes(st.mode))return;
   const d=st.q[st.i],tgt=st.mode==='same'?st.ans:d;st.pick=k;
   rec(d,st.opts[k]===tgt);
-  if(st.opts[k]===tgt){st.score++;wrong.delete(d.k)}else{miss(d);if(st.mode==='same')miss(tgt)}
+  if(st.opts[k]===tgt){st.score++;wrong.delete(d.k);addCorrect([d])}else{miss(d);if(st.mode==='same')miss(tgt)}
   saveWrong();scrollTo_='fb';render();
 }
 function check(){
@@ -718,13 +1636,13 @@ function check(){
   st.checked=true;
   const o=st.items.slice().sort((a,b)=>a.v-b.v);
   st.items.forEach((x,k)=>rec(x,o[st.sel.indexOf(k)]===x));
-  if(sortOk()){st.score++;st.items.forEach(x=>wrong.delete(x.k))}
+  if(sortOk()){st.score++;st.items.forEach(x=>wrong.delete(x.k));addCorrect(st.items)}
   else st.sel.forEach((k,i)=>{if(o[i]!==st.items[k])miss(st.items[k])});
   saveWrong();scrollTo_='fb';render();
 }
 function judge(ok){
-  const d=st.q[st.i];st.res[st.i]=ok;rec(d,ok);
-  if(ok)wrong.delete(d.k);else wrong.add(d.k);
+  const d=st.q[st.i];st.res[st.i]=ok;rec(d,ok);G.card.got=false;
+  if(ok){wrong.delete(d.k);addLearned(d.k)}else wrong.add(d.k);
   st.score=st.res.filter(Boolean).length;
   st.missed=st.q.filter((x,i)=>st.res[i]===false);
   saveWrong();st.i++;scrollTo_='top';load();
@@ -733,11 +1651,17 @@ function advance(){st.i++;scrollTo_='top';load()}
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.classList.contains('te')){if(t.tagName==='BUTTON'&&!t.closest('.lg')){t.classList.toggle('open');t.setAttribute('aria-expanded',t.classList.contains('open'))}return}
-  if(t.dataset.ch!==undefined){drawTl(+t.dataset.ch);return}
+  if(t.dataset.pg!==undefined){nzPage(+t.dataset.pg);return}
+  if(t.dataset.nv){nzPr(false);nzView(t.dataset.nv,1);return}
+  if(t.id==='nz-pr'){nzPr(!tld.classList.contains('nzprv'));return}
+  if(t.dataset.nb!==undefined){nzPick(t);return}
+  if(t.id==='nz-in'||t.id==='nz-out'||t.id==='nz-fit'){nzZoom(t.id==='nz-fit'?1:NZ[Math.max(0,Math.min(NZ.length-1,NZ.indexOf(nzZ)+(t.id==='nz-in'?1:-1)))]);return}
   if(t.classList.contains('nrow')){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);return}
+  if(t.dataset.gc){openGc(t.dataset.gc,t.dataset.era);return}
+  if(t.classList.contains('etab')){if(pulling)return;gcEra=t.dataset.era;gcShow=null;gcFresh=null;$('#gc-stage').innerHTML='';drawGc();return}
+  if(t.dataset.pc){showPc(t.dataset.pc);return}
   const pre=document.body.classList.contains('pre');
-  if(t.id==='go-start'){document.body.classList.remove('pre');if(!wide.matches)$('#set').open=false;start(false);$('#card').scrollIntoView({behavior:smooth(),block:'center'});return}
+  if(t.id==='go-start'){document.body.classList.remove('pre');if(!wide.matches)$('#set').open=false;start(false);requestAnimationFrame(()=>scrollTo({top:0,behavior:smooth()}));return} // 年号暗記カードもクイズも、いちばん上の「世界史 年号ゴロ道場」から問題までが最初の画面に入るようにする
   if(t.dataset.mode){st.mode=t.dataset.mode;if(pre){syncCtl();return}start(false);return}
   if(t.dataset.count!==undefined){st.count=+t.dataset.count;if(pre){syncCtl();return}start(false);return}
   if(t.dataset.era){
@@ -757,18 +1681,25 @@ document.addEventListener('click',e=>{
     case 'again':scrollTo_='top';start(st.review);break;
     case 'go-rev':case 'go-rev2':scrollTo_='top';start(true);break;
     case 'open-tl':openTl();break;
+    case 'close-gc':gcd.close();break;
+    case 'gc-pull':pull();break;
     case 'go-top':document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
     case 'close-tl':tld.close();break;
     case 'clr-rev':wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
   }
 });
 const tld=$('#tld');
-function openTl(){if(tld.open)return;tld.showModal();fitTl();try{history.pushState({tl:1},'')}catch(e){}}
-tld.addEventListener('close',()=>{if(history.state&&history.state.tl)history.back();$('#open-tl').focus({preventScroll:true})});
+function openTl(){if(tld.open)return;tld.showModal();nzView(nzVw);try{history.pushState({tl:1},'')}catch(e){}}
+tld.addEventListener('close',()=>{nzPr(false);if(history.state&&history.state.tl)history.back();$('#open-tl').focus({preventScroll:true})});
 tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
-addEventListener('popstate',()=>{if(tld.open)tld.close()});
+addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close()});
+const gcd=$('#gcd');
+// 人物ガチャは、指定がなければ今回せる時代→カードのある時代の順に選ぶ
+function openGc(id,era){if(gcd.open||!G[id])return;gcCur=id;if(id==='quiz')gcEra=GERAS.includes(era)?era:ERAS.find(eUse)||ERAS.find(e=>eraLeft(e))||ERAS[0];pulling=false;clearTimeout(gcT);$('#gc-stage').innerHTML='';gcShow=null;gcFresh=null;drawGc();gcd.showModal();try{history.pushState({gc:1},'')}catch(e){}}
+gcd.addEventListener('close',()=>{if(history.state&&history.state.gc)history.back();$(G[gcCur].bar).focus({preventScroll:true})});
+gcd.addEventListener('click',e=>{if(e.target===gcd)gcd.close();else if(e.target.closest('.gfx'))gcDone(true)}); // 演出中にタップするととばせる
 document.addEventListener('keydown',e=>{
-  if(tld.open||document.body.classList.contains('pre'))return;
+  if(document.querySelector('dialog[open]')||document.body.classList.contains('pre'))return;
   if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||st.done)return;
   if(['year','event','same'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
   if(st.mode==='card'&&e.key==='ArrowLeft'&&st.i>0){st.i--;load();e.preventDefault();return}
@@ -782,57 +1713,46 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-const TL=API.timeline;
-const yv=y=>{const m=/^(前)?(\d+)/.exec(y||'');return m?(m[1]?-1:1)*+m[2]:null};
-const bigr=t=>{t=t.replace(/[（(].*?[)）]|[・＝=、。「」『』\s]/g,'');const o=new Set();for(let i=0;i<t.length-1;i++)o.add(t.slice(i,i+2));return o};
-const goroOf=(y,t)=>{
-  const v=yv(y);if(v===null||/C/.test(y))return null;
-  const A=bigr(t.replace(/^\S{1,5}\s+(?=\S)/,''));if(!A.size){const c=DATA.filter(d=>d.v===v);return c.length===1?c[0]:null}let best=null,bs=0;
-  for(const d of DATA){if(d.v!==v)continue;for(const e of [d.ev,...d.al]){const B=bigr(e);if(!B.size)continue;let k=0;A.forEach(x=>{if(B.has(x))k++});const sc=k/Math.min(A.size,B.size);if(sc>bs){bs=sc;best=d}}}
-  return bs>=.5?best:null;
-};
-const CH=TL.map(g=>{const m=g.title.match(/第(\d+)章/g)||[];const n=m.map(x=>x.replace(/\D/g,''));return n.length>1?`${n[0]}〜${n[n.length-1]}章`:`${n[0]}章`});
-let tlSel=0;
-function drawTl(i){
-  tlSel=i;const g=TL[i];
-  $('#tlch').innerHTML=CH.map((c,k)=>`<button class="seg" data-ch="${k}" aria-pressed="${k===i}">${c}</button>`).join('');
-  $('#tlttl').textContent=g.title.replace(/~/g,'〜').replace(/(第\d+章)(?=\S)/g,'$1 ');
-  const n=g.cols.length,hasG=g.cols.some(c=>c[1]);
-  let h='<thead>';
-  if(hasG){h+='<tr class="g"><th class="c" rowspan="2">世紀</th>';for(let k=0;k<n;){let j=k;while(j+1<n&&g.cols[j+1][1]&&g.cols[j+1][1]===g.cols[k][1])j++;h+=g.cols[k][1]?`<th colspan="${j-k+1}">${esc(g.cols[k][1])}</th>`:`<th rowspan="2">${esc(g.cols[k][0])}</th>`;k=j+1}h+='</tr><tr>';g.cols.forEach(c=>{if(c[1])h+=`<th>${esc(c[0])}</th>`})}
-  else h+='<tr><th class="c">世紀</th>'+g.cols.map(c=>`<th>${esc(c[0])}</th>`).join('');
-  h+='</tr></thead><tbody>';
-  let prev=null;
-  g.rows.forEach((r,ri)=>{
-    const top=r.b!==prev;prev=r.b;let span=1;if(top)while(ri+span<g.rows.length&&g.rows[ri+span].b===r.b)span++;
-    h+=`<tr${top?' class="bs"':''}>`+(top?`<td class="c"${span>1?` rowspan="${span}"`:''}><div class="cl">${esc(r.b.replace(/^(前?\d+)C/,'$1世紀').replace(/^(前?\d+)$/,'$1世紀'))}</div></td>`:'');
-    if(r.note!==undefined){h+=(r.c?`<td colspan="${r.c}"></td>`:'')+`<td colspan="${n-r.c}"><div class="tnote">${esc(r.note)}</div></td></tr>`;return}
-    const row=new Array(n).fill(null);r.cells.forEach(c=>{row[c.c]=c});
-    for(let k=0;k<n;){
-      const c=row[k];
-      if(!c){h+='<td></td>';k++;continue}
-      const s=Math.min(c.s||1,n-k);
-      let body;
-      if(c.era)body=`<span class="te era">〈${esc(c.t)}〉</span>`;
-      else{
-        const d=c.y?goroOf(c.y,c.t):null,cls=`te${c.h?' h h'+c.h:''}`,inner=`${c.y?`<span class="ty">${esc(c.y)}</span>`:''}${esc(c.t)}`;
-        body=d?`<button class="${cls}" aria-expanded="false">${inner}<span class="gm">ゴロ</span><span class="tg">${fmtG(d.g)}</span></button>`:`<div class="${cls}">${inner}</div>`;
-      }
-      h+=`<td${s>1?` colspan="${s}"`:''}>${body}</td>`;k+=s;
-    }
-    h+='</tr>';
-  });
-  $('#tl').innerHTML=h+'</tbody>';
-  fitTl();
-  $('#tlw').scrollTo(0,0);
-}
-function fitTl(){
-  const gr=$('#tl thead tr.g');if(gr)$('#tl').style.setProperty('--gh',gr.getBoundingClientRect().height+'px');
-  const c=$('#tl thead th.c');if(c&&c.offsetWidth)$('#tl').style.setProperty('--cw',c.offsetWidth+'px');
-  const th=$('#tl thead');if(th)$('#tl').style.setProperty('--thh',th.getBoundingClientRect().height+'px');
-}
-if(!matchMedia('(min-width:601px)').matches)$('#lgw').open=false;
-if(TL.length)drawTl(0);
+// 国家・王朝年表：ページ（4枚の画像）の切りかえと拡大・縮小
+const NZT=['① 前6世紀〜5世紀','② 6世紀〜15世紀','③ 16世紀〜18世紀','④ 19世紀〜20世紀'],NZ=[1,1.5,2,3,4];
+let nzZ=matchMedia('(max-width:600px)').matches?3:1;
+function nzZoom(z){const w=$('#nzw'),cx=(w.scrollLeft+w.clientWidth/2)/w.scrollWidth,cy=(w.scrollTop+w.clientHeight/2)/w.scrollHeight;
+  nzZ=z;$('#nzi').style.width=z*100+'%';$('#nz-v').textContent=Math.round(z*100)+'%';$('#nz-out').disabled=z<=NZ[0];$('#nz-in').disabled=z>=NZ[NZ.length-1];
+  w.scrollLeft=cx*w.scrollWidth-w.clientWidth/2;w.scrollTop=cy*w.scrollHeight-w.clientHeight/2}
+function nzPr(on){tld.classList.toggle('nzprv',on);$('#nz-pr').setAttribute('aria-expanded',on);if(on)$('#nzpr').scrollTo(0,0)}
+function nzPage(k){nzPr(false);nzK=k;if(nzVw==='v')nzDraw();const im=$('#nzi');im.src=`nenpyo/${k+1}.webp`;im.alt='世紀ごとの国家・王朝 一覧年表 '+NZT[k];
+  document.querySelectorAll('[data-pg]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pg===k));$('#nzw').scrollTo(0,0)}
+nzZoom(nzZ);
+// 縦型：PDF から取り出した data.json（地域・帯の位置・色・名前・年代）を描く
+const LW=36,CW=40;let nzK=0,nzD=null,nzVw=null;
+// 最初は縦型。自分で切りかえた向きだけ覚えておく（前の goro-nzv は開くたびに保存していたので使わない）
+try{nzVw=localStorage.getItem('goro-nzv2')}catch(e){}
+if(nzVw!=='v'&&nzVw!=='h')nzVw='v';
+const NZTIP='帯をタップすると、名前と年代が出ます。斜線は外部勢力・植民地支配など。▲▼は前後のページへ続く。年代は目安。';
+function nzView(v,save){nzVw=v;if(save)try{localStorage.setItem('goro-nzv2',v)}catch(e){}
+  tld.classList.toggle('nzvv',v==='v');document.querySelectorAll('[data-nv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nv===v));
+  if(v==='v')nzDraw()}
+async function nzDraw(){const box=$('#nzt');
+  if(!nzD){box.innerHTML='<p style="padding:16px">読みこみ中…</p>';
+    try{nzD=await (await fetch('nenpyo/data.json')).json()}catch(e){box.innerHTML='<p style="padding:16px">読みこめませんでした。通信を確かめて、もう一度開いてください。</p>';return}}
+  if(box.dataset.k==nzK)return;box.dataset.k=nzK;
+  const P=nzD.pages[nzK],R=nzD.regs,N=P.c.length,K=Math.round(2400/N),H=N*K;
+  const lane=[];R.forEach((r,i)=>r.s.forEach((x,j)=>lane.push([i,j])));const W=CW+lane.length*LW;
+  let h=`<div class="nzg" style="width:${W}px"><div class="nzhd"><div class="nzcn" style="width:${CW}px">世紀</div>`;
+  R.forEach(r=>{h+=`<div class="nzrg" style="--c:${r.c};--bg:${r.bg};width:${r.s.length*LW}px"><b>${esc(r.n)}</b><div class="nzsb">${r.s.map(x=>`<span style="width:${LW}px">${esc(x)}</span>`).join('')}</div></div>`});
+  h+=`</div><div class="nzbd" style="height:${H}px"><div class="nzax" style="width:${CW}px;height:${H}px">${P.c.map((c,i)=>`<span style="top:${i*K}px;height:${K}px">${esc(c)}</span>`).join('')}</div>`;
+  let x=CW;R.forEach(r=>{h+=`<div class="nzcol" style="left:${x}px;width:${r.s.length*LW}px;background:${r.bg}"></div>`;x+=r.s.length*LW});
+  for(let i=1;i<N;i++)h+=`<div class="nzln" style="top:${i*K}px"></div>`;
+  P.b.forEach((b,i)=>{const [y0,y1,l0,l1,c,n,yr,f]=b,nm=(f&1?'▲':'')+n+(f&2?'▼':'');
+    h+=`<button class="nzbar${c?'':' hx'}" data-nb="${i}" style="left:${CW+l0*LW}px;top:${(y0*K).toFixed(1)}px;width:${(l1-l0)*LW}px;height:${((y1-y0)*K).toFixed(1)}px${c?';--b:'+c:''}" aria-label="${esc(n+(yr?'（'+yr+'）':''))}"><span>${esc(nm)}${yr?`<small>${esc(yr)}</small>`:''}</span></button>`});
+  box.innerHTML=h+'</div></div>';box.scrollTo(0,0);$('#nzinfo').textContent=NZTIP;
+  // 帯に入りきらない字は小さくし、それでも入らなければ年代→名前の順に隠す（タップで見られる）
+  box.querySelectorAll('.nzbar').forEach(el=>{const sp=el.firstChild;if(!sp)return;
+    for(const c of ['s1','s2','s3']){if(sp.offsetHeight<=el.clientHeight&&sp.offsetWidth<=el.clientWidth)break;el.classList.add(c)}})}
+function nzPick(el){const b=nzD.pages[nzK].b[+el.dataset.nb],[,,l0,l1,c,n,yr]=b,R=nzD.regs;
+  let k=0,ri=0,sub=[];R.forEach((r,i)=>{r.s.forEach((x,j)=>{if(k>=l0&&k<l1){ri=i;sub.push(x)}k++})});
+  document.querySelectorAll('.nzbar.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
+  $('#nzinfo').innerHTML=`<b>${esc(n||'（つづき）')}</b>${yr?'　'+esc(yr):''}<br>${esc(R[ri].n)}・${esc(sub.join('／'))}${c?'':'（外部勢力・植民地支配など）'}`}
 
 const tb=$('#tb');
 function list(){

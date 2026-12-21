@@ -45,6 +45,7 @@ const COLUMNS = {
     ['klass', `TEXT NOT NULL DEFAULT ''`],          // 組（例：3年1組）
     ['num', 'INTEGER'],                             // 番号
     ['must_change', 'INTEGER NOT NULL DEFAULT 0'],  // 1 のあいだは、最初にパスワードを変えてもらう
+    ['welcome', 'INTEGER NOT NULL DEFAULT 0'],      // 初回ログイン記念ガチャを回した時刻（まだなら 0）
   ],
 };
 

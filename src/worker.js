@@ -119,7 +119,7 @@ async function studentApi(req, env, path) {
       await db.prepare(`UPDATE students SET last_seen=? WHERE id=?`).bind(Date.now(), me.id).run();
     }
     const passkeys = me ? await db.prepare(`SELECT COUNT(*) n FROM passkeys WHERE student_id=?`).bind(me.id).first('n') : 0;
-    return json({ loginRequired: s.loginRequired, notice: s.notice, me: me && { ...meOf(me), passkeys }, wrong, goro: c.goro, timeline: c.timeline });
+    return json({ loginRequired: s.loginRequired, notice: s.notice, me: me && { ...meOf(me), passkeys, welcome: !!me.welcome }, wrong, goro: c.goro, timeline: c.timeline });
   }
 
   if (path === 'login' && m === 'POST') {
@@ -193,6 +193,12 @@ async function studentApi(req, env, path) {
       .map(x => db.prepare(`INSERT INTO answers(student_id,goro_id,ok,mode,at) VALUES(?,?,?,?,?)`).bind(me.id, x.id, x.ok ? 1 : 0, x.mode, now));
     st.push(db.prepare(`UPDATE students SET last_seen=? WHERE id=?`).bind(now, me.id));
     await db.batch(st);
+    return json({ ok: true });
+  }
+
+  // 初回ログイン記念ガチャを回した（1回だけ。2回目からは何もしない）
+  if (path === 'welcome' && m === 'POST') {
+    await db.prepare(`UPDATE students SET welcome=? WHERE id=? AND welcome=0`).bind(Date.now(), me.id).run();
     return json({ ok: true });
   }
 

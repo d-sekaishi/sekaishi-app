@@ -111,6 +111,9 @@ details.paste summary{cursor:pointer;font-weight:700;min-height:32px}
 .prev-bad{color:var(--red);font-weight:700}
 label.btn{display:inline-flex;align-items:center;cursor:pointer}
 #sheets{display:none}
+.drop{border:2.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:14px;padding:22px 16px;text-align:center;transition:background .15s,border-color .15s}
+.drop.over{border-color:var(--yellow-edge);background:var(--hl)}
+.drop-t{margin:0 0 4px;font-weight:700;font-size:17px}
 @media print{body{background:#fff;color:#000}header,nav,section,.no-print,#toast{display:none!important}dialog{position:static;box-shadow:none;width:100%;max-height:none}dialog::backdrop{display:none}.dl .act{display:none}}
 </style>
 </head>
@@ -149,11 +152,15 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   <div class="panel">
     <h2>生徒アカウントを作る</h2>
     <p class="hint">Excel に「組」と「番号」の2列を作って読み込みます（名前は入れません）。ID と初期パスワードはランダムに決めます。生徒はログイン用紙の QR コードをスマホで読み取ってログインし、最初に自分のパスワードを決め、指紋・顔認証を登録します。2回目からは指紋・顔認証でログインできます。</p>
-    <div class="bar-row">
-      <label class="btn" for="st-file" tabindex="0" id="st-file-l">Excel ファイルを選ぶ</label>
-      <input type="file" id="st-file" accept=".xlsx,.csv" hidden>
-      <button class="btn alt" id="st-tpl">ひな形（Excel）をダウンロード</button>
-      <span class="muted" id="st-file-n"></span>
+    <div class="drop" id="st-drop">
+      <p class="drop-t">ここに Excel ファイルをドラッグ＆ドロップ</p>
+      <p class="muted" style="margin:0 0 10px">または</p>
+      <div class="bar-row" style="justify-content:center">
+        <label class="btn" for="st-file" tabindex="0" id="st-file-l">Excel ファイルを選ぶ</label>
+        <input type="file" id="st-file" accept=".xlsx,.csv" hidden>
+        <button class="btn alt" id="st-tpl">ひな形（Excel）をダウンロード</button>
+      </div>
+      <p class="muted" id="st-file-n" style="margin:8px 0 0"></p>
     </div>
     <details class="paste"><summary>Excel から貼り付けて作る</summary>
       <p class="hint" style="margin:8px 0">Excel で「組」「番号」の列を選んでコピーし、ここに貼り付けます。手で書くときは1行に1人、「3年1組 5」のように書きます。</p>
@@ -224,6 +231,11 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <label class="switch"><input type="checkbox" id="login-req"><span>生徒アカウントでログインした人だけ使えるようにする<small>オフのときは、だれでもログインなしで使えます（ログインした生徒の記録だけが残ります）。オンにすると、ログインしていない人にはログイン画面だけが出ます。</small></span></label>
   </div>
   <div class="bar-row"><button class="btn" id="set-save">保存する</button><span class="err" id="set-err" style="color:var(--yellow)"></span></div>
+  <div class="panel" style="margin-top:18px">
+    <h2>ガチャのためし引き</h2>
+    <p class="hint">生徒用アプリを「ためし引きモード」で開きます。人物カード・世界遺産カードのガチャを10回ずつ引けます。引いたカードや回数は記録されず、生徒のデータにも影響しません。ログインが必要なときは、生徒アカウントでログインしてください。</p>
+    <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/?try=1" target="_blank" rel="noopener">ためしにガチャを引く</a>
+  </div>
 </section>
 </div>
 
@@ -264,7 +276,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmtG=g=>esc(g).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const pct=(ok,n)=>n?Math.round(ok/n*100)+'%':'—';
 const day=ms=>{if(!ms)return '—';const d=new Date(ms);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
-const MODE={card:'暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
+const MODE={card:'年号暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
 let META={eras:[],regions:[]};
 
 async function api(path,opt={}){
@@ -305,7 +317,7 @@ async function loadStats(){
     ['生徒アカウント',t.active_accounts,t.students>t.active_accounts?`停止中 ${t.students-t.active_accounts}人`:'使えるアカウント'],
     ['この7日に使った生徒',w.users,'人'],
     ['この7日に解いた問題',w.n,`これまでの合計 ${t.answers}`],
-    ['この7日の正解率',pct(w.ok,w.n),'暗記カードの「覚えた」を含む'],
+    ['この7日の正解率',pct(w.ok,w.n),'年号暗記カードの「覚えた」を含む'],
   ].map(([l,v,s])=>`<div class="kpi"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
   // 14日分の棒グラフ（日本時間の日付ごと）
   const today=Math.floor((Date.now()+9*3600e3)/864e5),by=new Map(s.days.map(d=>[d.day,d]));
@@ -414,11 +426,22 @@ async function createSeats(list){
   await loadStudents().catch(()=>{});
   pwTable(made,`${made.length}人分のアカウントを作りました`+(made.length<list.length?`（${list.length-made.length}人分は作れませんでした）`:''));
 }
-$('#st-file').addEventListener('change',async e=>{
-  const f=e.target.files[0];if(!f)return;
+async function readSeatFile(f){
+  if(!f)return;
   $('#st-file-n').textContent=f.name;
+  if(!/\.(xlsx|csv|txt|tsv|xls)$/i.test(f.name)){$('#st-prev').innerHTML='<p class="err" style="margin-top:12px">Excel のファイル（.xlsx）か .csv を入れてください</p>';return}
   try{previewSeats(parseSeats(await XLSX.read(f)),f.name)}catch(er){$('#st-prev').innerHTML=`<p class="err" style="margin-top:12px">${esc(er.message||'ファイルを読めませんでした')}</p>`}
-});
+}
+$('#st-file').addEventListener('change',e=>readSeatFile(e.target.files[0]));
+/* ドラッグ＆ドロップ。枠の外に落としてもブラウザがファイルを開いてしまわないよう、生徒アカウントのタブでは受け止める */
+{
+  const z=$('#st-drop');let n=0;
+  const onTab=()=>!$('#tab-students').hidden;
+  addEventListener('dragover',e=>{if(onTab()&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+  addEventListener('drop',e=>{if(!onTab())return;e.preventDefault();n=0;z.classList.remove('over');const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)readSeatFile(f)});
+  z.addEventListener('dragenter',()=>{n++;z.classList.add('over')});
+  z.addEventListener('dragleave',()=>{if(--n<=0){n=0;z.classList.remove('over')}});
+}
 $('#st-file-l').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#st-file').click()}});
 $('#st-paste').onclick=()=>{
   const rows=$('#new-st').value.split('\n').filter(l=>l.trim()).map(l=>l.includes('\t')?l.split('\t'):l.trim().split(/\s*[,，、]\s*|\s+(?=\S+$)/));
