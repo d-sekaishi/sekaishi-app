@@ -188,10 +188,15 @@ async function studentApi(req, env, path) {
   if (path === 'wrong' && m === 'PUT') {
     const b = await body(req);
     const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).filter(Number.isInteger))].slice(0, 5000);
-    const st = [db.prepare(`DELETE FROM wrong WHERE student_id=?`).bind(me.id)];
-    for (const id of ids) st.push(db.prepare(`INSERT OR IGNORE INTO wrong(student_id,goro_id) VALUES(?,?)`).bind(me.id, id));
-    await db.batch(st);
-    return json({ ok: true });
+    // 変わった分だけ書く（全部消して入れ直すと、1問ごとにリストの長さ分の書き込みになり、
+    // D1 の1日の書き込み上限をすぐ使い切ってしまうため）
+    const want = new Set(ids);
+    const have = new Set((await db.prepare(`SELECT goro_id FROM wrong WHERE student_id=?`).bind(me.id).all()).results.map(r => r.goro_id));
+    const st = [];
+    for (const id of have) if (!want.has(id)) st.push(db.prepare(`DELETE FROM wrong WHERE student_id=? AND goro_id=?`).bind(me.id, id));
+    for (const id of want) if (!have.has(id)) st.push(db.prepare(`INSERT OR IGNORE INTO wrong(student_id,goro_id) VALUES(?,?)`).bind(me.id, id));
+    for (let i = 0; i < st.length; i += 100) await db.batch(st.slice(i, i + 100));
+    return json({ ok: true, changed: st.length });
   }
 
   return fail(404, 'not found');
