@@ -69,7 +69,7 @@ export async function currentStudent(req, db) {
   const t = cookie(req, SESSION_COOKIE);
   if (!t) return null;
   return db.prepare(
-    `SELECT s.id, s.login, s.name, s.klass, s.num, s.must_change, s.welcome FROM sessions x JOIN students s ON s.id=x.student_id
+    `SELECT s.id, s.login, s.name, s.klass, s.num, s.must_change, s.welcome, s.last_seen FROM sessions x JOIN students s ON s.id=x.student_id
      WHERE x.token=? AND x.expires_at>? AND s.disabled=0`
   ).bind(await sha256(t), Date.now()).first();
 }
