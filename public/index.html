@@ -14,7 +14,10 @@
    COLOUR chalkboard green ground, yellow chalk as the lead accent (title, chosen buttons, tally, main buttons), chalk white for text, card paper, red pen for mistakes, blue pen for correct
    TYPE Klee One (textbook hand) for questions and titles + Zen Kaku Gothic New for UI
    LAYOUT title and controls in chalk on the board, the card centred below; phone: stacked, card full width */
-:root{color-scheme:light dark;--board:light-dark(#2b5243,#14271f);--chalk:#f3f0e6;--chalk2:color-mix(in srgb,#f3f0e6 70%,transparent);--paper:light-dark(#fffdf6,#27251f);--ink:light-dark(#1d1b16,#f1ecdf);--rule:light-dark(#e6dfcc,#3b382f);--red:light-dark(#d23a28,#ff6b57);--blue:light-dark(#2453c9,#7ea2ff);--chip:color-mix(in srgb,#f3f0e6 14%,transparent);--yellow:#ffd84a;--yellow-edge:#c9a516;--btn:var(--yellow);--btn-ink:#1d3a2f;--hl:light-dark(color-mix(in srgb,#ffd84a 32%,#fffdf6),color-mix(in srgb,#ffd84a 16%,#27251f))}
+:root{color-scheme:light dark;--board:#2b5243;--chalk:#f3f0e6;--chalk2:rgba(243,240,230,.7);--paper:#fffdf6;--ink:#1d1b16;--rule:#e6dfcc;--red:#d23a28;--blue:#2453c9;--chip:rgba(243,240,230,.14);--yellow:#ffd84a;--yellow-edge:#c9a516;--btn:var(--yellow);--btn-ink:#1d3a2f;--hl:#fff1bf}
+/* dark values via a plain media query: the CSS light-dark function needs Chrome 123+, and older Chromebooks cannot read it */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--board:#14271f;--paper:#27251f;--ink:#f1ecdf;--rule:#3b382f;--red:#ff6b57;--blue:#7ea2ff;--hl:#4a4226}}
+:root[data-theme=dark]{--board:#14271f;--paper:#27251f;--ink:#f1ecdf;--rule:#3b382f;--red:#ff6b57;--blue:#7ea2ff;--hl:#4a4226}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--board);color:var(--chalk);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
@@ -50,9 +53,6 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
   .top{gap:8px;align-items:center}
   .tlbtn{padding:6px 12px;gap:6px;margin-top:0}
   .tlbtn svg{width:18px;height:18px}
-}
-@media(max-width:360px){
-  .tlbtn svg{display:none}
   .sub{margin-bottom:10px;font-size:13px}
   .set{margin-bottom:6px}
   .set>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--yellow) 75%,transparent);list-style:none;cursor:pointer}
@@ -65,6 +65,7 @@ h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
   .lab{width:100%}
   .rev:empty,.rev.idle{display:none}
 }
+@media(max-width:360px){.tlbtn svg{display:none}}
 </style>
 <div class="top"><h1>世界史 年号ゴロ道場</h1><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>年表</button></div>
 <p class="sub">大学入試によく出る314の出来事を、ゴロ合わせで覚えよう。</p>
