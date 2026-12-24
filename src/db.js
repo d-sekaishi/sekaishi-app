@@ -32,7 +32,19 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS answers_at ON answers(at)`,
   `CREATE TABLE IF NOT EXISTS admin_sessions(token TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS wrong(student_id INTEGER NOT NULL, goro_id INTEGER NOT NULL, PRIMARY KEY(student_id, goro_id))`,
+  // 解いた記録の集計。無料プランの D1 は1日の書き込み・読み込みの行数に上限があるので、
+  // 1問ごとに answers へ1行足す（索引こみで4行の書き込み）のをやめ、合計だけを足していく。
+  // 生徒×ゴロごとの合計（出題数・正解数・最後に解いた時刻）
+  `CREATE TABLE IF NOT EXISTS st_goro(student_id INTEGER NOT NULL, goro_id INTEGER NOT NULL, n INTEGER NOT NULL, ok INTEGER NOT NULL, last_at INTEGER NOT NULL,
+    PRIMARY KEY(student_id, goro_id)) WITHOUT ROWID`,
+  // 日（日本時間）×生徒×モードごとの合計
+  `CREATE TABLE IF NOT EXISTS st_day(day INTEGER NOT NULL, student_id INTEGER NOT NULL, mode TEXT NOT NULL, n INTEGER NOT NULL, ok INTEGER NOT NULL,
+    PRIMARY KEY(day, student_id, mode)) WITHOUT ROWID`,
+  `CREATE INDEX IF NOT EXISTS st_day_student ON st_day(student_id, day)`,
 ];
+
+// 日本時間の日付の通し番号（answers の at から日をまとめていたときと同じ式）
+export const dayOf = t => Math.floor((t + 9 * 3600e3) / 864e5);
 
 // あとから足した列。古いデータベースにもない列だけを足す（何度動いても同じ結果になる）
 const COLUMNS = {
@@ -41,6 +53,8 @@ const COLUMNS = {
     ['num', 'INTEGER'],                             // 番号
     ['must_change', 'INTEGER NOT NULL DEFAULT 0'],  // 1 のあいだは、最初にパスワードを変えてもらう
     ['welcome', 'INTEGER NOT NULL DEFAULT 0'],      // 初回ログイン記念ガチャを回した時刻（まだなら 0）
+    ['n', 'INTEGER NOT NULL DEFAULT 0'],            // これまでに解いた問題の数
+    ['ok', 'INTEGER NOT NULL DEFAULT 0'],           // そのうち正解した数
   ],
 };
 
@@ -63,6 +77,25 @@ async function init(db) {
       catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e; }
     }
   }
+  // 前の版で answers にためた記録を、集計の表へ一度だけ足す。
+  // 1つのバッチ（トランザクション）の中で、どの文も「まだ移していない」ときだけ動き、最後に印をつけるので、
+  // 何度動いても、同時に動いても、二重には足されない。書き込みの上限などで失敗しても、次の起動でやり直す
+  try {
+    const todo = `(SELECT v FROM settings WHERE k='agg_v1') IS NULL`;
+    // 移し終わっていれば何もしない（answers を毎回読み直さないよう、先に印だけ見る）
+    if (!(await db.prepare(`SELECT v FROM settings WHERE k='agg_v1'`).first('v'))) await db.batch([
+      db.prepare(`INSERT INTO st_goro(student_id,goro_id,n,ok,last_at)
+        SELECT student_id, goro_id, COUNT(*), SUM(ok), MAX(at) FROM answers WHERE ${todo} GROUP BY student_id, goro_id
+        ON CONFLICT(student_id,goro_id) DO UPDATE SET n=n+excluded.n, ok=ok+excluded.ok, last_at=max(last_at,excluded.last_at)`),
+      db.prepare(`INSERT INTO st_day(day,student_id,mode,n,ok)
+        SELECT CAST((at+32400000)/86400000 AS INTEGER) d, student_id, mode, COUNT(*), SUM(ok) FROM answers WHERE ${todo} GROUP BY d, student_id, mode
+        ON CONFLICT(day,student_id,mode) DO UPDATE SET n=n+excluded.n, ok=ok+excluded.ok`),
+      db.prepare(`UPDATE students SET n=students.n+a.n, ok=students.ok+a.ok
+        FROM (SELECT student_id, COUNT(*) n, SUM(ok) ok FROM answers GROUP BY student_id) a
+        WHERE a.student_id=students.id AND ${todo}`),
+      db.prepare(`INSERT OR IGNORE INTO settings(k,v) VALUES('agg_v1',?)`).bind(String(Date.now())),
+    ]);
+  } catch (e) { console.error('agg_v1', e); }
   const seeded = await db.prepare(`SELECT v FROM settings WHERE k='seeded'`).first('v');
   if (seeded) return;
   const now = Date.now();
