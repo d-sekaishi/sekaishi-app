@@ -64,7 +64,7 @@ body.portal:not(.gate)::before{content:"";position:fixed;inset:0;pointer-events:
 @media(hover:hover){.ptb:not([aria-disabled]):hover{transform:translateY(-2px);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}}
 .ptb:focus-visible{outline:3px solid #fff;outline-offset:2px}
 body.portal .motto{margin-top:clamp(28px,7vw,44px)}
-body.portal:not(.gate) .acct{color:#b9c6da}
+body.portal:not(.gate) .acct{color:#b9c6da;margin:-12px 0 6px}
 .toportal{display:inline-flex;align-items:center;min-height:40px;margin:-10px 0 6px;padding:4px 12px 4px 4px;border:0;background:transparent;color:var(--chalk2);font:600 14px/1.2 inherit;cursor:pointer}
 @media(hover:hover){.toportal:hover{color:var(--yellow)}}
 .apph{display:none}
@@ -1967,6 +1967,8 @@ let curApp='portal';
 const hashApp=()=>{const h=location.hash.slice(1);return h==='goro'||h==='kuni'?h:'portal'};
 function goApp(a,push){
   const b=document.body.classList;curApp=a;
+  // ログイン中の表示は、トップでは見出しと「研究メニュー」の間（右寄せ）、各アプリでは題字の下に置く
+  if(a==='portal')$('.ptmenu').before($('#acct'));else $('.top').after($('#acct'));
   b.remove('app-goro','app-kuni');b.add('pre');
   if(a==='portal')b.add('portal');
   else{
