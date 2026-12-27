@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>世界史 年号ゴロ道場</title>
+<title>世界史ポータルサイト</title>
 <meta name="claude:search" content="東南アジア・アフリカ・ラテンアメリカを含む世界史の年号をゴロ合わせで覚える暗記クイズアプリ。年号とゴロを眺めて覚える年号暗記カード（同じ頃の他地域の出来事つき）、4択クイズ、年代整序の並べ替え、同時代の出来事を選ぶクイズがあり、地域別の横並び年表も見られる。時代を絞って出題できる。黒板の上に単語カードを置いたような見た目で、間違えた問題だけを復習できる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
@@ -24,10 +24,37 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="pre">
+<body class="pre portal">
 <div class="wrap">
 
 <style>
+/* ポータル（トップ画面）。body.portal のときだけ出し、各アプリ（app-goro・app-kuni）では隠す */
+#portal{display:none}
+body.portal:not(.gate) #portal{display:block}
+body.portal:not(.gate) :is(.top,.toportal,#set,#rev,.prog,#card,details.list,.note){display:none!important}
+body.portal .motto{margin-top:36px}
+.pthd{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,18px);margin:clamp(8px,3vw,28px) 0 8px}
+.ptlogo{width:clamp(56px,12vw,84px);height:auto;border-radius:50%}
+#pt-h{margin:0;font:700 clamp(34px,8vw,56px)/1.15 "Klee One",serif;color:var(--yellow);text-shadow:0 0 1px #f3f0e6,0 2px 0 rgba(0,0,0,.3)}
+.ptbr{display:none}@media(max-width:420px){.ptbr{display:inline}}
+.ptsub{margin:0 0 22px;text-align:center;color:var(--chalk2)}
+.ptgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.ptb{--pc:var(--yellow);display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:2px 14px;min-height:96px;padding:16px 18px;border-radius:16px;
+  border:2.5px solid var(--pc);background:color-mix(in srgb,var(--pc) 12%,transparent);color:var(--chalk);text-align:left;cursor:pointer;font:inherit}
+.ptb svg{grid-row:1/3;width:44px;height:44px;padding:9px;border-radius:50%;background:var(--pc);fill:none;stroke:#1d3a2f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ptt{font:700 22px/1.25 "Klee One",serif;color:var(--pc)}
+.ptd{font-size:13.5px;line-height:1.45;color:var(--chalk2)}
+.pt-tl{--pc:#ff9d6e}.pt-kuni{--pc:#a9e5a0}
+@media(hover:hover){.ptb:hover{background:color-mix(in srgb,var(--pc) 22%,transparent)}}
+.ptb:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.toportal{display:inline-flex;align-items:center;min-height:40px;margin:-10px 0 6px;padding:4px 12px 4px 4px;border:0;background:transparent;color:var(--chalk2);font:600 14px/1.2 inherit;cursor:pointer}
+@media(hover:hover){.toportal:hover{color:var(--yellow)}}
+.apph{display:none}
+body.app-kuni .ttl{display:none}
+body.app-kuni .apph{display:block;font:700 clamp(30px,6vw,44px)/1.2 "Klee One",serif;color:var(--yellow)}
+body.app-kuni :is(.gk-card,.gk-quiz,#m-kuni,.wl,#open-tl,details.list,.note){display:none!important}
+body.app-goro .gk-kuni{display:none!important}
+.gate .toportal{display:none!important}
 h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance;color:var(--yellow)}
 h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 .sub{margin:0 0 20px;color:var(--chalk2)}
@@ -184,7 +211,17 @@ body:not(.pre) .motto{display:none}
   .rev:empty,.rev.idle{display:none}
 }
 </style>
-<div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" alt="世界史 年号ゴロ道場"></h1><img class="logo" src="logo.webp" width="96" height="96" alt="だいすけ"></div><div class="tbtns"><button class="tlbtn" id="go-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>トップ</button><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>王朝年表</button></div></div>
+<section class="portal" id="portal" aria-labelledby="pt-h">
+  <div class="pthd"><img class="ptlogo" src="logo.webp" width="96" height="96" alt="だいすけ"><h1 id="pt-h">世界史<br class="ptbr">ポータルサイト</h1></div>
+  <p class="ptsub">勉強したいものを選んでください</p>
+  <div class="ptgo">
+    <button class="ptb pt-goro" data-app="goro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/></svg><span class="ptt">年号ゴロ道場</span><span class="ptd">ゴロ合わせで年号を覚える。暗記カードとクイズ</span></button>
+    <button class="ptb pt-tl" data-app="tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg><span class="ptt">年表</span><span class="ptd">世紀ごとの国家・王朝 一覧年表</span></button>
+    <button class="ptb pt-kuni" data-app="kuni"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.6 5.2 3.6 8.5s-1 6.1-3.6 8.5c-2.6-2.4-3.6-5.2-3.6-8.5s1-6.1 3.6-8.5"/></svg><span class="ptt">国名テスト</span><span class="ptd">地図で色のついた国の名前を答える</span></button>
+  </div>
+</section>
+<button class="toportal" id="go-portal" type="button">‹ 世界史ポータルへ</button>
+<div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" alt="世界史 年号ゴロ道場"><span class="apph">国名テスト</span></h1><img class="logo" src="logo.webp" width="96" height="96" alt="だいすけ"></div><div class="tbtns"><button class="tlbtn" id="go-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>トップ</button><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>王朝年表</button></div></div>
 <p class="acct" id="acct" hidden></p>
 <div class="notice" id="notice" role="note" hidden><span class="nlab">お知らせ</span><span id="notice-t"></span></div>
 <img class="motto" src="motto.webp" width="721" height="314" alt="努力は必ず報われる。もし、報われない努力があるのなら、それは未だ努力とは呼べない。">
@@ -192,7 +229,7 @@ body:not(.pre) .motto{display:none}
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
 <div class="ctl">
   <h2 class="sethd">▼まずはここで設定</h2>
-  <div class="row"><span class="lab wl">モード（７つの中から１つ選びタップ）</span>
+  <div class="row"><span class="lab wl">モード（６つの中から１つ選びタップ）</span>
     <button class="seg gk-card" id="m-card" data-mode="card" aria-pressed="true">年号暗記カード</button>
     <div class="mbar gk-card"><button class="cbar" id="open-gc-c" data-gc="card" aria-haspopup="dialog"><span class="cb-t">世界遺産カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div><!-- 世界遺産カード欄：年号暗記カードとクイズのモードのあいだに置く（年号暗記カードでたまる） -->
     <button class="seg gk-quiz" id="m-year" data-mode="year" aria-pressed="false">出来事→年号</button>
@@ -816,7 +853,7 @@ try{
   if(r.status===401&&API.loginRequired){showGate(API);return}
   if(!r.ok)throw new Error(r.status);
 }catch(e){
-  document.body.classList.remove('pre');
+  document.body.classList.remove('pre','portal');
   document.querySelector('#card').innerHTML='<span class="hole"></span><p class="ask">読み込めませんでした</p><h2 class="big">電波のよいところで、ページを読み込み直してください。</h2>';
   return;
 }
@@ -1849,6 +1886,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.gc){openGc(t.dataset.gc,t.dataset.era);return}
   if(t.classList.contains('etab')){if(pulling)return;gcEra=t.dataset.era;gcShow=null;gcFresh=null;$('#gc-stage').innerHTML='';drawGc();return}
   if(t.dataset.pc){showPc(t.dataset.pc);return}
+  if(t.dataset.app){if(t.dataset.app==='tl')openTl();else goApp(t.dataset.app,true);return}
+  if(t.id==='go-portal'){if(history.state&&history.state.app)history.back();else goApp('portal',true);return}
   const pre=document.body.classList.contains('pre');
   if(t.id==='go-start'){document.body.classList.remove('pre');if(!wide.matches)$('#set').open=false;start(false);requestAnimationFrame(()=>scrollTo({top:0,behavior:smooth()}));return} // 年号暗記カードもクイズも、いちばん上の「世界史 年号ゴロ道場」から問題までが最初の画面に入るようにする
   if(t.dataset.mode){st.mode=t.dataset.mode;if(pre){if(st.mode==='kuni'&&!KU.list)loadKuni();syncCtl();return}start(false);return}
@@ -1886,10 +1925,25 @@ document.addEventListener('click',e=>{
   }
 });
 const tld=$('#tld');
+/* ポータル（トップ画面）と各アプリの切りかえ。アドレスの #goro・#kuni で覚え、ブラウザの「戻る」でポータルに戻る */
+let curApp='portal';
+const hashApp=()=>{const h=location.hash.slice(1);return h==='goro'||h==='kuni'?h:'portal'};
+function goApp(a,push){
+  const b=document.body.classList;curApp=a;
+  b.remove('app-goro','app-kuni');b.add('pre');
+  if(a==='portal')b.add('portal');
+  else{
+    b.remove('portal');b.add('app-'+a);$('#set').open=true;
+    if(a==='kuni'){st.mode='kuni';if(!KU.list)loadKuni()}else if(st.mode==='kuni')st.mode='card';
+    syncCtl();
+  }
+  if(push)try{history.pushState({app:a==='portal'?0:a},'',a==='portal'?location.pathname+location.search:'#'+a)}catch(e){}
+  scrollTo({top:0});
+}
 function openTl(){if(tld.open)return;tld.showModal();nzView(nzVw);try{history.pushState({tl:1},'')}catch(e){}}
-tld.addEventListener('close',()=>{nzPr(false);if(history.state&&history.state.tl)history.back();$('#open-tl').focus({preventScroll:true})});
+tld.addEventListener('close',()=>{nzPr(false);if(history.state&&history.state.tl)history.back();$(curApp==='portal'?'.pt-tl':'#open-tl').focus({preventScroll:true})});
 tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
-addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close()});
+addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close();const a=hashApp();if(a!==curApp)goApp(a,false)});
 const gcd=$('#gcd');
 // 人物ガチャは、指定がなければ今回せる時代→カードのある時代の順に選ぶ
 function openGc(id,era){if(gcd.open||!G[id])return;gcCur=id;if(id==='quiz')gcEra=GERAS.includes(era)?era:ERAS.find(eUse)||ERAS.find(e=>eraLeft(e))||ERAS[0];pulling=false;clearTimeout(gcT);$('#gc-stage').innerHTML='';gcShow=null;gcFresh=null;drawGc();gcd.showModal();try{history.pushState({gc:1},'')}catch(e){}}
@@ -1961,6 +2015,7 @@ $('#find').addEventListener('input',list);
 $('#cnt').textContent=DATA.length;
 list();
 showAcct(API);
+goApp(hashApp(),false);
 start(false);
 })();
 </script>
