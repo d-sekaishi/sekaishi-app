@@ -59,7 +59,7 @@ body.portal:not(.gate)::before{content:"";position:fixed;inset:0;pointer-events:
 .pti{position:absolute;right:clamp(8px,2vw,14px);top:clamp(8px,2vw,12px);width:clamp(30px,8vw,52px);height:auto}
 @media(max-width:520px){.ptt{padding-right:0}.pti{top:auto;bottom:10px}} /* スマホは絵を右下に置き、名前を1行に */
 @media(max-width:360px){.ptgo{grid-template-columns:1fr}.ptb{min-height:0}.ptg{margin-top:4px}} /* 小さいスマホは1列 */
-.pt-tl{--pc:#3fb3e6}.pt-kuni{--pc:#7c7cf0}.pt-todai{--pc:#f0a030}.pt-kaku{--pc:#ef6fae}.pt-shidai{--pc:#3fd0bd;cursor:default}
+.pt-tl{--pc:#3fb3e6}.pt-kuni{--pc:#7c7cf0}.pt-todai{--pc:#f0a030}.pt-kaku{--pc:#ef6fae}.pt-shidai{--pc:#3fd0bd}
 .ptsoon{position:absolute;right:12px;top:-11px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--pc);background:#0b1a33;font-size:11.5px;font-weight:700;line-height:1.5;color:#ffd99a}
 @media(hover:hover){.ptb:not([aria-disabled]):hover{transform:translateY(-2px);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}}
 .ptb:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -68,18 +68,20 @@ body.portal:not(.gate) .acct{color:#b9c6da;margin:-12px 0 6px}
 .toportal{display:inline-flex;align-items:center;min-height:40px;margin:-10px 0 6px;padding:4px 12px 4px 4px;border:0;background:transparent;color:var(--chalk2);font:600 14px/1.2 inherit;cursor:pointer}
 @media(hover:hover){.toportal:hover{color:var(--yellow)}}
 .apph{display:none}
-body:is(.app-kuni,.app-todai,.app-kaku) .ttl{display:none}
-body:is(.app-kuni,.app-todai,.app-kaku) .apph{display:block;font:700 clamp(30px,6vw,44px)/1.2 "Klee One",serif;color:var(--yellow)}
+body:is(.app-kuni,.app-todai,.app-kaku,.app-nankan) .ttl{display:none}
+body:is(.app-kuni,.app-todai,.app-kaku,.app-nankan) .apph{display:block;font:700 clamp(30px,6vw,44px)/1.2 "Klee One",serif;color:var(--yellow)}
 body.app-kuni :is(.gk-card,.gk-quiz,#m-kuni,.wl,details.list,.note){display:none!important}
 body.app-goro .gk-kuni{display:none!important}
 /* 東大一問一答（app-todai）：ゴロ道場の設定・カードは使わず、#td だけを出す */
 #td{display:none}
-body.app-todai .apph{font-size:clamp(22px,6.6vw,44px);white-space:nowrap}@media(max-width:360px){body.app-todai .logo{display:none}}
+body:is(.app-todai,.app-nankan) .apph{font-size:clamp(22px,6.6vw,44px);white-space:nowrap}@media(max-width:360px){body:is(.app-todai,.app-nankan) .logo{display:none}}
 body.app-todai:not(.gate) #td{display:block}
-body:is(.app-todai,.app-kaku):not(.gate) :is(#set,#rev,.prog,#card,details.list,.note){display:none!important}
+body:is(.app-todai,.app-kaku,.app-nankan):not(.gate) :is(#set,#rev,.prog,#card,details.list,.note){display:none!important}
+#nk{display:none}
+body.app-nankan:not(.gate) #nk{display:block}
 #kk{display:none}
 body.app-kaku:not(.gate) #kk{display:block}
-body:is(.app-goro,.app-kuni,.app-todai,.app-kaku) .motto{display:none!important} /* 名言はトップ（ポータル）だけ */
+body:is(.app-goro,.app-kuni,.app-todai,.app-kaku,.app-nankan) .motto{display:none!important} /* 名言はトップ（ポータル）だけ */
 .gate .toportal{display:none!important}
 h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance;color:var(--yellow)}
 h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
@@ -265,7 +267,7 @@ body:not(.pre) .motto{display:none}
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3c3 4 4 6 0 9-4-3-3-5 0-9z" fill="#ffd15a"/><path d="M20 14h8v6h-8zM16 20h16v24H16zM8 30h8v14H8zM32 30h8v14h-8z" fill="#7a4a2a" stroke="#ffcf6a" stroke-width="1.5"/><path d="M22 26h4v5h-4zM11 35h2v4h-2zM35 35h2v4h-2zM21 44v-7a3 3 0 0 1 6 0v7" fill="#ffd77a"/></svg></button>
     <button class="ptb pt-kaku" type="button" data-app="kaku"><span class="ptn">05</span><span class="ptt">各国史</span><span class="pts">（国ごとの通史）</span><span class="ptd">1つの国の歴史を古代から現代まで通して整理</span><span class="ptg">通史・地域</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4v40" stroke="#c9d3e6" stroke-width="3" stroke-linecap="round"/><path d="M12 7h26l-5 7 5 7H12z" fill="#ef6fae" stroke="#9c2e66" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 24h20l-4 5 4 5H12z" fill="#ffd15a" stroke="#a7781a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="4" r="2.5" fill="#ffd15a"/></svg></button>
-    <button class="ptb pt-shidai" type="button" aria-disabled="true"><span class="ptn">06</span><span class="ptt">私大難関用語</span><span class="pts">（難関私大対策）</span><span class="ptd">難関私大で問われる細かい用語をチェック</span><span class="ptg">用語・応用</span><span class="ptsoon">準備中</span>
+    <button class="ptb pt-shidai" type="button" data-app="nankan"><span class="ptn">06</span><span class="ptt">私大難関用語</span><span class="pts">（難関私大対策）</span><span class="ptd">難関私大で問われる細かい用語をチェック</span><span class="ptg">用語・応用</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10c6-2 12-2 17 2v28c-5-4-11-4-17-2z" fill="#e8f6f4" stroke="#1f7d74" stroke-width="2" stroke-linejoin="round"/><path d="M40 10c-6-2-12-2-17 2v28c5-4 11-4 17-2z" fill="#f7fbfa" stroke="#1f7d74" stroke-width="2" stroke-linejoin="round"/><circle cx="33" cy="30" r="7" fill="rgba(78,215,196,.25)" stroke="#4ed7c4" stroke-width="3"/><path d="M38 35l6 6" stroke="#4ed7c4" stroke-width="4" stroke-linecap="round"/></svg></button>
   </nav>
 </section>
@@ -275,6 +277,7 @@ body:not(.pre) .motto{display:none}
 <div class="notice" id="notice" role="note" hidden><span class="nlab">お知らせ</span><span id="notice-t"></span></div>
 <section class="td" id="td" aria-label="東大一問一答" aria-live="polite"></section>
 <section class="kk" id="kk" aria-label="各国史"></section>
+<section class="td" id="nk" aria-label="私大難関用語" aria-live="polite"></section>
 <img class="motto" src="motto.webp" width="721" height="314" alt="努力は必ず報われる。もし、報われない努力があるのなら、それは未だ努力とは呼べない。">
 <details class="set" id="set">
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
@@ -781,6 +784,9 @@ html:has(.tld[open]){overflow:hidden}
 .tdmiss li{line-height:1.65}.tdmiss .y{display:inline-block;min-width:3.6em}.tdmiss b{display:block;margin-top:2px;color:var(--blue)}
 @media(max-width:520px){.tdcats{grid-template-columns:minmax(0,1fr)}}
 /* 各国史（app-kaku）：国ごとのまとめプリントを、ページの画像と PDF で見せる */
+.nkt{display:inline-block;margin-left:6px;padding:0 8px;border-radius:8px;background:#1f7d74;color:#fff;font-size:12px;font-weight:700;vertical-align:1px}
+.nkans{margin:4px 0 2px;font:600 clamp(24px,4.6vw,32px)/1.35 "Klee One",serif;color:var(--blue)}
+.nk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nk2 .btn{width:100%}
 .kk{margin-top:12px}
 .kklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .kklist .seg{display:grid;align-content:start;gap:2px;min-height:64px;padding:10px 16px;border-radius:12px;text-align:left;font-size:17px;font-weight:700}
@@ -2002,7 +2008,7 @@ document.addEventListener('click',e=>{
     case 'go-rev':case 'go-rev2':scrollTo_='top';start(true);break;
     case 'close-gc':gcd.close();break;
     case 'gc-pull':pull();break;
-    case 'go-top':if(curApp==='todai'){tdSet();break}document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
+    case 'go-top':if(curApp==='todai'){tdSet();break}if(curApp==='nankan'){nkSet();break}document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
     case 'close-tl':tld.close();break;
     case 'k-retry':start(st.review);break;
     case 'clr-rev':if(st.mode==='kuni'){KU.wrong.clear();saveKuni();if(st.review)start(false);else syncCtl();break}wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
@@ -2011,16 +2017,17 @@ document.addEventListener('click',e=>{
 const tld=$('#tld');
 /* ポータル（トップ画面）と各アプリの切りかえ。アドレスの #goro・#kuni で覚え、ブラウザの「戻る」でポータルに戻る */
 let curApp='portal';
-const hashApp=()=>{const h=location.hash.slice(1);return ['goro','kuni','todai','kaku'].includes(h)?h:'portal'};
+const hashApp=()=>{const h=location.hash.slice(1);return ['goro','kuni','todai','kaku','nankan'].includes(h)?h:'portal'};
 function goApp(a,push){
   const b=document.body.classList;curApp=a;
   // ログイン中の表示は、トップでは見出しと「研究メニュー」の間（右寄せ）、各アプリでは題字の下に置く
   if(a==='portal')$('.ptmenu').before($('#acct'));else $('.top').after($('#acct'));
-  b.remove('app-goro','app-kuni','app-todai','app-kaku');b.add('pre');
+  b.remove('app-goro','app-kuni','app-todai','app-kaku','app-nankan');b.add('pre');
   if(a==='portal')b.add('portal');
   else{
-    b.remove('portal');b.add('app-'+a);$('.apph').textContent={todai:'東大一問一答',kaku:'各国史'}[a]||'国名テスト';
+    b.remove('portal');b.add('app-'+a);$('.apph').textContent={todai:'東大一問一答',kaku:'各国史',nankan:'私大難関用語'}[a]||'国名テスト';
     if(a==='todai')tdSet();
+    else if(a==='nankan')nkSet();
     else if(a==='kaku')kkDraw(null);
     else{
       $('#set').open=true;
@@ -2041,7 +2048,7 @@ function openGc(id,era){if(gcd.open||!G[id])return;gcCur=id;if(id==='quiz')gcEra
 gcd.addEventListener('close',()=>{if(history.state&&history.state.gc)history.back();$(G[gcCur].bar).focus({preventScroll:true})});
 gcd.addEventListener('click',e=>{if(e.target===gcd)gcd.close();else if(e.target.closest('.gfx'))gcDone(true)}); // 演出中にタップするととばせる
 document.addEventListener('keydown',e=>{
-  if(curApp==='todai')return; // 東大一問一答はべつに受ける（tdKey）
+  if(curApp==='todai'||curApp==='nankan')return; // 東大一問一答・私大難関用語はべつに受ける
   if(document.querySelector('dialog[open]')||document.body.classList.contains('pre'))return;
   if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||st.done)return;
   if(['year','event','same','kuni'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
@@ -2231,6 +2238,131 @@ $('#kk').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.kk){kkDraw(t.dataset.kk);try{history.pushState({app:'kaku',kk:t.dataset.kk},'','#kaku')}catch(e){}scrollTo({top:0});return}
   if(t.id==='kk-back'){if(history.state&&history.state.kk)history.back();else kkDraw(null);scrollTo({top:0})}
+});
+
+/* 私大難関用語（早慶の難関用語551問、『詳説世界史』の章順）。問題は nankan/q.json（先生の PDF から tools/nankan-pdf.py で作る）で、開いたときだけ読む。
+   q.json の q は [番号, 章の位置, 節, 早慶, 説明, 用語]。説明の (27) は27番の用語に置きかえて出す。
+   答え方は「自分で答える」（答えを見て、覚えたかを自分で決める）と「4択」（ほかの選択肢は同じ章の用語から）。
+   まちがえた問題（番号）は端末の localStorage（goro-nankan-wrong、ログイン中は :ID つき）に持ち、ログイン中は mode 'nankan' で数だけ送る */
+const NKEY='goro-nankan-wrong'+(me?':'+me.login:'');
+const NK={d:null,busy:null,err:false,chs:null,uni:'all',how:'card',order:'rand',count:10,wrong:new Set(),view:'set',review:false,q:[],i:0,pick:null,show:false,opts:[],score:0,missed:[]};
+try{NK.wrong=new Set(JSON.parse(localStorage.getItem(NKEY)||'[]'))}catch(e){}
+const nkSave=()=>{try{localStorage.setItem(NKEY,JSON.stringify([...NK.wrong]))}catch(e){}};
+const nkCh=i=>NK.d.ch[i].replace(/（.*）$/,'');
+const nkUni=q=>NK.uni==='all'||q[3].includes(NK.uni);
+function nkLoad(){
+  NK.err=false;
+  NK.busy=NK.busy||fetch('nankan/q.json',{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(d=>{NK.d=d;NK.by=new Map(d.q.map(q=>[q[0],q]));if(!NK.chs)NK.chs=new Set(d.ch.map((_,i)=>i));NK.wrong=new Set([...NK.wrong].filter(n=>NK.by.has(n)))})
+    .catch(()=>{NK.err=true}).then(()=>{NK.busy=null;if(curApp==='nankan')nkDraw()});
+}
+function nkSet(){NK.view='set';document.body.classList.add('pre');if(!NK.d&&!NK.busy)nkLoad();nkDraw();scrollTo({top:0})}
+function nkStart(review){
+  if(!NK.d)return;
+  NK.review=review;
+  let p=NK.d.q.filter(q=>review?NK.wrong.has(q[0]):NK.chs.has(q[1])&&nkUni(q));
+  if(NK.order==='rand')p=shuffle(p.slice());
+  NK.q=NK.count&&!review?p.slice(0,NK.count):p;
+  NK.i=0;NK.score=0;NK.missed=[];NK.view=NK.q.length?'q':'set';
+  document.body.classList.toggle('pre',NK.view==='set');
+  nkNew();nkDraw();scrollTo({top:0});
+}
+function nkNew(){
+  NK.pick=null;NK.show=false;const q=NK.q[NK.i];if(!q)return;
+  const same=shuffle(NK.d.q.filter(x=>x[1]===q[1]&&x[5]!==q[5]).map(x=>x[5]));
+  const pool=[...new Set(same)].slice(0,3);
+  while(pool.length<3){const x=NK.d.q[Math.floor(Math.random()*NK.d.q.length)][5];if(x!==q[5]&&!pool.includes(x))pool.push(x)}
+  NK.opts=shuffle([q[5],...pool]);
+}
+const nkDesc=s=>esc(s).replace(/\((\d+)\)/g,(m,n)=>{const r=NK.by.get(+n);return r?'「'+esc(r[5])+'」':m});
+function nkJudge(ok){
+  const q=NK.q[NK.i];if(!q)return;
+  if(ok){NK.score++;NK.wrong.delete(q[0])}else{NK.wrong.add(q[0]);NK.missed.push(q)}
+  nkSave();
+  if(me){aq.push({mode:'nankan',ok});clearTimeout(at);at=setTimeout(pushAns,3000)}
+}
+function nkAnswer(k){
+  if(NK.pick!==null||NK.how!=='4')return;
+  NK.pick=k;nkJudge(NK.opts[k]===NK.q[NK.i][5]);nkDraw();
+  const fb=$('#nk .fb');if(fb)fb.scrollIntoView({block:'nearest',behavior:smooth()});
+  const nx=$('#nk-nx');if(nx)nx.focus({preventScroll:true});
+}
+function nkReveal(){if(NK.how!=='card'||NK.show)return;NK.show=true;nkDraw();const fb=$('#nk .fb');if(fb)fb.scrollIntoView({block:'nearest',behavior:smooth()});const b=$('#nk-got');if(b)b.focus({preventScroll:true})}
+function nkNext(){
+  if(NK.i<NK.q.length-1){NK.i++;nkNew()}else NK.view='res';
+  nkDraw();const c=$('#nk .card');if(c&&c.getBoundingClientRect().top<0)$('#nk').scrollIntoView({behavior:smooth()});
+}
+function nkDraw(){
+  const box=$('#nk');
+  if(!NK.d){
+    box.innerHTML=`<div class="card">${ring}${NK.err?'<p class="ask">問題を読み込めませんでした</p><h2 class="big">電波のよいところで、もう一度ためしてください。</h2><div class="act"><button class="btn" id="nk-retry">もう一度読み込む</button></div>':'<p class="ask">私大難関用語</p><h2 class="big">問題を読み込んでいます…</h2>'}</div>`;
+    return;
+  }
+  const D=NK.d,seg=(k,v,cur,l)=>`<button class="seg" data-${k}="${v}" aria-pressed="${cur===v}">${l}</button>`;
+  if(NK.view==='set'){
+    const all=NK.chs.size===D.ch.length,n=D.q.filter(q=>NK.chs.has(q[1])&&nkUni(q)).length;
+    box.innerHTML=`<p class="lead">早稲田・慶應などの難関私大で問われる、教科書よりひとつ細かい用語${D.q.length}問です。『詳説世界史』の章の順に並んでいます。説明を読んで、あてはまる用語を答えます。</p>`+
+      `<div class="ctl"><h2 class="sethd">▼まずはここで設定</h2>`+
+      `<div class="row"><span class="lab">答え方</span>${seg('nkh','card',NK.how,'自分で答える')}${seg('nkh','4',NK.how,'4択')}</div>`+
+      `<div class="row"><span class="lab">大学</span>${seg('nku','all',NK.uni,'全部')}${seg('nku','早',NK.uni,'早稲田')}${seg('nku','慶',NK.uni,'慶應')}</div>`+
+      `<div class="row"><span class="lab wl">章（いくつでも選べます）</span><div class="tdcats">`+
+      `<button class="seg all" data-nkc="all" aria-pressed="${all}">全部<small>${D.q.filter(nkUni).length}問</small></button>`+
+      D.ch.map((c,i)=>`<button class="seg" data-nkc="${i}" aria-pressed="${NK.chs.has(i)}">${esc(nkCh(i))}<small>${D.q.filter(q=>q[1]===i&&nkUni(q)).length}問</small></button>`).join('')+`</div></div>`+
+      `<div class="row"><span class="lab">出題順</span>${seg('nko','rand',NK.order,'ランダム')}${seg('nko','num',NK.order,'番号順')}</div>`+
+      `<div class="row"><span class="lab">問題数</span>${[10,20,0].map(c=>`<button class="seg" data-nkn="${c}" aria-pressed="${NK.count===c}">${c?c+'問':'全部'}</button>`).join('')}</div>`+
+      `<div class="row go"><button class="btn gobtn" id="nk-go" ${n?'':'disabled'}>${n?'この設定ではじめる':'章を1つ以上選んでください'}</button></div></div>`+
+      (NK.wrong.size?`<p class="rev">まだ覚えていない問題 ${NK.wrong.size}問<button id="nk-rev">まだ覚えていない問題に挑戦</button><button id="nk-clr">消す</button></p>`:'');
+    return;
+  }
+  const n=NK.q.length;
+  if(NK.view==='res'){
+    box.innerHTML=`<div class="card">${ring}<p class="ask">結果</p><h2 class="big yr">${NK.score} / ${n}</h2><p class="ans">${NK.how==='card'?'覚えた':'正答率'} ${Math.round(NK.score/n*100)}%</p>`+
+      `<div class="act res-act"><button class="btn" id="nk-again">もう一度</button>${NK.wrong.size?`<button class="btn red" id="nk-rev2">まだ覚えていない${NK.wrong.size}問に挑戦</button>`:''}<button class="btn alt" id="nk-back">設定に戻る</button></div>`+
+      (NK.missed.length?`<p class="ask" style="margin:22px 0 4px">${NK.how==='card'?'まだ覚えていない問題':'まちがえた問題'}</p><ul class="miss tdmiss">${NK.missed.map(q=>`<li><span class="y">${q[0]}</span>${nkDesc(q[4])}<b>${esc(q[5])}</b></li>`).join('')}</ul>`:`<p class="goro">${NK.how==='card'?'全部覚えた。お見事！':'全問正解。お見事！'}</p>`)+`</div>`;
+    return;
+  }
+  const q=NK.q[NK.i],tag=q[3]?`<span class="nkt">${q[3]}</span>`:'';
+  let h=`<div class="tdprog"><span>${NK.i+1} / ${n}問</span><span>${NK.how==='card'?'覚えた':'正解'} ${NK.score}${NK.review?'・まだ覚えていない問題':''}</span></div>`+
+    `<div class="card">${ring}<p class="ask">${esc(nkCh(q[1]))}（${q[0]}）${tag}</p><h2 class="tdq">${nkDesc(q[4])}</h2>`;
+  if(NK.how==='4'){
+    const done=NK.pick!==null,right=done&&NK.opts[NK.pick]===q[5];
+    h+=`<div class="opts">${NK.opts.map((o,k)=>`<button class="opt ${!done?'':o===q[5]?'ok':k===NK.pick?'ng':'dim'}" data-nka="${k}" ${done?'aria-disabled="true"':''}><span class="n">${k+1}</span><span>${esc(o)}</span>${done&&o===q[5]?circle():''}</button>`).join('')}</div>`+
+      (!done?'<p class="key">数字キー 1〜4 でも答えられます</p>':`<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p><p class="ans">正解：${esc(q[5])}</p>${q[2]?`<p class="tdbk">教科書：${esc(nkCh(q[1]))}「${esc(q[2])}」</p>`:''}<div class="act"><button class="btn" id="nk-nx">${NK.i<n-1?'次の問題':'結果を見る'}</button></div></div>`);
+  }else{
+    h+=!NK.show?`<div class="act"><button class="btn" id="nk-show">答えを見る</button></div><p class="key">頭の中で答えてから、「答えを見る」を押します（スペースキーでも）</p>`:
+      `<div class="fb"><p class="ask" style="margin:0">答え</p><p class="nkans">${esc(q[5])}</p>${q[2]?`<p class="tdbk">教科書：${esc(nkCh(q[1]))}「${esc(q[2])}」</p>`:''}<div class="nk2"><button class="btn" id="nk-got">覚えた</button><button class="btn red" id="nk-still">まだ覚えていない</button></div></div>`;
+  }
+  box.innerHTML=h+`</div>`;
+}
+$('#nk').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(t.dataset.nka!==undefined){nkAnswer(+t.dataset.nka);return}
+  if(t.dataset.nkc){const c=t.dataset.nkc,all=NK.d.ch.map((_,i)=>i);
+    if(c==='all')NK.chs=new Set(NK.chs.size===all.length?[]:all);else{const k=+c;NK.chs.has(k)?NK.chs.delete(k):NK.chs.add(k)}
+    nkDraw();return}
+  if(t.dataset.nkh){NK.how=t.dataset.nkh;nkDraw();return}
+  if(t.dataset.nku){NK.uni=t.dataset.nku;nkDraw();return}
+  if(t.dataset.nko){NK.order=t.dataset.nko;nkDraw();return}
+  if(t.dataset.nkn!==undefined){NK.count=+t.dataset.nkn;nkDraw();return}
+  switch(t.id){
+    case 'nk-go':nkStart(false);break;
+    case 'nk-rev':case 'nk-rev2':nkStart(true);break;
+    case 'nk-again':nkStart(NK.review&&NK.wrong.size>0);break;
+    case 'nk-clr':NK.wrong.clear();nkSave();nkDraw();break;
+    case 'nk-show':nkReveal();break;
+    case 'nk-got':nkJudge(true);nkNext();break;
+    case 'nk-still':nkJudge(false);nkNext();break;
+    case 'nk-nx':nkNext();break;
+    case 'nk-back':nkSet();break;
+    case 'nk-retry':nkLoad();nkDraw();break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(curApp!=='nankan'||NK.view!=='q'||document.querySelector('dialog[open]')||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(NK.how==='4'){
+    if(/^[1-4]$/.test(e.key)&&NK.pick===null){nkAnswer(+e.key-1);e.preventDefault();return}
+    if((e.key===' '||e.key==='Enter')&&NK.pick!==null&&!e.target.closest('button')){nkNext();e.preventDefault()}
+  }else if((e.key===' '||e.key==='Enter')&&!NK.show&&!e.target.closest('button')){nkReveal();e.preventDefault()}
 });
 
 const tb=$('#tb');
