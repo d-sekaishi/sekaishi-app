@@ -783,7 +783,7 @@ html:has(.tld[open]){overflow:hidden}
 /* 各国史（app-kaku）：国ごとのまとめプリントを、ページの画像と PDF で見せる */
 .kk{margin-top:12px}
 .kklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.kklist .seg{display:grid;gap:2px;min-height:64px;padding:10px 16px;border-radius:12px;text-align:left;font-size:17px;font-weight:700}
+.kklist .seg{display:grid;align-content:start;gap:2px;min-height:64px;padding:10px 16px;border-radius:12px;text-align:left;font-size:17px;font-weight:700}
 .kklist .seg small{font-size:12.5px;font-weight:400;color:var(--chalk2)}
 .kk h2{margin:2px 0 12px;font:600 clamp(24px,4.6vw,32px)/1.3 "Klee One",serif;color:var(--yellow)}
 .kk .act{margin:0 0 8px}.kk a.btn{display:inline-flex;align-items:center;text-decoration:none}
@@ -2199,10 +2199,22 @@ document.addEventListener('keydown',e=>{
 });
 
 /* 各国史：国ごとのまとめプリント。kakkoku/<id>.pdf と、そのページの画像 kakkoku/<id>-<ページ>.webp（幅1406px）を置き、ここに1行足す */
-const KAKU=[{id:'uk',n:'イギリス',t:'イギリス史',pages:2}];
+const KAKU=[
+  {id:'uk',n:'イギリス',t:'イギリス史',pages:2},
+  {id:'fr',n:'フランス',t:'フランス史',pages:2},
+  {id:'de',n:'ドイツ',t:'ドイツ史',pages:2},
+  {id:'it',n:'イタリア',t:'イタリア史',pages:2},
+  {id:'us',n:'アメリカ合衆国',t:'アメリカ合衆国史',pages:2},
+  {id:'cn',n:'中国',t:'中国史',pages:4},
+  {id:'kr',n:'朝鮮・韓国',t:'朝鮮・韓国史',pages:2},
+  {id:'in',n:'インド',t:'インド史',pages:2},
+  {id:'ir',n:'イラン',t:'イラン史',pages:2},
+  {id:'tr',n:'トルコ',t:'トルコ史（オスマン帝国）',pages:2},
+  {id:'eg',n:'エジプト',t:'エジプト史',pages:2}
+];
 function kkDraw(id){
   const k=KAKU.find(x=>x.id===id),box=$('#kk');
-  if(!k){box.innerHTML=`<p class="lead">国ごとの歴史を、古代から現代まで通してまとめたプリントです。国を選んでください。</p><div class="kklist">${KAKU.map(x=>`<button class="seg" data-kk="${x.id}">${esc(x.t)}<small>${x.pages}ページ</small></button>`).join('')}</div>`;return}
+  if(!k){box.innerHTML=`<p class="lead">国ごとの歴史を、古代から現代まで通してまとめたプリントです。国を選んでください。</p><div class="kklist">${KAKU.map(x=>`<button class="seg" data-kk="${x.id}">${esc(x.t.replace(/（.*$/,''))}<small>${esc((x.t.match(/（.*$/)||[''])[0])}　${x.pages}ページ</small></button>`).join('')}</div>`;return}
   box.innerHTML=`<button class="tlback" id="kk-back" type="button">‹ 国の一覧</button><h2>${esc(k.t)}</h2>`+
     `<div class="act"><a class="btn" href="kakkoku/${k.id}.pdf" target="_blank" rel="noopener">PDFで開く（拡大・印刷）</a></div><p class="hint">ページをタップすると、大きな画像で開きます。</p>`+
     Array.from({length:k.pages},(_,i)=>`<a class="kkpg" href="kakkoku/${k.id}-${i+1}.webp" target="_blank" rel="noopener"><img src="kakkoku/${k.id}-${i+1}.webp" width="1406" height="1988" loading="lazy" decoding="async" alt="${esc(k.t)}のまとめプリント ${i+1}ページ"></a>`).join('');
