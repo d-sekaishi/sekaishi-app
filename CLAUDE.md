@@ -34,4 +34,4 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 個数（ゴロ一覧の「〇個」）は `DATA.length` から出すので、手で書かない。
 - 生徒アカウント（`students` 表）は名前を持たない。ふつうは先生が Excel の「番号」列で決めた番号がそのまま ID（`login`）で、その番号で呼ぶ（`labelOf`。英数字と - _ . の2〜24文字、`LOGIN_RE`）。前の版の形（`klass` 組・`num` 番号、ID は空ならランダム）も読める。初期パスワードは `must_change=1` で、最初のログインで生徒が変えるまで `/api/data` は 403 `{mustChange}` を返す。初期パスワードは何百人分もまとめて作るので PBKDF2 の回数を少なくしている（`INITIAL_ITER`）。作成・作り直しは1リクエスト100人まで（画面が分けて送る）。
 - ログイン用紙の QR コードは `https://<ホスト>/#i=ID&p=初期パスワード`。生徒用ページが読んだらすぐ URL から消す。
-- 国名テストはゴロと別もの：`answers` には id なしの `{mode:'kuni', ok}` を送り、`st_day` と `students` の合計だけに足す。まちがえた国のリストは端末の localStorage（`goro-kuni-wrong`、ログイン中は `:ID` つき）だけに持つ。人物カードはたまらない。
+- 国名テストはゴロと別もの：`answers` には id なしの `{mode:'kuni', ok}` を送り、`st_day` と `students` の合計だけに足す。まちがえた国のリストは端末の localStorage（`goro-kuni-wrong`、ログイン中は `:ID` つき）だけに持つ。人物カードはたまらず、代わりに国別カードのガチャ（`G.kuni`、50問正解ごとに1回、`goro-gacha-kuni`）がたまる。カードは絵が届いた国だけを `KUNI_CARDS` に足し、絵を `public/cards/k-<国コード>.webp`（864×1152）と `-s.webp`（96×128）に置く。
