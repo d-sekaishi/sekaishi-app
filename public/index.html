@@ -2242,14 +2242,13 @@ $('#kk').addEventListener('click',e=>{
 
 /* 私大難関用語（早慶の難関用語551問、『詳説世界史』の章順）。問題は nankan/q.json（先生の PDF から tools/nankan-pdf.py で作る）で、開いたときだけ読む。
    q.json の q は [番号, 章の位置, 節, 早慶, 説明, 用語]。説明の (27) は27番の用語に置きかえて出す。
-   答え方は「自分で答える」（答えを見て、覚えたかを自分で決める）と「4択」（ほかの選択肢は同じ章の用語から）。
+   答えは自分で考えてから「答えを見る」で確かめ、覚えたかどうかを自分で決める。
    まちがえた問題（番号）は端末の localStorage（goro-nankan-wrong、ログイン中は :ID つき）に持ち、ログイン中は mode 'nankan' で数だけ送る */
 const NKEY='goro-nankan-wrong'+(me?':'+me.login:'');
-const NK={d:null,busy:null,err:false,chs:null,uni:'all',how:'card',order:'rand',count:10,wrong:new Set(),view:'set',review:false,q:[],i:0,pick:null,show:false,opts:[],score:0,missed:[]};
+const NK={d:null,busy:null,err:false,chs:null,order:'rand',count:10,wrong:new Set(),view:'set',review:false,q:[],i:0,show:false,score:0,missed:[]};
 try{NK.wrong=new Set(JSON.parse(localStorage.getItem(NKEY)||'[]'))}catch(e){}
 const nkSave=()=>{try{localStorage.setItem(NKEY,JSON.stringify([...NK.wrong]))}catch(e){}};
 const nkCh=i=>NK.d.ch[i].replace(/（.*）$/,'');
-const nkUni=q=>NK.uni==='all'||q[3].includes(NK.uni);
 function nkLoad(){
   NK.err=false;
   NK.busy=NK.busy||fetch('nankan/q.json',{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
@@ -2260,20 +2259,14 @@ function nkSet(){NK.view='set';document.body.classList.add('pre');if(!NK.d&&!NK.
 function nkStart(review){
   if(!NK.d)return;
   NK.review=review;
-  let p=NK.d.q.filter(q=>review?NK.wrong.has(q[0]):NK.chs.has(q[1])&&nkUni(q));
+  let p=NK.d.q.filter(q=>review?NK.wrong.has(q[0]):NK.chs.has(q[1]));
   if(NK.order==='rand')p=shuffle(p.slice());
   NK.q=NK.count&&!review?p.slice(0,NK.count):p;
   NK.i=0;NK.score=0;NK.missed=[];NK.view=NK.q.length?'q':'set';
   document.body.classList.toggle('pre',NK.view==='set');
   nkNew();nkDraw();scrollTo({top:0});
 }
-function nkNew(){
-  NK.pick=null;NK.show=false;const q=NK.q[NK.i];if(!q)return;
-  const same=shuffle(NK.d.q.filter(x=>x[1]===q[1]&&x[5]!==q[5]).map(x=>x[5]));
-  const pool=[...new Set(same)].slice(0,3);
-  while(pool.length<3){const x=NK.d.q[Math.floor(Math.random()*NK.d.q.length)][5];if(x!==q[5]&&!pool.includes(x))pool.push(x)}
-  NK.opts=shuffle([q[5],...pool]);
-}
+function nkNew(){NK.show=false}
 const nkDesc=s=>esc(s).replace(/\((\d+)\)/g,(m,n)=>{const r=NK.by.get(+n);return r?'「'+esc(r[5])+'」':m});
 function nkJudge(ok){
   const q=NK.q[NK.i];if(!q)return;
@@ -2281,13 +2274,7 @@ function nkJudge(ok){
   nkSave();
   if(me){aq.push({mode:'nankan',ok});clearTimeout(at);at=setTimeout(pushAns,3000)}
 }
-function nkAnswer(k){
-  if(NK.pick!==null||NK.how!=='4')return;
-  NK.pick=k;nkJudge(NK.opts[k]===NK.q[NK.i][5]);nkDraw();
-  const fb=$('#nk .fb');if(fb)fb.scrollIntoView({block:'nearest',behavior:smooth()});
-  const nx=$('#nk-nx');if(nx)nx.focus({preventScroll:true});
-}
-function nkReveal(){if(NK.how!=='card'||NK.show)return;NK.show=true;nkDraw();const fb=$('#nk .fb');if(fb)fb.scrollIntoView({block:'nearest',behavior:smooth()});const b=$('#nk-got');if(b)b.focus({preventScroll:true})}
+function nkReveal(){if(NK.show)return;NK.show=true;nkDraw();const fb=$('#nk .fb');if(fb)fb.scrollIntoView({block:'nearest',behavior:smooth()});const b=$('#nk-got');if(b)b.focus({preventScroll:true})}
 function nkNext(){
   if(NK.i<NK.q.length-1){NK.i++;nkNew()}else NK.view='res';
   nkDraw();const c=$('#nk .card');if(c&&c.getBoundingClientRect().top<0)$('#nk').scrollIntoView({behavior:smooth()});
@@ -2300,14 +2287,12 @@ function nkDraw(){
   }
   const D=NK.d,seg=(k,v,cur,l)=>`<button class="seg" data-${k}="${v}" aria-pressed="${cur===v}">${l}</button>`;
   if(NK.view==='set'){
-    const all=NK.chs.size===D.ch.length,n=D.q.filter(q=>NK.chs.has(q[1])&&nkUni(q)).length;
+    const all=NK.chs.size===D.ch.length,n=D.q.filter(q=>NK.chs.has(q[1])).length;
     box.innerHTML=`<p class="lead">早稲田・慶應などの難関私大で問われる、教科書よりひとつ細かい用語${D.q.length}問です。『詳説世界史』の章の順に並んでいます。説明を読んで、あてはまる用語を答えます。</p>`+
       `<div class="ctl"><h2 class="sethd">▼まずはここで設定</h2>`+
-      `<div class="row"><span class="lab">答え方</span>${seg('nkh','card',NK.how,'自分で答える')}${seg('nkh','4',NK.how,'4択')}</div>`+
-      `<div class="row"><span class="lab">大学</span>${seg('nku','all',NK.uni,'全部')}${seg('nku','早',NK.uni,'早稲田')}${seg('nku','慶',NK.uni,'慶應')}</div>`+
       `<div class="row"><span class="lab wl">章（いくつでも選べます）</span><div class="tdcats">`+
-      `<button class="seg all" data-nkc="all" aria-pressed="${all}">全部<small>${D.q.filter(nkUni).length}問</small></button>`+
-      D.ch.map((c,i)=>`<button class="seg" data-nkc="${i}" aria-pressed="${NK.chs.has(i)}">${esc(nkCh(i))}<small>${D.q.filter(q=>q[1]===i&&nkUni(q)).length}問</small></button>`).join('')+`</div></div>`+
+      `<button class="seg all" data-nkc="all" aria-pressed="${all}">全部<small>${D.q.length}問</small></button>`+
+      D.ch.map((c,i)=>`<button class="seg" data-nkc="${i}" aria-pressed="${NK.chs.has(i)}">${esc(nkCh(i))}<small>${D.q.filter(q=>q[1]===i).length}問</small></button>`).join('')+`</div></div>`+
       `<div class="row"><span class="lab">出題順</span>${seg('nko','rand',NK.order,'ランダム')}${seg('nko','num',NK.order,'番号順')}</div>`+
       `<div class="row"><span class="lab">問題数</span>${[10,20,0].map(c=>`<button class="seg" data-nkn="${c}" aria-pressed="${NK.count===c}">${c?c+'問':'全部'}</button>`).join('')}</div>`+
       `<div class="row go"><button class="btn gobtn" id="nk-go" ${n?'':'disabled'}>${n?'この設定ではじめる':'章を1つ以上選んでください'}</button></div></div>`+
@@ -2316,32 +2301,23 @@ function nkDraw(){
   }
   const n=NK.q.length;
   if(NK.view==='res'){
-    box.innerHTML=`<div class="card">${ring}<p class="ask">結果</p><h2 class="big yr">${NK.score} / ${n}</h2><p class="ans">${NK.how==='card'?'覚えた':'正答率'} ${Math.round(NK.score/n*100)}%</p>`+
+    box.innerHTML=`<div class="card">${ring}<p class="ask">結果</p><h2 class="big yr">${NK.score} / ${n}</h2><p class="ans">覚えた ${Math.round(NK.score/n*100)}%</p>`+
       `<div class="act res-act"><button class="btn" id="nk-again">もう一度</button>${NK.wrong.size?`<button class="btn red" id="nk-rev2">まだ覚えていない${NK.wrong.size}問に挑戦</button>`:''}<button class="btn alt" id="nk-back">設定に戻る</button></div>`+
-      (NK.missed.length?`<p class="ask" style="margin:22px 0 4px">${NK.how==='card'?'まだ覚えていない問題':'まちがえた問題'}</p><ul class="miss tdmiss">${NK.missed.map(q=>`<li><span class="y">${q[0]}</span>${nkDesc(q[4])}<b>${esc(q[5])}</b></li>`).join('')}</ul>`:`<p class="goro">${NK.how==='card'?'全部覚えた。お見事！':'全問正解。お見事！'}</p>`)+`</div>`;
+      (NK.missed.length?`<p class="ask" style="margin:22px 0 4px">まだ覚えていない問題</p><ul class="miss tdmiss">${NK.missed.map(q=>`<li><span class="y">${q[0]}</span>${nkDesc(q[4])}<b>${esc(q[5])}</b></li>`).join('')}</ul>`:'<p class="goro">全部覚えた。お見事！</p>')+`</div>`;
     return;
   }
   const q=NK.q[NK.i],tag=q[3]?`<span class="nkt">${q[3]}</span>`:'';
-  let h=`<div class="tdprog"><span>${NK.i+1} / ${n}問</span><span>${NK.how==='card'?'覚えた':'正解'} ${NK.score}${NK.review?'・まだ覚えていない問題':''}</span></div>`+
+  let h=`<div class="tdprog"><span>${NK.i+1} / ${n}問</span><span>覚えた ${NK.score}${NK.review?'・まだ覚えていない問題':''}</span></div>`+
     `<div class="card">${ring}<p class="ask">${esc(nkCh(q[1]))}（${q[0]}）${tag}</p><h2 class="tdq">${nkDesc(q[4])}</h2>`;
-  if(NK.how==='4'){
-    const done=NK.pick!==null,right=done&&NK.opts[NK.pick]===q[5];
-    h+=`<div class="opts">${NK.opts.map((o,k)=>`<button class="opt ${!done?'':o===q[5]?'ok':k===NK.pick?'ng':'dim'}" data-nka="${k}" ${done?'aria-disabled="true"':''}><span class="n">${k+1}</span><span>${esc(o)}</span>${done&&o===q[5]?circle():''}</button>`).join('')}</div>`+
-      (!done?'<p class="key">数字キー 1〜4 でも答えられます</p>':`<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p><p class="ans">正解：${esc(q[5])}</p>${q[2]?`<p class="tdbk">教科書：${esc(nkCh(q[1]))}「${esc(q[2])}」</p>`:''}<div class="act"><button class="btn" id="nk-nx">${NK.i<n-1?'次の問題':'結果を見る'}</button></div></div>`);
-  }else{
-    h+=!NK.show?`<div class="act"><button class="btn" id="nk-show">答えを見る</button></div><p class="key">頭の中で答えてから、「答えを見る」を押します（スペースキーでも）</p>`:
+  h+=!NK.show?`<div class="act"><button class="btn" id="nk-show">答えを見る</button></div><p class="key">頭の中で答えてから、「答えを見る」を押します（スペースキーでも）</p>`:
       `<div class="fb"><p class="ask" style="margin:0">答え</p><p class="nkans">${esc(q[5])}</p>${q[2]?`<p class="tdbk">教科書：${esc(nkCh(q[1]))}「${esc(q[2])}」</p>`:''}<div class="nk2"><button class="btn" id="nk-got">覚えた</button><button class="btn red" id="nk-still">まだ覚えていない</button></div></div>`;
-  }
   box.innerHTML=h+`</div>`;
 }
 $('#nk').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||t.disabled)return;
-  if(t.dataset.nka!==undefined){nkAnswer(+t.dataset.nka);return}
   if(t.dataset.nkc){const c=t.dataset.nkc,all=NK.d.ch.map((_,i)=>i);
     if(c==='all')NK.chs=new Set(NK.chs.size===all.length?[]:all);else{const k=+c;NK.chs.has(k)?NK.chs.delete(k):NK.chs.add(k)}
     nkDraw();return}
-  if(t.dataset.nkh){NK.how=t.dataset.nkh;nkDraw();return}
-  if(t.dataset.nku){NK.uni=t.dataset.nku;nkDraw();return}
   if(t.dataset.nko){NK.order=t.dataset.nko;nkDraw();return}
   if(t.dataset.nkn!==undefined){NK.count=+t.dataset.nkn;nkDraw();return}
   switch(t.id){
@@ -2352,17 +2328,13 @@ $('#nk').addEventListener('click',e=>{
     case 'nk-show':nkReveal();break;
     case 'nk-got':nkJudge(true);nkNext();break;
     case 'nk-still':nkJudge(false);nkNext();break;
-    case 'nk-nx':nkNext();break;
     case 'nk-back':nkSet();break;
     case 'nk-retry':nkLoad();nkDraw();break;
   }
 });
 document.addEventListener('keydown',e=>{
   if(curApp!=='nankan'||NK.view!=='q'||document.querySelector('dialog[open]')||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;
-  if(NK.how==='4'){
-    if(/^[1-4]$/.test(e.key)&&NK.pick===null){nkAnswer(+e.key-1);e.preventDefault();return}
-    if((e.key===' '||e.key==='Enter')&&NK.pick!==null&&!e.target.closest('button')){nkNext();e.preventDefault()}
-  }else if((e.key===' '||e.key==='Enter')&&!NK.show&&!e.target.closest('button')){nkReveal();e.preventDefault()}
+  if((e.key===' '||e.key==='Enter')&&!NK.show&&!e.target.closest('button')){nkReveal();e.preventDefault()}
 });
 
 const tb=$('#tb');
