@@ -192,7 +192,7 @@ body:not(.pre) .motto{display:none}
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
 <div class="ctl">
   <h2 class="sethd">▼まずはここで設定</h2>
-  <div class="row"><span class="lab wl">モード（６つの中から１つ選びタップ）</span>
+  <div class="row"><span class="lab wl">モード（７つの中から１つ選びタップ）</span>
     <button class="seg gk-card" id="m-card" data-mode="card" aria-pressed="true">年号暗記カード</button>
     <div class="mbar gk-card"><button class="cbar" id="open-gc-c" data-gc="card" aria-haspopup="dialog"><span class="cb-t">世界遺産カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div><!-- 世界遺産カード欄：年号暗記カードとクイズのモードのあいだに置く（年号暗記カードでたまる） -->
     <button class="seg gk-quiz" id="m-year" data-mode="year" aria-pressed="false">出来事→年号</button>
@@ -201,9 +201,15 @@ body:not(.pre) .motto{display:none}
     <button class="seg gk-quiz" id="m-sortx" data-mode="sortx" aria-pressed="false">並べ替え（地域をまたぐ）</button>
     <button class="seg gk-quiz" id="m-same" data-mode="same" aria-pressed="false">同時代はどれ？</button>
     <div class="mbar gk-quiz"><button class="cbar" id="open-gc" data-gc="quiz" aria-haspopup="dialog"><span class="cb-t">人物カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div><!-- 人物カード欄：クイズのモードの下に置く（クイズでたまる） -->
+    <button class="seg gk-kuni" id="m-kuni" data-mode="kuni" aria-pressed="false">国名テスト（地図）</button><!-- カードはたまらないので、カード欄より下に置く -->
   </div>
   <div class="setx"><div class="setl">
   <div class="row" id="eras"><span class="lab">時代</span><span class="eg" id="eg"></span></div>
+  <div class="row" id="kregs" hidden><span class="lab">地域</span><span class="eg kg" id="kg"></span></div>
+  <div class="row" id="klvs" hidden><span class="lab">国</span>
+    <button class="seg" data-klv="main" aria-pressed="true">主な国だけ</button>
+    <button class="seg" data-klv="all" aria-pressed="false">全部の国</button>
+  </div>
   <div class="row"><span class="lab">問題数</span>
     <button class="seg" id="c-10" data-count="10" aria-pressed="true">10問</button>
     <button class="seg" id="c-20" data-count="20" aria-pressed="false">20問</button>
@@ -449,8 +455,19 @@ html:has(.tld[open]){overflow:hidden}
 .cbar .cb-bar{flex:0 0 100%;height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
 .cbar .cb-bar i{display:block;height:100%;background:var(--gk,var(--yellow))}
 .gk-card{--gk:#8fd3ff}.gk-quiz{--gk:#ffa8c5} /* 年号暗記カード＋世界遺産カード＝水色、クイズ＋人物カード＝桃色 */
-.seg.gk-card,.seg.gk-quiz{border:3px solid color-mix(in srgb,var(--gk) 85%,transparent);padding:6.5px 14.5px} /* モードの選択ボタンは太線（太くした分だけ内側の余白を減らして大きさを変えない） */
-.seg.gk-card[aria-pressed=true],.seg.gk-quiz[aria-pressed=true]{background:var(--gk);border-color:var(--gk);color:#1d3a2f}
+.seg.gk-card,.seg.gk-quiz,.seg.gk-kuni{border:3px solid color-mix(in srgb,var(--gk) 85%,transparent);padding:6.5px 14.5px} /* モードの選択ボタンは太線（太くした分だけ内側の余白を減らして大きさを変えない） */
+.seg.gk-card[aria-pressed=true],.seg.gk-quiz[aria-pressed=true],.seg.gk-kuni[aria-pressed=true]{background:var(--gk);border-color:var(--gk);color:#1d3a2f}
+.gk-kuni{--gk:#a9e5a0} /* 国名テスト＝黄緑 */
+.kg{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,260px)}
+#kregs[hidden],#klvs[hidden],#eras[hidden]{display:none}
+.kmap{position:relative;max-width:min(560px,56vh);margin:0 auto 16px;border-radius:10px;overflow:hidden;background:light-dark(#d5e6ee,#1c2c36);border:1px solid var(--rule)}
+.kmap svg{display:block;width:100%;height:auto}
+.kmap path{fill:light-dark(#f4efdf,#4a4d46);stroke:light-dark(#8d8a7c,#83867c);stroke-width:.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.kmap path.t{fill:var(--red);stroke:light-dark(#8d1f12,#ffd0c8)}
+.kmap circle{fill:none;stroke:var(--red);stroke-width:3;vector-effect:non-scaling-stroke}
+.kmap .kin{position:absolute;right:6px;bottom:6px;width:34%}.kmap .kin svg{box-sizing:border-box;border:2px solid var(--red);border-radius:0 8px 8px 8px;background:light-dark(#d5e6ee,#1c2c36)}
+.kmap .kin span{position:absolute;left:0;bottom:100%;padding:1px 6px;font-size:12px;line-height:1.4;background:var(--red);color:light-dark(#fff,#2a0d08);border-radius:6px 6px 0 0}
+@media(max-width:600px){.kuni .big{font-size:22px;margin-bottom:10px}.kuni .opts{grid-template-columns:repeat(2,minmax(0,1fr))}.kuni .opt{font-size:15px;padding:8px 10px;gap:8px}}
 .lab.wl{width:100%} /* 長い見出しは1行まるごと使う */
 .mbar{flex-basis:100%}.mbar .cbar{max-width:560px;margin:0}
 @media(hover:hover){.cbar:hover{border-color:var(--gk,var(--yellow))}}
@@ -825,7 +842,8 @@ const saveWrong=()=>{
   if(me){wDirty=true;clearTimeout(wt);wt=setTimeout(pushWrong,1500);return}
   try{localStorage.setItem('goro-wrong',JSON.stringify([...wrong]))}catch(e){}
 };
-const rec=(d,ok)=>{if(!me||!d)return;aq.push({id:d.id,ok:!!ok,mode:st.mode});clearTimeout(at);at=setTimeout(pushAns,3000)};
+const rec=(d,ok)=>{if(!me||!d)return;aq.push({id:d.id,ok:!!ok,mode:st.mode}); // 国名テストの国には id がない（モードごとの合計だけ残る）
+  clearTimeout(at);at=setTimeout(pushAns,3000)};
 const flushAll=()=>{pushAns();pushWrong()};
 addEventListener('pagehide',flushAll);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
@@ -1480,6 +1498,68 @@ function makeOpts(d){
   }
   return shuffle([d,...shuffle(nr).slice(0,3)]);
 }
+/* 国名テスト：地図で色のついた国の名前を4択で答える。国は kokumei/kuni.json、地図は kokumei/map.json（tools/kokumei-map.mjs で作る） */
+const KREG=['アジア','ヨーロッパ','アフリカ','南北アメリカ','オセアニア'],KKEY='goro-kuni-wrong'+(me?':'+me.login:'');
+const KU={list:null,map:null,busy:null,err:false,regs:new Set(KREG),lv:'main',wrong:new Set()};
+try{KU.wrong=new Set(JSON.parse(localStorage.getItem(KKEY)||'[]'))}catch(e){}
+$('#kg').innerHTML=['all',...KREG].map(r=>`<button class="seg" data-kreg="${r}" aria-pressed="true">${r==='all'?'全部':r}</button>`).join('');
+const saveKuni=()=>{try{localStorage.setItem(KKEY,JSON.stringify([...KU.wrong]))}catch(e){}};
+function loadKuni(){
+  const get=f=>fetch('kokumei/'+f).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  KU.err=false;
+  KU.busy=KU.busy||Promise.all([get('kuni.json'),get('map.json')]).then(([l,m])=>{
+    KU.map=m;KU.list=l.map(([c,n,r,main])=>({c,n,r,main:!!main,...m[c]}));
+    const has=new Set(l.map(x=>x[0]));KU.wrong=new Set([...KU.wrong].filter(c=>has.has(c)));
+  }).catch(()=>{KU.err=true}).then(()=>{KU.busy=null;if(st.mode!=='kuni')return;if(KU.err)render();else start(st.review)});
+}
+function startKuni(){
+  st.q=[];st.i=0;st.score=0;st.missed=[];st.res=[];st.done=false;
+  if(!KU.list){loadKuni();render();return}
+  const p=shuffle(KU.list.filter(d=>st.review?KU.wrong.has(d.c):KU.regs.has(d.r)&&(KU.lv==='all'||d.main)));
+  st.q=st.count&&!st.review?p.slice(0,st.count):p;
+  load();
+}
+const kmid=d=>[(d.f[0]+d.f[2])/2,(d.f[1]+d.f[3])/2];
+// 地図の上の近さ。メルカトル図法は極に近いほど広がるので、その分を縮める。左右の端はつながっている
+const kdist=(a,b)=>{const [x,y]=kmid(a),[u,v]=kmid(b),dx=Math.abs(x-u);return Math.hypot(Math.min(dx,36000-dx),y-v)/Math.cosh((y+v)/2/18000*Math.PI)};
+// まちがいの選択肢は、近い国8つから3つ。「主な国だけ」のときは主な国から選ぶ
+function kuniOpts(d){
+  const near=KU.list.filter(x=>x!==d&&(KU.lv==='all'||x.main||!d.main)).sort((a,b)=>kdist(a,d)-kdist(b,d)).slice(0,8);
+  return shuffle([d,...shuffle(near).slice(0,3)]);
+}
+function kmapSvg(d,w,label,ring){
+  const h=w*.72,[cx,cy]=kmid(d),x=cx-w/2,y=Math.max(-16500,Math.min(cy-h/2,9500-h)); // 南極と北極のまわりは出さない
+  const land=KU.list.filter(k=>k!==d&&k.b[0]<x+w&&k.b[2]>x&&k.b[1]<y+h&&k.b[3]>y).map(k=>`<path d="${k.d}"/>`).join('');
+  return `<svg viewBox="${x} ${y} ${w} ${h}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}><path d="${KU.map._.d}"/>${land}<path class="t" d="${d.d}"/>${ring?`<circle cx="${cx}" cy="${cy}" r="${ring}"/>`:''}</svg>`;
+}
+function kuniMap(d){
+  const s=Math.max(d.f[2]-d.f[0],(d.f[3]-d.f[1])/.72),min={'ヨーロッパ':3400,'アフリカ':4600,'オセアニア':8000}[d.r]||4200;
+  const w=Math.min(36000,Math.max(min,s*1.8)),small=s<w*(d.r==='オセアニア'&&!d.main?.2:.1);
+  return `<div class="kmap">${kmapSvg(d,w,'1つの国に色をつけた地図',small&&Math.max(s*.75,w*.035))}${small?`<div class="kin">${kmapSvg(d,Math.max(s*2.8,20))}<span>拡大</span></div>`:''}</div>`;
+}
+function drawKuni(c,n){
+  if(!KU.list){
+    c.innerHTML=ring+(KU.busy?'<p class="ask">国名テスト</p><h2 class="big">地図を読み込んでいます…</h2>':'<p class="ask">地図を読み込めませんでした</p><h2 class="big">電波のよいところで、もう一度ためしてください。</h2><div class="act"><button class="btn" id="k-retry">もう一度読み込む</button></div>');
+    return;
+  }
+  if(!n){c.innerHTML=ring+'<p class="ask">出題できる問題がありません</p><h2 class="big">'+(st.review?'まだ覚えていない国はありません。':'地域を1つ以上選んでください。')+'</h2>';return}
+  if(st.done){
+    c.innerHTML=ring+`<p class="ask">結果</p><h2 class="big yr">${st.score} / ${n}</h2><p class="ans">正答率 ${Math.round(st.score/n*100)}%</p><div class="act res-act"><button class="btn" id="again">もう一度</button>${KU.wrong.size?`<button class="btn red" id="go-rev2">まだ覚えていない${KU.wrong.size}か国に挑戦</button>`:''}</div>`+
+      (st.missed.length?`<p class="ask" style="margin-left:0">間違えた国</p><ul class="miss">${st.missed.map(d=>`<li>${esc(d.n)}</li>`).join('')}</ul>`:'<p class="goro">全問正解。お見事！</p>');
+    return;
+  }
+  const d=st.q[st.i],done=st.pick!==null,right=done&&st.opts[st.pick]===d;
+  c.innerHTML=ring+`<p class="ask">国名テスト</p><h2 class="big">色のついた国は？</h2>${kuniMap(d)}`+
+    `<div class="opts">${st.opts.map((o,k)=>`<button class="opt ${!done?'':o===d?'ok':k===st.pick?'ng':'dim'}" data-k="${k}" ${done?'aria-disabled="true"':''}><span class="n">${k+1}</span><span>${esc(o.n)}</span>${done&&o===d?circle():''}</button>`).join('')}</div>`+
+    (!done?'<p class="key">数字キー 1〜4 でも答えられます</p>':`<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p><p class="ans">${esc(d.n)}</p><div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`);
+  const nx=$('#nx');if(nx)nx.focus({preventScroll:true});
+}
+function answerKuni(k){
+  const d=st.q[st.i];if(!d)return;
+  const ok=st.opts[k]===d;st.pick=k;rec(d,ok);
+  if(ok){st.score++;KU.wrong.delete(d.c)}else{KU.wrong.add(d.c);st.missed.push(d)}
+  saveKuni();scrollTo_='fb';render();
+}
 const TALLY=['M6 7H34','M20 7V34','M20 20H31','M10 18V34','M4 34H36'];
 let shown=0;
 function drawTally(s){
@@ -1491,8 +1571,9 @@ function drawTally(s){
   }
   box.innerHTML=h;shown=s;
 }
-const MODE={card:'年号暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？'};
+const MODE={card:'年号暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？',kuni:'国名テスト'};
 function syncSum(){
+  if(st.mode==='kuni'){$('#sum').textContent=`${MODE.kuni}・${KU.regs.size===KREG.length?'全地域':KU.regs.size?KREG.filter(x=>KU.regs.has(x)).join('・'):'地域なし'}・${KU.lv==='main'?'主な国':'全部の国'}・${st.count?st.count+'問':'全問'}`;return}
   const e=st.eras.size===ERAS.length?'全時代':st.eras.size?ERAS.filter(x=>st.eras.has(x)).join('・'):'時代なし';
   $('#sum').textContent=`${MODE[st.mode]}・${e}・${st.count?st.count+'問':'全問'}`;
 }
@@ -1505,12 +1586,17 @@ function syncCtl(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===st.mode));
   document.querySelectorAll('[data-count]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.count===st.count));
   document.querySelectorAll('[data-era]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.era==='all'?st.eras.size===ERAS.length:st.eras.has(b.dataset.era)));
-  const n=DATA.filter(d=>wrong.has(d.k)).length;
+  const ku=st.mode==='kuni';
+  $('#eras').hidden=ku;$('#kregs').hidden=$('#klvs').hidden=!ku;
+  document.querySelectorAll('[data-kreg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kreg==='all'?KU.regs.size===KREG.length:KU.regs.has(b.dataset.kreg)));
+  document.querySelectorAll('[data-klv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.klv===KU.lv));
+  const n=ku?KU.wrong.size:DATA.filter(d=>wrong.has(d.k)).length;
   $('#rev').classList.toggle('idle',!n);
-  $('#rev').innerHTML=n?`まだ覚えていないリスト ${n}問<button id="go-rev">まだ覚えていない問題に挑戦</button><button id="clr-rev">消す</button>`:'間違えた問題はここにたまります';
+  $('#rev').innerHTML=n?`まだ覚えていない${ku?'国の':''}リスト ${n}問<button id="go-rev">まだ覚えていない問題に挑戦</button><button id="clr-rev">消す</button>`:'間違えた問題はここにたまります';
 }
 function start(review){
   st.review=!!review;
+  if(st.mode==='kuni'){startKuni();return}
   let p=st.review?DATA.filter(d=>wrong.has(d.k)):DATA.filter(d=>st.eras.has(d.era));
   if(st.mode==='same')p=p.filter(hasPartner);
   if(st.mode==='sortr'){const q=p.filter(canSortR);if(q.length)p=q}
@@ -1523,7 +1609,7 @@ function load(){
   G.quiz.got=false;
   st.pick=null;st.sel=[];st.checked=false;
   if(st.i>=st.q.length)st.done=true;
-  else{const d=st.q[st.i];if(isSort(st.mode))st.items=makeSort(d,st.mode==='sortr');else if(st.mode==='same')st.opts=makeSame(d);else st.opts=makeOpts(d)}
+  else{const d=st.q[st.i];if(st.mode==='kuni')st.opts=kuniOpts(d);else if(isSort(st.mode))st.items=makeSort(d,st.mode==='sortr');else if(st.mode==='same')st.opts=makeSame(d);else st.opts=makeOpts(d)}
   render();
 }
 const miss=d=>{wrong.add(d.k);if(!st.missed.includes(d))st.missed.push(d)};
@@ -1540,10 +1626,12 @@ const sortOk=()=>{const o=st.items.slice().sort((a,b)=>a.v-b.v);return st.sel.ev
 function render(){draw();settle()}
 function draw(){
   syncCtl();
+  $('#card').classList.toggle('kuni',st.mode==='kuni');
   const n=st.q.length,c=$('#card');
   $('#pt').textContent=st.done||!n?(st.review?'まだ覚えていない問題':''):`${st.i+1} / ${n}問`+(st.review?'（まだ覚えていない問題）':'');
   $('#ps').textContent=n?(st.mode==='card'?`覚えた ${st.score}`:`正解 ${st.score}`):'';
   drawTally(n?st.score:0);
+  if(st.mode==='kuni'){drawKuni(c,n);return}
   if(!n){c.innerHTML=ring+'<p class="ask">出題できる問題がありません</p><h2 class="big">時代を1つ以上選んでください。</h2>';return}
   if(st.done){
     const pct=Math.round(st.score/n*100);
@@ -1585,7 +1673,8 @@ function draw(){
   const nx=$('#nx');if(nx)nx.focus({preventScroll:true});
 }
 function answer(k){
-  if(st.pick!==null||st.done||!['year','event','same'].includes(st.mode))return;
+  if(st.pick!==null||st.done||!['year','event','same','kuni'].includes(st.mode))return;
+  if(st.mode==='kuni'){answerKuni(k);return}
   const d=st.q[st.i],tgt=st.mode==='same'?st.ans:d;st.pick=k;
   rec(d,st.opts[k]===tgt);
   if(st.opts[k]===tgt){st.score++;wrong.delete(d.k);addCorrect([d])}else{miss(d);if(st.mode==='same')miss(tgt)}
@@ -1629,6 +1718,13 @@ document.addEventListener('click',e=>{
     else st.eras.has(t.dataset.era)?st.eras.delete(t.dataset.era):st.eras.add(t.dataset.era);
     if(pre){syncCtl();return}start(false);return;
   }
+  if(t.dataset.kreg){
+    const g=t.dataset.kreg;
+    if(g==='all')KU.regs=new Set(KU.regs.size===KREG.length?[]:KREG);
+    else KU.regs.has(g)?KU.regs.delete(g):KU.regs.add(g);
+    if(pre){syncCtl();return}start(false);return;
+  }
+  if(t.dataset.klv){KU.lv=t.dataset.klv;if(pre){syncCtl();return}start(false);return}
   if(t.dataset.k!==undefined){answer(+t.dataset.k);return}
   if(t.dataset.s!==undefined){if(st.checked)return;const k=+t.dataset.s,i=st.sel.indexOf(k);if(i>=0)st.sel.splice(i,1);else st.sel.push(k);render();return}
   switch(t.id){
@@ -1645,7 +1741,8 @@ document.addEventListener('click',e=>{
     case 'gc-pull':pull();break;
     case 'go-top':document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
     case 'close-tl':tld.close();break;
-    case 'clr-rev':wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
+    case 'k-retry':start(st.review);break;
+    case 'clr-rev':if(st.mode==='kuni'){KU.wrong.clear();saveKuni();if(st.review)start(false);else syncCtl();break}wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
   }
 });
 const tld=$('#tld');
@@ -1661,7 +1758,7 @@ gcd.addEventListener('click',e=>{if(e.target===gcd)gcd.close();else if(e.target.
 document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||document.body.classList.contains('pre'))return;
   if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||st.done)return;
-  if(['year','event','same'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
+  if(['year','event','same','kuni'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
   if(st.mode==='card'&&e.key==='ArrowLeft'&&st.i>0){st.i--;load();e.preventDefault();return}
   if(e.key===' '||e.key==='Enter'){
     if(e.target.closest('button'))return;
