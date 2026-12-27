@@ -2109,14 +2109,14 @@ function nzPick(el){const b=nzD.pages[nzK].b[+el.dataset.nb],[,,l0,l1,c,n,yr]=b,
    まちがえた問題（「系統-番号」）は端末の localStorage（goro-todai-wrong、ログイン中は :ID つき）だけに持ち、
    ログイン中は解いた数と正解数だけを mode 'todai' で送る（国名テストと同じく id なし） */
 const TKEY='goro-todai-wrong'+(me?':'+me.login:'');
-const TD={d:null,busy:null,err:false,cats:new Set([1,2,3,4,5,6,7,8]),order:'rand',count:10,wrong:new Set(),view:'set',review:false,q:[],i:0,pick:null,opts:[],score:0,missed:[]};
+const TD={d:null,busy:null,err:false,cats:null,order:'rand',count:10,wrong:new Set(),view:'set',review:false,q:[],i:0,pick:null,opts:[],score:0,missed:[]};
 try{TD.wrong=new Set(JSON.parse(localStorage.getItem(TKEY)||'[]'))}catch(e){}
 const tdSave=()=>{try{localStorage.setItem(TKEY,JSON.stringify([...TD.wrong]))}catch(e){}};
 const tdId=q=>q[0]+'-'+q[1],tdBox=()=>$('#td');
 function tdLoad(){
   TD.err=false;
   TD.busy=TD.busy||fetch('todai/q.json',{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
-    .then(d=>{TD.d=d;const has=new Set(d.q.map(tdId));TD.wrong=new Set([...TD.wrong].filter(x=>has.has(x)))})
+    .then(d=>{TD.d=d;if(!TD.cats)TD.cats=new Set(d.cats.map(c=>c.n));const has=new Set(d.q.map(tdId));TD.wrong=new Set([...TD.wrong].filter(x=>has.has(x)))})
     .catch(()=>{TD.err=true}).then(()=>{TD.busy=null;if(curApp==='todai')tdDraw()});
 }
 function tdSet(){TD.view='set';document.body.classList.add('pre');if(!TD.d&&!TD.busy)tdLoad();tdDraw();scrollTo({top:0})}
@@ -2156,12 +2156,13 @@ function tdDraw(){
   if(TD.view==='set'){
     const all=TD.cats.size===D.cats.length,n=D.q.filter(q=>TD.cats.has(q[0])).length;
     const one=TD.cats.size===1&&tdCat([...TD.cats][0]);
-    box.innerHTML=`<p class="lead">東大の第3問に出たテーマを8つの系統にわけた、用語の4択${D.q.length}問です。説明文にあう用語を、4つから1つ選びます。</p>`+
+    const ny=D.cats.filter(c=>c.y).length,nb=D.cats.length-ny;
+    box.innerHTML=`<p class="lead">東大の第3問に出たテーマを${ny}つの系統にわけ${nb?`、どの系統にも土台となる${D.cats.filter(c=>!c.y).map(c=>'「'+esc(c.t)+'」').join('')}を加え`:''}た、用語の4択${D.q.length}問です。説明文にあう用語を、4つから1つ選びます。</p>`+
       `<div class="ctl"><h2 class="sethd">▼まずはここで設定</h2>`+
       `<div class="row"><span class="lab wl">系統（いくつでも選べます）</span><div class="tdcats">`+
       `<button class="seg all" data-tdc="all" aria-pressed="${all}">全部<small>${D.q.length}問</small></button>`+
       D.cats.map(c=>`<button class="seg" data-tdc="${c.n}" aria-pressed="${TD.cats.has(c.n)}">${c.n}　${esc(c.t)}<small>${cnt(c.n)}問</small></button>`).join('')+`</div></div>`+
-      (one?`<p class="tdtip"><b>覚え方のポイント</b>${esc(one.tip||'')}<small>第3問に出た年度：${esc(one.y||'')}</small></p>`:'')+
+      (one?`<p class="tdtip"><b>覚え方のポイント</b>${esc(one.tip||'')}${one.y?`<small>第3問に出た年度：${esc(one.y)}</small>`:''}</p>`:'')+
       `<div class="row"><span class="lab">出題順</span><button class="seg" data-tdo="rand" aria-pressed="${TD.order==='rand'}">ランダム</button><button class="seg" data-tdo="num" aria-pressed="${TD.order==='num'}">番号順</button></div>`+
       `<div class="row"><span class="lab">問題数</span>${[10,20,0].map(c=>`<button class="seg" data-tdn="${c}" aria-pressed="${TD.count===c}">${c?c+'問':'全部'}</button>`).join('')}</div>`+
       `<div class="row go"><button class="btn gobtn" id="td-go" ${n?'':'disabled'}>${n?'この設定ではじめる':'系統を1つ以上選んでください'}</button></div></div>`+

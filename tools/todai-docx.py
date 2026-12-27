@@ -26,7 +26,7 @@ def build(path):
     cats, qs, key, cur = [], [], {}, None
     for t, v in items(path):
         if t == 'p':
-            m = re.match(r'^([1-8])\u3000(.+)$', v)
+            m = re.match(r'^(\d{1,2})\u3000(.+)$', v)
             if m and len(v) < 20:
                 cur = {'n': int(m.group(1)), 't': m.group(2)}; cats.append(cur); continue
             if cur and v.startswith('第3問に出た年度'): cur['y'] = v.split('\u3000', 1)[1]
@@ -40,7 +40,7 @@ def build(path):
                 qs.append([cur['n'], int(r[0][0]), r[1][0], ch, a, ''.join(r[3]).strip(), ''.join(r[4]).strip()])
         elif v[0][0] == ['系統'] and '〜' in v[0][1][0]:  # 答えの一覧
             for r in v[1:]:
-                n = int(r[0][0][0]); key[n] = key.get(n, '') + ''.join(''.join(c) for c in r[1:])
+                n = int(r[0][0].split('\u3000')[0]); key[n] = key.get(n, '') + ''.join(''.join(c) for c in r[1:])
     for n, k in key.items():
         if ''.join('①②③④'[q[4]] for q in qs if q[0] == n) != k:
             sys.exit(f'答えの一覧と表の答えが合わない：系統{n}')
