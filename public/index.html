@@ -201,7 +201,8 @@ body:not(.pre) .motto{display:none}
     <button class="seg gk-quiz" id="m-sortx" data-mode="sortx" aria-pressed="false">並べ替え（地域をまたぐ）</button>
     <button class="seg gk-quiz" id="m-same" data-mode="same" aria-pressed="false">同時代はどれ？</button>
     <div class="mbar gk-quiz"><button class="cbar" id="open-gc" data-gc="quiz" aria-haspopup="dialog"><span class="cb-t">人物カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div><!-- 人物カード欄：クイズのモードの下に置く（クイズでたまる） -->
-    <button class="seg gk-kuni" id="m-kuni" data-mode="kuni" aria-pressed="false">国名テスト（地図）</button><!-- カードはたまらないので、カード欄より下に置く -->
+    <button class="seg gk-kuni" id="m-kuni" data-mode="kuni" aria-pressed="false">国名テスト（地図）</button>
+    <div class="mbar gk-kuni"><button class="cbar" id="open-gc-k" data-gc="kuni" aria-haspopup="dialog"><span class="cb-t">国別カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div><!-- 国別カード欄：国名テストの下に置く（国名テストでたまる） -->
   </div>
   <div class="setx"><div class="setl">
   <div class="row" id="eras"><span class="lab">時代</span><span class="eg" id="eg"></span></div>
@@ -457,7 +458,7 @@ html:has(.tld[open]){overflow:hidden}
 .gk-card{--gk:#8fd3ff}.gk-quiz{--gk:#ffa8c5} /* 年号暗記カード＋世界遺産カード＝水色、クイズ＋人物カード＝桃色 */
 .seg.gk-card,.seg.gk-quiz,.seg.gk-kuni{border:3px solid color-mix(in srgb,var(--gk) 85%,transparent);padding:6.5px 14.5px} /* モードの選択ボタンは太線（太くした分だけ内側の余白を減らして大きさを変えない） */
 .seg.gk-card[aria-pressed=true],.seg.gk-quiz[aria-pressed=true],.seg.gk-kuni[aria-pressed=true]{background:var(--gk);border-color:var(--gk);color:#1d3a2f}
-.gk-kuni{--gk:#a9e5a0} /* 国名テスト＝黄緑 */
+.gk-kuni{--gk:#a9e5a0} /* 国名テスト＋国別カード＝黄緑 */
 .kg{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,260px)}
 #kregs[hidden],#klvs[hidden],#eras[hidden]{display:none}
 .kmap{position:relative;max-width:min(560px,56vh);margin:0 auto 16px;border-radius:10px;overflow:hidden;background:light-dark(#d5e6ee,#1c2c36);border:1px solid var(--rule)}
@@ -1270,7 +1271,12 @@ const SITES=[
 ['h-yak','屋久島','日本','東アジア',1,'縄文杉などの屋久杉の原生林が広がる島（自然遺産）。',''],
 ].map(([id,n,life,r,rar,d,k])=>({id,n,life,r,rar,d,k}));
 SITES.forEach(x=>CARD_IMG.add(x.id)); // 世界遺産カードはすべて絵のカード
-// ガチャは2種類。記録は別々の localStorage に持つ（quiz は以前からの goro-gacha をそのまま使う）
+// 国名テストのガチャで出る国別カード。絵が届いた国だけを [国コード（kokumei/kuni.json と同じ）・国名・地域] で並べる。
+// 絵は public/cards/k-<国コード>.webp と k-<国コード>-s.webp。1枚もないあいだは「準備中」と出て、回数だけたまる
+const KUNI_CARDS=[
+].map(([c,n,r])=>({id:'k-'+c,n,life:r,r,rar:1,d:'国別カード',k:''}));
+KUNI_CARDS.forEach(x=>CARD_IMG.add(x.id));
+// ガチャは3種類。記録は別々の localStorage に持つ（quiz は以前からの goro-gacha をそのまま使う）
 // 超レア：時代を「全部」にして解いたクイズの正解でたまる、別枠の人物ガチャ（カードは rar:4。どの時代のガチャにも入らない）
 const SR='超レア',GERAS=[...ERAS,SR];
 const G={
@@ -1279,7 +1285,10 @@ const G={
     out:s=>({c:s.c,used:s.used,own:s.own,e:s.e,u:s.u,free:s.free})},
   card:{key:'goro-gacha-card',per:10,P:SITES,bar:'#open-gc-c',name:'世界遺産カード',thing:'世界遺産',cntw:'枚',cnt:s=>s.seen.length,unit:'個',lab:'年号暗記カードで覚えた年号',
     note:'年号暗記カードで「覚えた」を押した年号が10個ふえるごとに、ガチャを1回回せます。同じ年号は何度「覚えた」を押しても1個と数えます。クイズの正解は数えません。',
-    out:s=>({seen:s.seen,used:s.used,own:s.own})}
+    out:s=>({seen:s.seen,used:s.used,own:s.own})},
+  kuni:{key:'goro-gacha-kuni',per:50,P:KUNI_CARDS,bar:'#open-gc-k',name:'国別カード',thing:'国別',cntw:'枚',cnt:s=>s.c,unit:'問',lab:'国名テストの正解 合計',
+    note:'国名テストで50問正解するごとに、ガチャを1回回せます。同じ国に何度正解しても数えます。\n年号のクイズや年号暗記カードの正解は数えません。',
+    out:s=>({c:s.c,used:s.used,own:s.own})}
 };
 for(const g of Object.values(G)){
   g.s={c:0,seen:[],used:0,own:[],e:{},u:{},free:0};g.got=false;
@@ -1294,10 +1303,10 @@ for(const g of Object.values(G)){
 }
 // ためし引き（/?try=1。管理者画面のボタンから開く）：空の状態から10回ずつ引けて、記録は何も残さない
 const TRY=new URLSearchParams(location.search).get('try')==='1';
-if(TRY){for(const g of Object.values(G)){g.s={c:0,seen:[],used:g===G.card?-10:0,own:[],e:{},u:{},free:g===G.quiz?10:0};g.got=false;
+if(TRY){for(const g of Object.values(G)){g.s={c:0,seen:[],used:g===G.quiz?0:-10,own:[],e:{},u:{},free:g===G.quiz?10:0};g.got=false;
   if(g===G.quiz)for(const e of GERAS){g.s.e[e]=0;g.s.u[e]=0}}
   const b=document.createElement('div');b.className='notice';b.setAttribute('role','note');
-  b.innerHTML='<span class="nlab">ためし引きモード</span>人物カード・世界遺産カードのガチャを10回ずつ引けます。記録は残りません（ページを開き直すと元に戻ります）。';
+  b.innerHTML='<span class="nlab">ためし引きモード</span>人物カード・世界遺産カード・国別カードのガチャを10回ずつ引けます。記録は残りません（ページを開き直すと元に戻ります）。';
   document.getElementById('notice').before(b)}
 // 人物ガチャは時代ごと：e[時代]＝その時代の正解数、u[時代]＝その時代で回した回数、free＝どの時代でも回せる回数
 const eraP=e=>e===SR?PEOPLE.filter(p=>p.rar===4):PEOPLE.filter(p=>p.era===e&&p.rar!==4);
@@ -1317,10 +1326,11 @@ function addCorrect(ds){const g=G.quiz,es=ds.map(d=>d.era).filter(e=>ERAS.includ
   if(!st.review&&st.eras.size===ERAS.length){const s2=Math.floor(g.s.e[SR]/perE(SR));g.s.e[SR]++;if(Math.floor(g.s.e[SR]/perE(SR))>s2){g.got=true;g.gotEra=SR}}
   saveGc(g)}
 function addLearned(k){const g=G.card;if(g.s.seen.includes(k))return;const b=Math.floor(g.s.seen.length/g.per);g.s.seen.push(k);saveGc(g);if(Math.floor(g.s.seen.length/g.per)>b)g.got=true}
-const gcBanner=id=>{const g=G[id];if(!g.got)return '';const n=g.cnt(g.s);
+function addKuni(){const g=G.kuni;g.s.c++;saveGc(g);if(g.s.c%g.per===0)g.got=true}
+const gcBanner=id=>{const g=G[id];if(!g.got||(id==='kuni'&&g.P.length&&g.s.own.length>=g.P.length))return '';const n=g.cnt(g.s);
   if(id==='quiz'){const e=g.gotEra,ok=eraP(e).length>0;
     return `<div class="gcnew"><p>${e===SR?'時代「全部」':e}の問題の正解が合計${g.s.e[e]}問になりました。${g.name}（${e}）のガチャを1回回せます。${ok?'':`（${e}のカードは準備中です。用意できたら回せます）`}</p>${ok?`<button class="btn gcgo" data-gc="quiz" data-era="${e}">ガチャを回す</button>`:''}</div>`}
-  const what=`覚えた年号が${n}個`;
+  const what=id==='kuni'?`国名テストの正解が合計${n}問`:`覚えた年号が${n}個`;
   return `<div class="gcnew"><p>${what}になりました。${g.name}のガチャを1回回せます。${g.P.length?'':'（カードは準備中です。用意できたら回せます）'}</p>${g.P.length?`<button class="btn gcgo" data-gc="${id}">ガチャを回す</button>`:''}</div>`};
 const evOf=p=>DATA.find(x=>x.k===p.k);
 /* 人物カードのランク：★3＝ゴールド・★2＝シルバー・★1＝ブロンズ */
@@ -1339,7 +1349,7 @@ function syncCbar(){
       b.querySelector('.cb-bar i').style.width=(can.length?100:(g.per-leftTo(g))/g.per*100)+'%';b.classList.toggle('ready',can.length>0);continue}
     const n=pulls(g),all=g.P.length>0&&g.s.own.length>=g.P.length;
     b.querySelector('.cb-own').textContent=g.s.own.length;b.querySelector('.cb-all').textContent=g.P.length;
-    b.querySelector('.cb-m').textContent=all?'全部そろいました':!g.P.length?`カードは準備中（たまったガチャ ${n}回）`:n?`ガチャを${n}回回せます`:`次のガチャまであと${leftTo(g)}${g.unit}`;
+    b.querySelector('.cb-m').textContent=all?'全部そろいました':!g.P.length?(n?`カードは準備中（たまったガチャ ${n}回）`:'カードは準備中'):n?`ガチャを${n}回回せます`:`次のガチャまであと${leftTo(g)}${g.unit}`;
     b.querySelector('.cb-bar i').style.width=(n||all?100:(g.per-leftTo(g))/g.per*100)+'%';b.classList.toggle('ready',!!n&&!all&&g.P.length>0);
   }
 }
@@ -1551,13 +1561,13 @@ function drawKuni(c,n){
   const d=st.q[st.i],done=st.pick!==null,right=done&&st.opts[st.pick]===d;
   c.innerHTML=ring+`<p class="ask">国名テスト</p><h2 class="big">色のついた国は？</h2>${kuniMap(d)}`+
     `<div class="opts">${st.opts.map((o,k)=>`<button class="opt ${!done?'':o===d?'ok':k===st.pick?'ng':'dim'}" data-k="${k}" ${done?'aria-disabled="true"':''}><span class="n">${k+1}</span><span>${esc(o.n)}</span>${done&&o===d?circle():''}</button>`).join('')}</div>`+
-    (!done?'<p class="key">数字キー 1〜4 でも答えられます</p>':`<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p><p class="ans">${esc(d.n)}</p><div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`);
+    (!done?'<p class="key">数字キー 1〜4 でも答えられます</p>':`<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p>${gcBanner('kuni')}<p class="ans">${esc(d.n)}</p><div class="act"><button class="btn" id="nx">${nextLabel()}</button></div></div>`);
   const nx=$('#nx');if(nx)nx.focus({preventScroll:true});
 }
 function answerKuni(k){
   const d=st.q[st.i];if(!d)return;
   const ok=st.opts[k]===d;st.pick=k;rec(d,ok);
-  if(ok){st.score++;KU.wrong.delete(d.c)}else{KU.wrong.add(d.c);st.missed.push(d)}
+  if(ok){st.score++;KU.wrong.delete(d.c);addKuni()}else{KU.wrong.add(d.c);st.missed.push(d)}
   saveKuni();scrollTo_='fb';render();
 }
 const TALLY=['M6 7H34','M20 7V34','M20 20H31','M10 18V34','M4 34H36'];
@@ -1606,7 +1616,7 @@ function start(review){
   load();
 }
 function load(){
-  G.quiz.got=false;
+  G.quiz.got=G.kuni.got=false;
   st.pick=null;st.sel=[];st.checked=false;
   if(st.i>=st.q.length)st.done=true;
   else{const d=st.q[st.i];if(st.mode==='kuni')st.opts=kuniOpts(d);else if(isSort(st.mode))st.items=makeSort(d,st.mode==='sortr');else if(st.mode==='same')st.opts=makeSame(d);else st.opts=makeOpts(d)}
