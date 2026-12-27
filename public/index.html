@@ -1686,8 +1686,9 @@ function kmapSvg(d,w,label,ring){
   return `<svg viewBox="${x} ${y} ${w} ${h}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}><path d="${KU.map._.d}"/>${land}<path class="t" d="${d.d}"/>${ring?`<circle cx="${cx}" cy="${cy}" r="${ring}"/>`:''}</svg>`;
 }
 function kuniMap(d){
-  const s=Math.max(d.f[2]-d.f[0],(d.f[3]-d.f[1])/.72),min={'ヨーロッパ':3400,'アフリカ':4600,'オセアニア':8000}[d.r]||4200;
-  const w=Math.min(36000,Math.max(min,s*1.8)),small=s<w*(d.r==='オセアニア'&&!d.main?.2:.1);
+  // 大陸の形がわかる広さまで見せる。極に近い国ほど地図が引きのばされているので、その分さらに広くする
+  const s=Math.max(d.f[2]-d.f[0],(d.f[3]-d.f[1])/.72),min=({'ヨーロッパ':3200,'アフリカ':7000,'オセアニア':12000}[d.r]||6000)*Math.cosh(kmid(d)[1]/18000*Math.PI);
+  const w=Math.min(28000,Math.max(min,s*2.4)),small=s<w*(d.r==='オセアニア'&&!d.main?.14:.08);
   return `<div class="kmap">${kmapSvg(d,w,'1つの国に色をつけた地図',small&&Math.max(s*.75,w*.035))}${small?`<div class="kin">${kmapSvg(d,Math.max(s*2.8,20))}<span>拡大</span></div>`:''}</div>`;
 }
 function drawKuni(c,n){
