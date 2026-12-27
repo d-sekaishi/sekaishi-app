@@ -791,6 +791,7 @@ html:has(.tld[open]){overflow:hidden}
 .acct b{color:var(--chalk);font-weight:700}
 .acct button{min-height:44px;padding:4px 14px;border:0;border-radius:22px;background:transparent;color:var(--yellow);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media(hover:hover){.acct button:hover{background:var(--chip)}}
+body:not(.portal) .acct .out{display:none} /* ログアウトはトップ画面だけ */
 .notice{margin:10px 0 14px;padding:10px 16px 12px;border:1.5px solid var(--yellow);border-radius:12px;background:color-mix(in srgb,var(--yellow) 10%,transparent);color:var(--chalk);white-space:pre-wrap;overflow-wrap:anywhere}
 .notice .nlab{display:block;font-size:12px;font-weight:700;color:var(--yellow);white-space:normal}
 .gate #set,.gate #rev,.gate .prog,.gate details.list,.gate .tbtns,.gate .motto,.gate #acct{display:none!important}
@@ -897,7 +898,7 @@ function showAcct(a){
   if(a.me){
     el.innerHTML='';
     const who=document.createElement('span');who.append(document.createElement('b'));who.firstChild.textContent=a.me.name;who.append('さんでログイン中');
-    const out=document.createElement('button');out.type='button';out.textContent='ログアウト';
+    const out=document.createElement('button');out.type='button';out.className='out';out.textContent='ログアウト';
     out.onclick=async()=>{try{await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'x-goro':'1'}})}catch(e){}location.reload()};
     el.append(who);
     el.append(out);
