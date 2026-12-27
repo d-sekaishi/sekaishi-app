@@ -2203,10 +2203,18 @@ const KAKU=[
   {id:'uk',n:'イギリス',t:'イギリス史',pages:2},
   {id:'fr',n:'フランス',t:'フランス史',pages:2},
   {id:'de',n:'ドイツ',t:'ドイツ史',pages:2},
+  {id:'at',n:'オーストリア',t:'オーストリア史',pages:1},
   {id:'it',n:'イタリア',t:'イタリア史',pages:2},
+  {id:'es',n:'スペイン・ポルトガル',t:'スペイン・ポルトガル史',pages:2},
+  {id:'nl',n:'オランダ',t:'オランダ史',pages:1},
+  {id:'pl',n:'ポーランド',t:'ポーランド史',pages:1},
   {id:'us',n:'アメリカ合衆国',t:'アメリカ合衆国史',pages:2},
+  {id:'latam',n:'ラテンアメリカ',t:'ラテンアメリカ史',pages:2},
   {id:'cn',n:'中国',t:'中国史',pages:4},
   {id:'kr',n:'朝鮮・韓国',t:'朝鮮・韓国史',pages:2},
+  {id:'nomad',n:'北方民族',t:'北方民族史',pages:2},
+  {id:'casia',n:'中央アジア',t:'中央アジア史',pages:2},
+  {id:'sea',n:'東南アジア',t:'東南アジア史',pages:2},
   {id:'in',n:'インド',t:'インド史',pages:2},
   {id:'ir',n:'イラン',t:'イラン史',pages:2},
   {id:'tr',n:'トルコ',t:'トルコ史（オスマン帝国）',pages:2},
@@ -2214,8 +2222,8 @@ const KAKU=[
 ];
 function kkDraw(id){
   const k=KAKU.find(x=>x.id===id),box=$('#kk');
-  if(!k){box.innerHTML=`<p class="lead">国ごとの歴史を、古代から現代まで通してまとめたプリントです。国を選んでください。</p><div class="kklist">${KAKU.map(x=>`<button class="seg" data-kk="${x.id}">${esc(x.t.replace(/（.*$/,''))}<small>${esc((x.t.match(/（.*$/)||[''])[0])}　${x.pages}ページ</small></button>`).join('')}</div>`;return}
-  box.innerHTML=`<button class="tlback" id="kk-back" type="button">‹ 国の一覧</button><h2>${esc(k.t)}</h2>`+
+  if(!k){box.innerHTML=`<p class="lead">国や地域ごとの歴史を、古代から現代まで通してまとめたプリントです。見たい国や地域を選んでください。</p><div class="kklist">${KAKU.map(x=>`<button class="seg" data-kk="${x.id}">${esc(x.t.replace(/（.*$/,''))}<small>${(x.t.match(/（.*$/)||[''])[0]?esc(x.t.match(/（.*$/)[0])+'　':''}${x.pages}ページ</small></button>`).join('')}</div>`;return}
+  box.innerHTML=`<button class="tlback" id="kk-back" type="button">‹ 一覧に戻る</button><h2>${esc(k.t)}</h2>`+
     `<div class="act"><a class="btn" href="kakkoku/${k.id}.pdf" target="_blank" rel="noopener">PDFで開く（拡大・印刷）</a></div><p class="hint">ページをタップすると、大きな画像で開きます。</p>`+
     Array.from({length:k.pages},(_,i)=>`<a class="kkpg" href="kakkoku/${k.id}-${i+1}.webp" target="_blank" rel="noopener"><img src="kakkoku/${k.id}-${i+1}.webp" width="1406" height="1988" loading="lazy" decoding="async" alt="${esc(k.t)}のまとめプリント ${i+1}ページ"></a>`).join('');
 }
