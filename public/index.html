@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>世界史 年号ゴロ道場</title>
+<title>SEKAISHI OGA LAB｜世界史</title>
 <meta name="claude:search" content="東南アジア・アフリカ・ラテンアメリカを含む世界史の年号をゴロ合わせで覚える暗記クイズアプリ。年号とゴロを眺めて覚える年号暗記カード（同じ頃の他地域の出来事つき）、4択クイズ、年代整序の並べ替え、同時代の出来事を選ぶクイズがあり、地域別の横並び年表も見られる。時代を絞って出題できる。黒板の上に単語カードを置いたような見た目で、間違えた問題だけを復習できる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
@@ -24,10 +24,65 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="pre">
+<body class="pre portal">
 <div class="wrap">
 
 <style>
+/* ポータル（トップ画面）。body.portal のときだけ出し、各アプリ（app-goro・app-kuni）では隠す */
+#portal{display:none}
+body.portal:not(.gate) #portal{display:block}
+body.portal:not(.gate) :is(.top,.toportal,#set,#rev,.prog,#card,details.list,.note){display:none!important}
+body.portal .motto{margin-top:36px}
+/* トップ（SEKAISHI OGA LAB）：紺の研究室ふう。ここだけ色を変える */
+body.portal:not(.gate){background:transparent}
+html:has(body.portal:not(.gate)){background:radial-gradient(120% 50% at 80% 0%,#173a6b 0%,transparent 60%) no-repeat,linear-gradient(#0b1a33,#0a1428 50%,#091224) no-repeat;background-color:#091224}
+body.portal:not(.gate)::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(110,170,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(110,170,255,.07) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(#000 0,transparent 75%);mask-image:linear-gradient(#000 0,transparent 75%)}
+.portal{position:relative;max-width:760px;margin:0 auto}
+.ptsky{position:absolute;right:max(-4vw,-16px);top:20px;width:min(70%,460px);height:auto;pointer-events:none;z-index:0}
+.portal>*:not(.ptsky){position:relative}
+.ptbrand{display:flex;align-items:center;gap:10px;margin:0 0 clamp(18px,5vw,34px);padding-bottom:14px;border-bottom:1px solid rgba(110,170,255,.25);font:800 clamp(20px,5.6vw,28px)/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:.02em;color:#fff}
+.ptbrand b{font-weight:800;color:#ffa83a}.ptbrand i{font-style:normal;color:#4fb8ff}
+.ptbadge{flex:none;width:clamp(64px,22vw,128px);height:auto;filter:drop-shadow(0 0 14px rgba(80,170,255,.45))}
+.ptbadge.sm{width:clamp(34px,8vw,42px);filter:none}
+.pthero{display:flex;align-items:center;gap:clamp(12px,3vw,24px);margin-bottom:clamp(26px,6vw,44px)}
+#pt-h{min-width:0;margin:0;font:800 clamp(18px,6vw,44px)/1.35 "Zen Kaku Gothic New",sans-serif;color:#fff;letter-spacing:.01em;text-shadow:0 0 18px rgba(80,170,255,.55)}
+.ptmenu{margin:0 0 12px;font:800 clamp(16px,4.4vw,20px)/1.3 "Zen Kaku Gothic New",sans-serif;color:#fff}
+.ptgo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.6vw,18px)}
+.ptb{--pc:#2fd08f;position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:clamp(150px,36vw,180px);padding:clamp(12px,3vw,18px) clamp(12px,3vw,18px) 14px;border-radius:12px;
+  border:2px solid var(--pc);background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 34%,#0b1a33),color-mix(in srgb,var(--pc) 16%,#0b1a33));box-shadow:0 0 16px color-mix(in srgb,var(--pc) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.12);
+  color:#fff;text-align:left;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s}
+.ptn,.ptt{font:800 clamp(14px,3.9vw,24px)/1.25 "Zen Kaku Gothic New",sans-serif;letter-spacing:0;white-space:nowrap}
+.ptn{position:absolute;color:var(--pc)}.ptt{padding-left:1.45em;padding-right:clamp(30px,8vw,52px)}
+.pts{margin-top:2px;font-size:clamp(11px,2.9vw,13.5px);font-weight:700;color:var(--pc);line-height:1.35}
+.ptd{margin:8px 0 10px;font-size:clamp(11.5px,3vw,14px);line-height:1.5;color:#e8eef8}
+.ptg{margin-top:auto;padding:3px 12px;border-radius:999px;background:var(--pc);color:#08162c;font-size:clamp(11px,2.8vw,13px);font-weight:700}
+.pti{position:absolute;right:clamp(8px,2vw,14px);top:clamp(8px,2vw,12px);width:clamp(30px,8vw,52px);height:auto}
+@media(max-width:520px){.ptt{padding-right:0}.pti{top:auto;bottom:10px}} /* スマホは絵を右下に置き、名前を1行に */
+@media(max-width:360px){.ptgo{grid-template-columns:1fr}.ptb{min-height:0}.ptg{margin-top:4px}} /* 小さいスマホは1列 */
+.pt-tl{--pc:#3fb3e6}.pt-kuni{--pc:#7c7cf0}.pt-todai{--pc:#f0a030}.pt-kaku{--pc:#ef6fae}.pt-shidai{--pc:#3fd0bd}
+.ptsoon{position:absolute;right:12px;top:-11px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--pc);background:#0b1a33;font-size:11.5px;font-weight:700;line-height:1.5;color:#ffd99a}
+@media(hover:hover){.ptb:not([aria-disabled]):hover{transform:translateY(-2px);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}}
+.ptb:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.portal .motto{margin-top:clamp(28px,7vw,44px)}
+body.portal:not(.gate) .acct{color:#b9c6da;margin:-12px 0 6px}
+.toportal{display:inline-flex;align-items:center;min-height:40px;margin:-10px 0 6px;padding:4px 12px 4px 4px;border:0;background:transparent;color:var(--chalk2);font:600 14px/1.2 inherit;cursor:pointer}
+@media(hover:hover){.toportal:hover{color:var(--yellow)}}
+.apph{display:none}
+body:is(.app-kuni,.app-todai,.app-kaku,.app-nankan) .ttl{display:none}
+body:is(.app-kuni,.app-todai,.app-kaku,.app-nankan) .apph{display:block;font:700 clamp(30px,6vw,44px)/1.2 "Klee One",serif;color:var(--yellow)}
+body.app-kuni :is(.gk-card,.gk-quiz,#m-kuni,.wl,details.list,.note){display:none!important}
+body.app-goro .gk-kuni{display:none!important}
+/* 東大一問一答（app-todai）：ゴロ道場の設定・カードは使わず、#td だけを出す */
+#td{display:none}
+body:is(.app-todai,.app-nankan) .apph{font-size:clamp(22px,6.6vw,44px);white-space:nowrap}@media(max-width:360px){body:is(.app-todai,.app-nankan) .logo{display:none}}
+body.app-todai:not(.gate) #td{display:block}
+body:is(.app-todai,.app-kaku,.app-nankan):not(.gate) :is(#set,#rev,.prog,#card,details.list,.note){display:none!important}
+#nk{display:none}
+body.app-nankan:not(.gate) #nk{display:block}
+#kk{display:none}
+body.app-kaku:not(.gate) #kk{display:block}
+body:is(.app-goro,.app-kuni,.app-todai,.app-kaku,.app-nankan) .motto{display:none!important} /* 名言はトップ（ポータル）だけ */
+.gate .toportal{display:none!important}
 h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance;color:var(--yellow)}
 h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
 .sub{margin:0 0 20px;color:var(--chalk2)}
@@ -184,15 +239,51 @@ body:not(.pre) .motto{display:none}
   .rev:empty,.rev.idle{display:none}
 }
 </style>
-<div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" alt="世界史 年号ゴロ道場"></h1><img class="logo" src="logo.webp" width="96" height="96" alt="だいすけ"></div><div class="tbtns"><button class="tlbtn" id="go-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>トップ</button><button class="tlbtn" id="open-tl" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>王朝年表</button></div></div>
+<section class="portal" id="portal" aria-labelledby="pt-h">
+  <svg class="ptsky" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><g fill="none" stroke="#5aa9ff" stroke-opacity=".35" stroke-width="1"><circle cx="330" cy="40" r="120" stroke-dasharray="3 5"/><path d="M230 20 285 34 330 78 392 64M285 34 300 -10M330 78 352 140"/></g><g fill="#7fc4ff"><circle cx="230" cy="20" r="3"/><circle cx="285" cy="34" r="3.5"/><circle cx="330" cy="78" r="5"/><circle cx="392" cy="64" r="3"/><circle cx="352" cy="140" r="3"/></g><g fill="#ffcf5a"><path d="M200 70l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M360 170l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M300 210l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#9fd0ff"/></g></svg>
+  <p class="ptbrand"><svg class="ptbadge sm" viewBox="0 0 120 132" aria-hidden="true"><defs><linearGradient id="pg-gold2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset=".55" stop-color="#e0a93c"/><stop offset="1" stop-color="#a86f1c"/></linearGradient><linearGradient id="pg-sea2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57c7ff"/><stop offset="1" stop-color="#1c5fb8"/></linearGradient></defs>
+<path d="M60 6 104 20v38c0 30-19 50-44 62C35 108 16 88 16 58V20z" fill="#10284a" stroke="url(#pg-gold2)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M30 70c-6-10-6-24 0-34M90 70c6-10 6-24 0-34" fill="none" stroke="#d9a441" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+<path d="M51 26h18M54 26v18L38 76a8 8 0 0 0 7 11h30a8 8 0 0 0 7-11L66 44V26" fill="rgba(140,220,255,.18)" stroke="#cdefff" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M44 62h32l7 14a7 7 0 0 1-6 10H43a7 7 0 0 1-6-10z" fill="url(#pg-sea2)"/><path d="M50 68c4 2 7-1 10 2s1 7 5 8M68 64c2 3 6 2 8 6" fill="none" stroke="#6fdc8c" stroke-width="3" stroke-linecap="round"/>
+<circle cx="58" cy="17" r="2.5" fill="#cdefff"/><circle cx="66" cy="11" r="1.8" fill="#cdefff"/>
+<path d="M14 92h92l-8 10 8 10H14l8-10z" fill="url(#pg-gold2)"/><text x="60" y="106" text-anchor="middle" font-size="13" font-weight="800" fill="#3b2406" font-family="Zen Kaku Gothic New,sans-serif" letter-spacing="1">OGA LAB</text></svg><span>SEKAISHI <b>OGA</b> <i>LAB</i></span></p>
+  <header class="pthero"><svg class="ptbadge" viewBox="0 0 120 132" aria-hidden="true"><defs><linearGradient id="pg-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset=".55" stop-color="#e0a93c"/><stop offset="1" stop-color="#a86f1c"/></linearGradient><linearGradient id="pg-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57c7ff"/><stop offset="1" stop-color="#1c5fb8"/></linearGradient></defs>
+<path d="M60 6 104 20v38c0 30-19 50-44 62C35 108 16 88 16 58V20z" fill="#10284a" stroke="url(#pg-gold)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M30 70c-6-10-6-24 0-34M90 70c6-10 6-24 0-34" fill="none" stroke="#d9a441" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+<path d="M51 26h18M54 26v18L38 76a8 8 0 0 0 7 11h30a8 8 0 0 0 7-11L66 44V26" fill="rgba(140,220,255,.18)" stroke="#cdefff" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M44 62h32l7 14a7 7 0 0 1-6 10H43a7 7 0 0 1-6-10z" fill="url(#pg-sea)"/><path d="M50 68c4 2 7-1 10 2s1 7 5 8M68 64c2 3 6 2 8 6" fill="none" stroke="#6fdc8c" stroke-width="3" stroke-linecap="round"/>
+<circle cx="58" cy="17" r="2.5" fill="#cdefff"/><circle cx="66" cy="11" r="1.8" fill="#cdefff"/>
+<path d="M14 92h92l-8 10 8 10H14l8-10z" fill="url(#pg-gold)"/><text x="60" y="106" text-anchor="middle" font-size="13" font-weight="800" fill="#3b2406" font-family="Zen Kaku Gothic New,sans-serif" letter-spacing="1">OGA LAB</text></svg><h1 id="pt-h">キミのスマホが、<br>世界史の研究室になる。</h1></header>
+  <h2 class="ptmenu">【研究メニュー】6大ラボ</h2>
+  <nav class="ptgo" aria-label="研究メニュー">
+    <button class="ptb pt-goro" data-app="goro"><span class="ptn">01</span><span class="ptt">ゴロ道場</span><span class="pts">（暗記・問題）</span><span class="ptd">リズムで覚える年号と重要語句</span><span class="ptg">基礎・暗記</span>
+      <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="7" width="30" height="22" rx="3" fill="#e9f6ee" stroke="#1d6b4c" stroke-width="2"/><rect x="5" y="12" width="30" height="22" rx="3" fill="#f7fbf8" stroke="#1d6b4c" stroke-width="2"/><rect x="9" y="16" width="9" height="7" rx="1" fill="#2fbf87"/><path d="M21 17h10M21 21h10M9 27h22" stroke="#1d6b4c" stroke-width="2" stroke-linecap="round"/><path d="M8 38h32l-4 4H12zM20 34h8v5h-8z" fill="#1b1b1b"/></svg></button>
+    <button class="ptb pt-tl" data-app="tl" aria-haspopup="dialog"><span class="ptn">02</span><span class="ptt">年表</span><span class="pts">（タテとヨコのつながり）</span><span class="ptd">時代の流れと世界の動きを整理</span><span class="ptg">流れ・整理</span>
+      <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 9h26v30H11z" fill="#f3e2b4" stroke="#8a5a1c" stroke-width="2"/><rect x="7" y="6" width="34" height="6" rx="3" fill="#c98a35" stroke="#8a5a1c" stroke-width="2"/><rect x="7" y="36" width="34" height="6" rx="3" fill="#c98a35" stroke="#8a5a1c" stroke-width="2"/><path d="M16 18h16M16 23h10M16 28h14" stroke="#8a5a1c" stroke-width="2" stroke-linecap="round"/><path d="M30 24c3 2 3 6 0 8" fill="none" stroke="#2f7fd6" stroke-width="2"/></svg></button>
+    <button class="ptb pt-kuni" data-app="kuni"><span class="ptn">03</span><span class="ptt">国名テスト</span><span class="pts">（白地図・位置クイズ）</span><span class="ptd">位置と変遷をマスター！</span><span class="ptg">地理・空間</span>
+      <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="26" r="16" fill="#3d8fe0"/><path d="M12 16c4 1 6 4 5 7s3 5 1 8-5 2-7 0M24 12c3 3 8 2 9 6s-3 5 0 9 4 4 2 7M22 34c2-2 5-1 6 1" fill="#56c06b" stroke="#2b8a46" stroke-width="1.2"/><path d="M36 4a7 7 0 0 1 7 7c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 7-7z" fill="#a98cff" stroke="#5b3fc4" stroke-width="1.5"/><circle cx="36" cy="11" r="2.5" fill="#fff"/></svg></button>
+    <button class="ptb pt-todai" type="button" data-app="todai"><span class="ptn">04</span><span class="ptt">東大一問一答</span><span class="pts">（第三問用）</span><span class="ptd">出題系統から学ぶ東大テーマ史</span><span class="ptg">用語・実戦</span>
+      <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3c3 4 4 6 0 9-4-3-3-5 0-9z" fill="#ffd15a"/><path d="M20 14h8v6h-8zM16 20h16v24H16zM8 30h8v14H8zM32 30h8v14h-8z" fill="#7a4a2a" stroke="#ffcf6a" stroke-width="1.5"/><path d="M22 26h4v5h-4zM11 35h2v4h-2zM35 35h2v4h-2zM21 44v-7a3 3 0 0 1 6 0v7" fill="#ffd77a"/></svg></button>
+    <button class="ptb pt-kaku" type="button" data-app="kaku"><span class="ptn">05</span><span class="ptt">各国史</span><span class="pts">（国ごとの通史）</span><span class="ptd">1つの国の歴史を古代から現代まで通して整理</span><span class="ptg">通史・地域</span>
+      <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4v40" stroke="#c9d3e6" stroke-width="3" stroke-linecap="round"/><path d="M12 7h26l-5 7 5 7H12z" fill="#ef6fae" stroke="#9c2e66" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 24h20l-4 5 4 5H12z" fill="#ffd15a" stroke="#a7781a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="4" r="2.5" fill="#ffd15a"/></svg></button>
+    <button class="ptb pt-shidai" type="button" data-app="nankan"><span class="ptn">06</span><span class="ptt">私大難関用語</span><span class="pts">（難関私大対策）</span><span class="ptd">難関私大で問われる細かい用語をチェック</span><span class="ptg">用語・応用</span>
+      <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10c6-2 12-2 17 2v28c-5-4-11-4-17-2z" fill="#e8f6f4" stroke="#1f7d74" stroke-width="2" stroke-linejoin="round"/><path d="M40 10c-6-2-12-2-17 2v28c5-4 11-4 17-2z" fill="#f7fbfa" stroke="#1f7d74" stroke-width="2" stroke-linejoin="round"/><circle cx="33" cy="30" r="7" fill="rgba(78,215,196,.25)" stroke="#4ed7c4" stroke-width="3"/><path d="M38 35l6 6" stroke="#4ed7c4" stroke-width="4" stroke-linecap="round"/></svg></button>
+  </nav>
+</section>
+<button class="toportal" id="go-portal" type="button">‹ トップへ</button>
+<div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" loading="lazy" alt="世界史 年号ゴロ道場"><span class="apph">国名テスト</span></h1><img class="logo" src="logo.webp" width="96" height="96" loading="lazy" alt="だいすけ"></div><div class="tbtns"><button class="tlbtn" id="go-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>設定に戻る</button></div></div>
 <p class="acct" id="acct" hidden></p>
 <div class="notice" id="notice" role="note" hidden><span class="nlab">お知らせ</span><span id="notice-t"></span></div>
+<section class="td" id="td" aria-label="東大一問一答" aria-live="polite"></section>
+<section class="kk" id="kk" aria-label="各国史"></section>
+<section class="td" id="nk" aria-label="私大難関用語" aria-live="polite"></section>
 <img class="motto" src="motto.webp" width="721" height="314" alt="努力は必ず報われる。もし、報われない努力があるのなら、それは未だ努力とは呼べない。">
 <details class="set" id="set">
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
 <div class="ctl">
   <h2 class="sethd">▼まずはここで設定</h2>
-  <div class="row"><span class="lab wl">モード（７つの中から１つ選びタップ）</span>
+  <div class="row"><span class="lab wl">モード（６つの中から１つ選びタップ）</span>
     <button class="seg gk-card" id="m-card" data-mode="card" aria-pressed="true">年号暗記カード</button>
     <div class="mbar gk-card"><button class="cbar" id="open-gc-c" data-gc="card" aria-haspopup="dialog"><span class="cb-t">世界遺産カード <b class="cb-own">0</b> / <span class="cb-all">0</span></span><span class="cb-m"></span><span class="cb-bar" aria-hidden="true"><i></i></span></button></div><!-- 世界遺産カード欄：年号暗記カードとクイズのモードのあいだに置く（年号暗記カードでたまる） -->
     <button class="seg gk-quiz" id="m-year" data-mode="year" aria-pressed="false">出来事→年号</button>
@@ -217,7 +308,7 @@ body:not(.pre) .motto{display:none}
     <button class="seg" id="c-0" data-count="0" aria-pressed="false">全部</button>
   </div>
   <div class="row go"><button class="btn gobtn" id="go-start">この設定ではじめる</button></div>
-  </div><button class="todai" id="todai" type="button" hidden aria-label="東京大学カード（ウルトラレア）を大きく見る"><img src="cards/todai-m.webp" width="360" height="480" alt="" decoding="async"></button></div><!-- 初回ログイン記念ガチャで出る東京大学カードは、時代・問題数・はじめるボタンの右に置く -->
+  </div><button class="todai" id="todai" type="button" hidden aria-label="東京大学カード（ウルトラレア）を大きく見る"><img src="cards/todai-m.webp" width="360" height="480" alt="" loading="lazy" decoding="async"></button></div><!-- 初回ログイン記念ガチャで出る東京大学カードは、時代・問題数・はじめるボタンの右に置く -->
 </div>
 </details>
 <p class="rev" id="rev"></p>
@@ -403,6 +494,9 @@ button.te:not(.h){background:color-mix(in srgb,var(--yellow) 8%,transparent)}
 .tld::backdrop{background:rgba(0,0,0,.55)}
 .tld .tlhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 0}
 .tld h2{margin:0;font:600 24px/1.2 "Klee One",serif;color:var(--yellow)}
+.tld .tlhd2{flex-direction:column;align-items:flex-start;gap:2px} /* 年表は、上の「‹ トップへ」で閉じる（ほかの画面と同じ形） */
+.tlback{display:inline-flex;align-items:center;min-height:40px;margin:0 0 0 -4px;padding:4px 12px 4px 4px;border:0;background:transparent;color:var(--chalk2);font:600 14px/1.2 inherit;cursor:pointer}
+@media(hover:hover){.tlback:hover{color:var(--yellow)}}
 .tld .x{min-height:44px;padding:8px 18px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk);font-weight:700}
 .tld .tlbody{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 20px 16px}
 .tld .tlw{flex:1;min-height:0;max-height:none}
@@ -633,12 +727,12 @@ html:has(.tld[open]){overflow:hidden}
 @media(max-width:600px){.tnote{max-width:calc(100vw - var(--cw,70px) - 44px)}.tlttl{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlch{padding-top:6px}.tl td{min-width:132px;width:132px}.tl th.c,.tl td.c{font-size:13px;padding-right:6px}.tl{font-size:13px}}
 </style>
 <dialog class="tld" id="tld" aria-labelledby="tld-h">
-  <div class="tlhead"><h2 id="tld-h">世紀ごとの国家・王朝 一覧年表</h2><button class="x" id="close-tl">閉じる</button></div>
+  <div class="tlhead tlhd2"><button class="tlback" id="close-tl" type="button">‹ トップへ</button><h2 id="tld-h">世紀ごとの国家・王朝 一覧年表</h2></div>
   <div class="tlbody">
   <div class="nzv" role="group" aria-label="表示の向き"><button class="seg" data-nv="v" aria-pressed="false">縦型</button><button class="seg" data-nv="h" aria-pressed="false">横型（A3）</button><button class="seg nzprb" id="nz-pr" aria-expanded="false" aria-controls="nzpr">印刷</button></div>
   <div class="tlch" role="group" aria-label="ページを選ぶ"><button class="seg" data-pg="0" aria-pressed="true">① 前6〜5世紀</button><button class="seg" data-pg="1" aria-pressed="false">② 6〜15世紀</button><button class="seg" data-pg="2" aria-pressed="false">③ 16〜18世紀</button><button class="seg" data-pg="3" aria-pressed="false">④ 19〜20世紀</button></div>
   <div class="nzb"><button class="seg" id="nz-out" aria-label="小さくする">－</button><span id="nz-v">100%</span><button class="seg" id="nz-in" aria-label="大きくする">＋</button><button class="seg" id="nz-fit">画面の幅に合わせる</button></div>
-  <div class="scroll nzw" id="nzw"><img id="nzi" src="nenpyo/1.webp" width="3971" height="2807" alt="世紀ごとの国家・王朝 一覧年表 ① 前6世紀〜5世紀" decoding="async"></div>
+  <div class="scroll nzw" id="nzw"><img id="nzi" src="nenpyo/1.webp" width="3971" height="2807" loading="lazy" alt="世紀ごとの国家・王朝 一覧年表 ① 前6世紀〜5世紀" decoding="async"></div>
   <div class="scroll nzt" id="nzt"></div>
   <div class="scroll nzpr" id="nzpr"><p class="nzprh">印刷したい年表を選ぶと、PDF が別の画面で開きます。そこで印刷してください（用紙は A3 横がおすすめ。A4 にすると縮小されます）。</p><ul><li><a href="nenpyo/nenpyo.pdf" target="_blank" rel="noopener"><span>世紀ごとの国家・王朝 一覧年表</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch01-04.pdf" target="_blank" rel="noopener"><span>第1〜4章　文明の成立と古代文明の特質 〜 西アジアと地中海周辺の国家形成</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch05-07.pdf" target="_blank" rel="noopener"><span>第5〜7章　イスラーム教の成立とヨーロッパ世界の形成 〜 ヨーロッパ世界の変容と展開</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch08-10.pdf" target="_blank" rel="noopener"><span>第8〜10章　東アジア世界の展開とモンゴル帝国 〜 アジア諸帝国の繁栄</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch11.pdf" target="_blank" rel="noopener"><span>第11章　近世ヨーロッパ世界の動向</span><small>A3横・4枚</small></a></li><li><a href="nenpyo/print/ch12.pdf" target="_blank" rel="noopener"><span>第12章　産業革命と環大西洋革命</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch13.pdf" target="_blank" rel="noopener"><span>第13章　イギリスの優位と欧米国民国家の形成</span><small>A3横・2枚</small></a></li><li><a href="nenpyo/print/ch14.pdf" target="_blank" rel="noopener"><span>第14章　アジア諸地域の動揺</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch15.pdf" target="_blank" rel="noopener"><span>第15章　帝国主義とアジアの民族運動</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/ch16-17.pdf" target="_blank" rel="noopener"><span>第16〜17章　第一次世界大戦と世界の変容 〜 第二次世界大戦と新しい国際秩序の形成（戦前まで）</span><small>A3横・2枚</small></a></li><li><a href="nenpyo/print/ch18-19.pdf" target="_blank" rel="noopener"><span>第18〜19章　冷戦と第三世界の台頭 〜 冷戦の終結と今日の世界（戦後史）</span><small>A3横・3枚</small></a></li><li><a href="nenpyo/print/zettai.pdf" target="_blank" rel="noopener"><span>絶対王政の変遷一覧（ヨーロッパ各国の盛衰）</span><small>A3横・2枚</small></a></li></ul></div>
   <p class="nzinfo" id="nzinfo" aria-live="polite"></p>
@@ -670,6 +764,39 @@ html:has(.tld[open]){overflow:hidden}
     <p class="gcnote" id="gc-note"></p>
   </div>
 </dialog>
+
+<style>
+:is(.td,.kk) .lead{margin:0 0 18px;color:var(--chalk2);font-size:14.5px;line-height:1.7}
+.td .ctl{margin-bottom:20px}
+.tdcats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.tdcats .seg{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border-radius:12px;padding:8px 14px}
+.tdcats .seg small{flex:none;font-size:12.5px;font-weight:400;opacity:.8}
+.tdcats .all{grid-column:1/-1}
+.tdtip{margin:0;padding:10px 14px;border-left:3px solid var(--yellow);background:var(--chip);border-radius:0 10px 10px 0;font-size:14px;line-height:1.7}
+.tdtip b{display:block;color:var(--yellow);font-size:12.5px}.tdtip small{display:block;margin-top:4px;color:var(--chalk2)}
+.td .card{margin-top:40px;min-height:0}
+.tdprog{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 0 0;font:600 20px/1.2 "Klee One",serif;color:var(--chalk)}
+.tdprog span:last-child{font:14px/1.4 inherit;color:var(--chalk2)}
+.tdq{margin:0 0 22px;font:600 clamp(19px,3.2vw,23px)/1.65 "Klee One",serif}
+.td .opt{font-size:16.5px}
+.tdexp{margin:10px 0 2px;line-height:1.75}
+.tdbk{margin:0 0 14px;font-size:13.5px;color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.tdmiss li{line-height:1.65}.tdmiss .y{display:inline-block;min-width:3.6em}.tdmiss b{display:block;margin-top:2px;color:var(--blue)}
+@media(max-width:520px){.tdcats{grid-template-columns:minmax(0,1fr)}}
+/* 各国史（app-kaku）：国ごとのまとめプリントを、ページの画像と PDF で見せる */
+.nkt{display:inline-block;margin-left:6px;padding:0 8px;border-radius:8px;background:#1f7d74;color:#fff;font-size:12px;font-weight:700;vertical-align:1px}
+.nkans{margin:4px 0 2px;font:600 clamp(24px,4.6vw,32px)/1.35 "Klee One",serif;color:var(--blue)}
+.nk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nk2 .btn{width:100%}
+.kk{margin-top:12px}
+.kklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kklist .seg{display:grid;align-content:start;gap:2px;min-height:64px;padding:10px 16px;border-radius:12px;text-align:left;font-size:17px;font-weight:700}
+.kklist .seg small{font-size:12.5px;font-weight:400;color:var(--chalk2)}
+.kk h2{margin:2px 0 12px;font:600 clamp(24px,4.6vw,32px)/1.3 "Klee One",serif;color:var(--yellow)}
+.kk .act{margin:0 0 8px}.kk a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.kk .hint{margin:0 0 14px;font-size:13.5px;color:var(--chalk2)}
+.kkpg{display:block;margin:0 0 14px;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.kkpg img{display:block;width:100%;height:auto}
+</style>
 <details class="list">
   <summary>ゴロ一覧（<span id="cnt"></span>個）</summary>
   <input class="find" id="find" type="search" placeholder="出来事・年号・ゴロで検索">
@@ -683,6 +810,7 @@ html:has(.tld[open]){overflow:hidden}
 .acct b{color:var(--chalk);font-weight:700}
 .acct button{min-height:44px;padding:4px 14px;border:0;border-radius:22px;background:transparent;color:var(--yellow);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media(hover:hover){.acct button:hover{background:var(--chip)}}
+body:not(.portal) .acct .out{display:none} /* ログアウトはトップ画面だけ */
 .notice{margin:10px 0 14px;padding:10px 16px 12px;border:1.5px solid var(--yellow);border-radius:12px;background:color-mix(in srgb,var(--yellow) 10%,transparent);color:var(--chalk);white-space:pre-wrap;overflow-wrap:anywhere}
 .notice .nlab{display:block;font-size:12px;font-weight:700;color:var(--yellow);white-space:normal}
 .gate #set,.gate #rev,.gate .prog,.gate details.list,.gate .tbtns,.gate .motto,.gate #acct{display:none!important}
@@ -789,7 +917,7 @@ function showAcct(a){
   if(a.me){
     el.innerHTML='';
     const who=document.createElement('span');who.append(document.createElement('b'));who.firstChild.textContent=a.me.name;who.append('さんでログイン中');
-    const out=document.createElement('button');out.type='button';out.textContent='ログアウト';
+    const out=document.createElement('button');out.type='button';out.className='out';out.textContent='ログアウト';
     out.onclick=async()=>{try{await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'x-goro':'1'}})}catch(e){}location.reload()};
     el.append(who);
     el.append(out);
@@ -816,7 +944,7 @@ try{
   if(r.status===401&&API.loginRequired){showGate(API);return}
   if(!r.ok)throw new Error(r.status);
 }catch(e){
-  document.body.classList.remove('pre');
+  document.body.classList.remove('pre','portal');
   document.querySelector('#card').innerHTML='<span class="hole"></span><p class="ask">読み込めませんでした</p><h2 class="big">電波のよいところで、ページを読み込み直してください。</h2>';
   return;
 }
@@ -1863,6 +1991,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.gc){openGc(t.dataset.gc,t.dataset.era);return}
   if(t.classList.contains('etab')){if(pulling)return;gcEra=t.dataset.era;gcShow=null;gcFresh=null;$('#gc-stage').innerHTML='';drawGc();return}
   if(t.dataset.pc){showPc(t.dataset.pc);return}
+  if(t.dataset.app){if(t.dataset.app==='tl')openTl();else goApp(t.dataset.app,true);return}
+  if(t.id==='go-portal'){if(history.state&&history.state.app)history.back();else goApp('portal',true);return}
   const pre=document.body.classList.contains('pre');
   if(t.id==='go-start'){document.body.classList.remove('pre');if(!wide.matches)$('#set').open=false;start(false);requestAnimationFrame(()=>scrollTo({top:0,behavior:smooth()}));return} // 年号暗記カードもクイズも、いちばん上の「世界史 年号ゴロ道場」から問題までが最初の画面に入るようにする
   if(t.dataset.mode){st.mode=t.dataset.mode;if(pre){if(st.mode==='kuni'&&!KU.list)loadKuni();syncCtl();return}start(false);return}
@@ -1890,26 +2020,49 @@ document.addEventListener('click',e=>{
     case 'sreset':st.sel=[];render();break;
     case 'again':scrollTo_='top';start(st.review);break;
     case 'go-rev':case 'go-rev2':scrollTo_='top';start(true);break;
-    case 'open-tl':openTl();break;
     case 'close-gc':gcd.close();break;
     case 'gc-pull':pull();break;
-    case 'go-top':document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
+    case 'go-top':if(curApp==='todai'){tdSet();break}if(curApp==='nankan'){nkSet();break}document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
     case 'close-tl':tld.close();break;
     case 'k-retry':start(st.review);break;
     case 'clr-rev':if(st.mode==='kuni'){KU.wrong.clear();saveKuni();if(st.review)start(false);else syncCtl();break}wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
   }
 });
 const tld=$('#tld');
+/* ポータル（トップ画面）と各アプリの切りかえ。アドレスの #goro・#kuni で覚え、ブラウザの「戻る」でポータルに戻る */
+let curApp='portal';
+const hashApp=()=>{const h=location.hash.slice(1);return ['goro','kuni','todai','kaku','nankan'].includes(h)?h:'portal'};
+function goApp(a,push){
+  const b=document.body.classList;curApp=a;
+  // ログイン中の表示は、トップでは見出しと「研究メニュー」の間（右寄せ）、各アプリでは題字の下に置く
+  if(a==='portal')$('.ptmenu').before($('#acct'));else $('.top').after($('#acct'));
+  b.remove('app-goro','app-kuni','app-todai','app-kaku','app-nankan');b.add('pre');
+  if(a==='portal')b.add('portal');
+  else{
+    b.remove('portal');b.add('app-'+a);$('.apph').textContent={todai:'東大一問一答',kaku:'各国史',nankan:'私大難関用語'}[a]||'国名テスト';
+    if(a==='todai')tdSet();
+    else if(a==='nankan')nkSet();
+    else if(a==='kaku')kkDraw(null);
+    else{
+      $('#set').open=true;
+      if(a==='kuni'){st.mode='kuni';if(!KU.list)loadKuni()}else if(st.mode==='kuni')st.mode='card';
+      syncCtl();
+    }
+  }
+  if(push)try{history.pushState({app:a==='portal'?0:a},'',a==='portal'?location.pathname+location.search:'#'+a)}catch(e){}
+  scrollTo({top:0});
+}
 function openTl(){if(tld.open)return;tld.showModal();nzView(nzVw);try{history.pushState({tl:1},'')}catch(e){}}
-tld.addEventListener('close',()=>{nzPr(false);if(history.state&&history.state.tl)history.back();$('#open-tl').focus({preventScroll:true})});
+tld.addEventListener('close',()=>{nzPr(false);if(history.state&&history.state.tl)history.back();if(curApp==='portal')$('.pt-tl').focus({preventScroll:true})});
 tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
-addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close()});
+addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close();const a=hashApp();if(a!==curApp)goApp(a,false);else if(a==='kaku')kkDraw(history.state&&history.state.kk||null)});
 const gcd=$('#gcd');
 // 人物ガチャは、指定がなければ今回せる時代→カードのある時代の順に選ぶ
 function openGc(id,era){if(gcd.open||!G[id])return;gcCur=id;if(id==='quiz')gcEra=GERAS.includes(era)?era:ERAS.find(eUse)||ERAS.find(e=>eraLeft(e))||ERAS[0];pulling=false;clearTimeout(gcT);$('#gc-stage').innerHTML='';gcShow=null;gcFresh=null;drawGc();gcd.showModal();try{history.pushState({gc:1},'')}catch(e){}}
 gcd.addEventListener('close',()=>{if(history.state&&history.state.gc)history.back();$(G[gcCur].bar).focus({preventScroll:true})});
 gcd.addEventListener('click',e=>{if(e.target===gcd)gcd.close();else if(e.target.closest('.gfx'))gcDone(true)}); // 演出中にタップするととばせる
 document.addEventListener('keydown',e=>{
+  if(curApp==='todai'||curApp==='nankan')return; // 東大一問一答・私大難関用語はべつに受ける
   if(document.querySelector('dialog[open]')||document.body.classList.contains('pre'))return;
   if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||st.done)return;
   if(['year','event','same','kuni'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
@@ -1965,6 +2118,239 @@ function nzPick(el){const b=nzD.pages[nzK].b[+el.dataset.nb],[,,l0,l1,c,n,yr]=b,
   document.querySelectorAll('.nzbar.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
   $('#nzinfo').innerHTML=`<b>${esc(n||'（つづき）')}</b>${yr?'　'+esc(yr):''}<br>${esc(R[ri].n)}・${esc(sub.join('／'))}${c?'':'（外部勢力・植民地支配など）'}`}
 
+/* 東大一問一答（東大第3問対策・用語4択600問）。問題は todai/q.json（Word の【解答・解説】から tools/todai-docx.py で作る）で、開いたときだけ読む。
+   q.json の q は [系統, 番号, 問い, [選択肢4つ], 正解の位置, 解説, 教科書]。選択肢は毎回まぜて出す。
+   まちがえた問題（「系統-番号」）は端末の localStorage（goro-todai-wrong、ログイン中は :ID つき）だけに持ち、
+   ログイン中は解いた数と正解数だけを mode 'todai' で送る（国名テストと同じく id なし） */
+const TKEY='goro-todai-wrong'+(me?':'+me.login:'');
+const TD={d:null,busy:null,err:false,cats:new Set([1,2,3,4,5,6,7,8]),order:'rand',count:10,wrong:new Set(),view:'set',review:false,q:[],i:0,pick:null,opts:[],score:0,missed:[]};
+try{TD.wrong=new Set(JSON.parse(localStorage.getItem(TKEY)||'[]'))}catch(e){}
+const tdSave=()=>{try{localStorage.setItem(TKEY,JSON.stringify([...TD.wrong]))}catch(e){}};
+const tdId=q=>q[0]+'-'+q[1],tdBox=()=>$('#td');
+function tdLoad(){
+  TD.err=false;
+  TD.busy=TD.busy||fetch('todai/q.json',{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(d=>{TD.d=d;const has=new Set(d.q.map(tdId));TD.wrong=new Set([...TD.wrong].filter(x=>has.has(x)))})
+    .catch(()=>{TD.err=true}).then(()=>{TD.busy=null;if(curApp==='todai')tdDraw()});
+}
+function tdSet(){TD.view='set';document.body.classList.add('pre');if(!TD.d&&!TD.busy)tdLoad();tdDraw();scrollTo({top:0})}
+function tdStart(review){
+  if(!TD.d)return;
+  TD.review=review;
+  let p=TD.d.q.filter(q=>review?TD.wrong.has(tdId(q)):TD.cats.has(q[0]));
+  if(TD.order==='rand')p=shuffle(p.slice());
+  TD.q=TD.count&&!review?p.slice(0,TD.count):p;
+  TD.i=0;TD.score=0;TD.missed=[];TD.view=TD.q.length?'q':'set';
+  document.body.classList.toggle('pre',TD.view==='set');
+  tdNew();tdDraw();scrollTo({top:0});
+}
+function tdNew(){TD.pick=null;TD.opts=shuffle([0,1,2,3])}
+const tdCat=n=>TD.d.cats.find(c=>c.n===n)||{t:''};
+function tdAnswer(k){
+  const q=TD.q[TD.i];if(!q||TD.pick!==null)return;
+  const ok=TD.opts[k]===q[4];TD.pick=k;
+  if(ok){TD.score++;TD.wrong.delete(tdId(q))}else{TD.wrong.add(tdId(q));TD.missed.push(q)}
+  tdSave();
+  if(me){aq.push({mode:'todai',ok});clearTimeout(at);at=setTimeout(pushAns,3000)}
+  tdDraw();
+  const fb=$('#td .fb');if(fb)fb.scrollIntoView({block:'nearest',behavior:smooth()});
+  const nx=$('#td-nx');if(nx)nx.focus({preventScroll:true});
+}
+function tdNext(){
+  if(TD.i<TD.q.length-1){TD.i++;tdNew()}else TD.view='res';
+  tdDraw();const c=$('#td .card');if(c&&c.getBoundingClientRect().top<0)$('#td').scrollIntoView({behavior:smooth()});
+}
+function tdDraw(){
+  const box=tdBox();
+  if(!TD.d){
+    box.innerHTML=`<div class="card">${ring}${TD.err?'<p class="ask">問題を読み込めませんでした</p><h2 class="big">電波のよいところで、もう一度ためしてください。</h2><div class="act"><button class="btn" id="td-retry">もう一度読み込む</button></div>':'<p class="ask">東大一問一答</p><h2 class="big">問題を読み込んでいます…</h2>'}</div>`;
+    return;
+  }
+  const D=TD.d,cnt=n=>D.q.filter(q=>q[0]===n).length;
+  if(TD.view==='set'){
+    const all=TD.cats.size===D.cats.length,n=D.q.filter(q=>TD.cats.has(q[0])).length;
+    const one=TD.cats.size===1&&tdCat([...TD.cats][0]);
+    box.innerHTML=`<p class="lead">東大の第3問に出たテーマを8つの系統にわけた、用語の4択${D.q.length}問です。説明文にあう用語を、4つから1つ選びます。</p>`+
+      `<div class="ctl"><h2 class="sethd">▼まずはここで設定</h2>`+
+      `<div class="row"><span class="lab wl">系統（いくつでも選べます）</span><div class="tdcats">`+
+      `<button class="seg all" data-tdc="all" aria-pressed="${all}">全部<small>${D.q.length}問</small></button>`+
+      D.cats.map(c=>`<button class="seg" data-tdc="${c.n}" aria-pressed="${TD.cats.has(c.n)}">${c.n}　${esc(c.t)}<small>${cnt(c.n)}問</small></button>`).join('')+`</div></div>`+
+      (one?`<p class="tdtip"><b>覚え方のポイント</b>${esc(one.tip||'')}<small>第3問に出た年度：${esc(one.y||'')}</small></p>`:'')+
+      `<div class="row"><span class="lab">出題順</span><button class="seg" data-tdo="rand" aria-pressed="${TD.order==='rand'}">ランダム</button><button class="seg" data-tdo="num" aria-pressed="${TD.order==='num'}">番号順</button></div>`+
+      `<div class="row"><span class="lab">問題数</span>${[10,20,0].map(c=>`<button class="seg" data-tdn="${c}" aria-pressed="${TD.count===c}">${c?c+'問':'全部'}</button>`).join('')}</div>`+
+      `<div class="row go"><button class="btn gobtn" id="td-go" ${n?'':'disabled'}>${n?'この設定ではじめる':'系統を1つ以上選んでください'}</button></div></div>`+
+      (TD.wrong.size?`<p class="rev">まだ覚えていない問題 ${TD.wrong.size}問<button id="td-rev">まだ覚えていない問題に挑戦</button><button id="td-clr">消す</button></p>`:'');
+    return;
+  }
+  const n=TD.q.length;
+  if(TD.view==='res'){
+    box.innerHTML=`<div class="card">${ring}<p class="ask">結果</p><h2 class="big yr">${TD.score} / ${n}</h2><p class="ans">正答率 ${Math.round(TD.score/n*100)}%</p>`+
+      `<div class="act res-act"><button class="btn" id="td-again">もう一度</button>${TD.wrong.size?`<button class="btn red" id="td-rev2">まだ覚えていない${TD.wrong.size}問に挑戦</button>`:''}<button class="btn alt" id="td-back">設定に戻る</button></div>`+
+      (TD.missed.length?`<p class="ask" style="margin:22px 0 4px">まちがえた問題</p><ul class="miss tdmiss">${TD.missed.map(q=>`<li><span class="y">${tdId(q)}</span>${esc(q[2])}<b>正解：${esc(q[3][q[4]])}</b></li>`).join('')}</ul>`:'<p class="goro">全問正解。お見事！</p>')+`</div>`;
+    return;
+  }
+  const q=TD.q[TD.i],done=TD.pick!==null,right=done&&TD.opts[TD.pick]===q[4];
+  box.innerHTML=`<div class="tdprog"><span>${TD.i+1} / ${n}問</span><span>正解 ${TD.score}${TD.review?'・まだ覚えていない問題':''}</span></div>`+
+    `<div class="card">${ring}<p class="ask">${q[0]}　${esc(tdCat(q[0]).t)}（${tdId(q)}）</p><h2 class="tdq">${esc(q[2])}</h2>`+
+    `<div class="opts">${TD.opts.map((o,k)=>`<button class="opt ${!done?'':o===q[4]?'ok':k===TD.pick?'ng':'dim'}" data-tda="${k}" ${done?'aria-disabled="true"':''}><span class="n">${k+1}</span><span>${esc(q[3][o])}</span>${done&&o===q[4]?circle():''}</button>`).join('')}</div>`+
+    (!done?'<p class="key">数字キー 1〜4 でも答えられます</p>':`<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p><p class="ans">正解：${esc(q[3][q[4]])}</p>${q[5]?`<p class="tdexp">${esc(q[5])}</p>`:''}${q[6]?`<p class="tdbk">教科書：${esc(q[6])}</p>`:''}<div class="act"><button class="btn" id="td-nx">${TD.i<n-1?'次の問題':'結果を見る'}</button></div></div>`)+`</div>`;
+}
+tdBox().addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(t.dataset.tda!==undefined){tdAnswer(+t.dataset.tda);return}
+  if(t.dataset.tdc){const c=t.dataset.tdc,all=TD.d.cats.map(x=>x.n);
+    if(c==='all')TD.cats=new Set(TD.cats.size===all.length?[]:all);else{const k=+c;TD.cats.has(k)?TD.cats.delete(k):TD.cats.add(k)}
+    tdDraw();return}
+  if(t.dataset.tdo){TD.order=t.dataset.tdo;tdDraw();return}
+  if(t.dataset.tdn!==undefined){TD.count=+t.dataset.tdn;tdDraw();return}
+  switch(t.id){
+    case 'td-go':tdStart(false);break;
+    case 'td-rev':case 'td-rev2':tdStart(true);break;
+    case 'td-again':tdStart(TD.review&&TD.wrong.size>0);break;
+    case 'td-clr':TD.wrong.clear();tdSave();tdDraw();break;
+    case 'td-nx':tdNext();break;
+    case 'td-back':tdSet();break;
+    case 'td-retry':tdLoad();tdDraw();break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(curApp!=='todai'||TD.view!=='q'||document.querySelector('dialog[open]')||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(/^[1-4]$/.test(e.key)&&TD.pick===null){tdAnswer(+e.key-1);e.preventDefault();return}
+  if((e.key===' '||e.key==='Enter')&&TD.pick!==null&&!e.target.closest('button')){tdNext();e.preventDefault()}
+});
+
+/* 各国史：国ごとのまとめプリント。kakkoku/<id>.pdf と、そのページの画像 kakkoku/<id>-<ページ>.webp（幅1406px）を置き、ここに1行足す */
+const KAKU=[
+  {id:'uk',n:'イギリス',t:'イギリス史',pages:2},
+  {id:'fr',n:'フランス',t:'フランス史',pages:2},
+  {id:'de',n:'ドイツ',t:'ドイツ史',pages:2},
+  {id:'at',n:'オーストリア',t:'オーストリア史',pages:1},
+  {id:'it',n:'イタリア',t:'イタリア史',pages:2},
+  {id:'es',n:'スペイン・ポルトガル',t:'スペイン・ポルトガル史',pages:2},
+  {id:'nl',n:'オランダ',t:'オランダ史',pages:1},
+  {id:'pl',n:'ポーランド',t:'ポーランド史',pages:1},
+  {id:'us',n:'アメリカ合衆国',t:'アメリカ合衆国史',pages:2},
+  {id:'latam',n:'ラテンアメリカ',t:'ラテンアメリカ史',pages:2},
+  {id:'cn',n:'中国',t:'中国史',pages:4},
+  {id:'kr',n:'朝鮮・韓国',t:'朝鮮・韓国史',pages:2},
+  {id:'nomad',n:'北方民族',t:'北方民族史',pages:2},
+  {id:'casia',n:'中央アジア',t:'中央アジア史',pages:2},
+  {id:'sea',n:'東南アジア',t:'東南アジア史',pages:2},
+  {id:'in',n:'インド',t:'インド史',pages:2},
+  {id:'ir',n:'イラン',t:'イラン史',pages:2},
+  {id:'tr',n:'トルコ',t:'トルコ史（オスマン帝国）',pages:2},
+  {id:'eg',n:'エジプト',t:'エジプト史',pages:2}
+];
+function kkDraw(id){
+  const k=KAKU.find(x=>x.id===id),box=$('#kk');
+  if(!k){box.innerHTML=`<p class="lead">国や地域ごとの歴史を、古代から現代まで通してまとめたプリントです。見たい国や地域を選んでください。</p><div class="kklist">${KAKU.map(x=>`<button class="seg" data-kk="${x.id}">${esc(x.t.replace(/（.*$/,''))}<small>${(x.t.match(/（.*$/)||[''])[0]?esc(x.t.match(/（.*$/)[0])+'　':''}${x.pages}ページ</small></button>`).join('')}</div>`;return}
+  box.innerHTML=`<button class="tlback" id="kk-back" type="button">‹ 一覧に戻る</button><h2>${esc(k.t)}</h2>`+
+    `<div class="act"><a class="btn" href="kakkoku/${k.id}.pdf" target="_blank" rel="noopener">PDFで開く（拡大・印刷）</a></div><p class="hint">ページをタップすると、大きな画像で開きます。</p>`+
+    Array.from({length:k.pages},(_,i)=>`<a class="kkpg" href="kakkoku/${k.id}-${i+1}.webp" target="_blank" rel="noopener"><img src="kakkoku/${k.id}-${i+1}.webp" width="1406" height="1988" loading="lazy" decoding="async" alt="${esc(k.t)}のまとめプリント ${i+1}ページ"></a>`).join('');
+}
+$('#kk').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.kk){kkDraw(t.dataset.kk);try{history.pushState({app:'kaku',kk:t.dataset.kk},'','#kaku')}catch(e){}scrollTo({top:0});return}
+  if(t.id==='kk-back'){if(history.state&&history.state.kk)history.back();else kkDraw(null);scrollTo({top:0})}
+});
+
+/* 私大難関用語（早慶の難関用語551問、『詳説世界史』の章順）。問題は nankan/q.json（先生の PDF から tools/nankan-pdf.py で作る）で、開いたときだけ読む。
+   q.json の q は [番号, 章の位置, 節, 早慶, 説明, 用語]。説明の (27) は27番の用語に置きかえて出す。
+   答えは自分で考えてから「答えを見る」で確かめ、覚えたかどうかを自分で決める。
+   まちがえた問題（番号）は端末の localStorage（goro-nankan-wrong、ログイン中は :ID つき）に持ち、ログイン中は mode 'nankan' で数だけ送る */
+const NKEY='goro-nankan-wrong'+(me?':'+me.login:'');
+const NK={d:null,busy:null,err:false,chs:null,order:'rand',count:10,wrong:new Set(),view:'set',review:false,q:[],i:0,show:false,score:0,missed:[]};
+try{NK.wrong=new Set(JSON.parse(localStorage.getItem(NKEY)||'[]'))}catch(e){}
+const nkSave=()=>{try{localStorage.setItem(NKEY,JSON.stringify([...NK.wrong]))}catch(e){}};
+const nkCh=i=>NK.d.ch[i].replace(/（.*）$/,'');
+function nkLoad(){
+  NK.err=false;
+  NK.busy=NK.busy||fetch('nankan/q.json',{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(d=>{NK.d=d;NK.by=new Map(d.q.map(q=>[q[0],q]));if(!NK.chs)NK.chs=new Set(d.ch.map((_,i)=>i));NK.wrong=new Set([...NK.wrong].filter(n=>NK.by.has(n)))})
+    .catch(()=>{NK.err=true}).then(()=>{NK.busy=null;if(curApp==='nankan')nkDraw()});
+}
+function nkSet(){NK.view='set';document.body.classList.add('pre');if(!NK.d&&!NK.busy)nkLoad();nkDraw();scrollTo({top:0})}
+function nkStart(review){
+  if(!NK.d)return;
+  NK.review=review;
+  let p=NK.d.q.filter(q=>review?NK.wrong.has(q[0]):NK.chs.has(q[1]));
+  if(NK.order==='rand')p=shuffle(p.slice());
+  NK.q=NK.count&&!review?p.slice(0,NK.count):p;
+  NK.i=0;NK.score=0;NK.missed=[];NK.view=NK.q.length?'q':'set';
+  document.body.classList.toggle('pre',NK.view==='set');
+  nkNew();nkDraw();scrollTo({top:0});
+}
+function nkNew(){NK.show=false}
+const nkDesc=s=>esc(s).replace(/\((\d+)\)/g,(m,n)=>{const r=NK.by.get(+n);return r?'「'+esc(r[5])+'」':m});
+function nkJudge(ok){
+  const q=NK.q[NK.i];if(!q)return;
+  if(ok){NK.score++;NK.wrong.delete(q[0])}else{NK.wrong.add(q[0]);NK.missed.push(q)}
+  nkSave();
+  if(me){aq.push({mode:'nankan',ok});clearTimeout(at);at=setTimeout(pushAns,3000)}
+}
+function nkReveal(){if(NK.show)return;NK.show=true;nkDraw();const fb=$('#nk .fb');if(fb)fb.scrollIntoView({block:'nearest',behavior:smooth()});const b=$('#nk-got');if(b)b.focus({preventScroll:true})}
+function nkNext(){
+  if(NK.i<NK.q.length-1){NK.i++;nkNew()}else NK.view='res';
+  nkDraw();const c=$('#nk .card');if(c&&c.getBoundingClientRect().top<0)$('#nk').scrollIntoView({behavior:smooth()});
+}
+function nkDraw(){
+  const box=$('#nk');
+  if(!NK.d){
+    box.innerHTML=`<div class="card">${ring}${NK.err?'<p class="ask">問題を読み込めませんでした</p><h2 class="big">電波のよいところで、もう一度ためしてください。</h2><div class="act"><button class="btn" id="nk-retry">もう一度読み込む</button></div>':'<p class="ask">私大難関用語</p><h2 class="big">問題を読み込んでいます…</h2>'}</div>`;
+    return;
+  }
+  const D=NK.d,seg=(k,v,cur,l)=>`<button class="seg" data-${k}="${v}" aria-pressed="${cur===v}">${l}</button>`;
+  if(NK.view==='set'){
+    const all=NK.chs.size===D.ch.length,n=D.q.filter(q=>NK.chs.has(q[1])).length;
+    box.innerHTML=`<p class="lead">早稲田・慶應などの難関私大で問われる、教科書よりひとつ細かい用語${D.q.length}問です。『詳説世界史』の章の順に並んでいます。説明を読んで、あてはまる用語を答えます。</p>`+
+      `<div class="ctl"><h2 class="sethd">▼まずはここで設定</h2>`+
+      `<div class="row"><span class="lab wl">章（いくつでも選べます）</span><div class="tdcats">`+
+      `<button class="seg all" data-nkc="all" aria-pressed="${all}">全部<small>${D.q.length}問</small></button>`+
+      D.ch.map((c,i)=>`<button class="seg" data-nkc="${i}" aria-pressed="${NK.chs.has(i)}">${esc(nkCh(i))}<small>${D.q.filter(q=>q[1]===i).length}問</small></button>`).join('')+`</div></div>`+
+      `<div class="row"><span class="lab">出題順</span>${seg('nko','rand',NK.order,'ランダム')}${seg('nko','num',NK.order,'番号順')}</div>`+
+      `<div class="row"><span class="lab">問題数</span>${[10,20,0].map(c=>`<button class="seg" data-nkn="${c}" aria-pressed="${NK.count===c}">${c?c+'問':'全部'}</button>`).join('')}</div>`+
+      `<div class="row go"><button class="btn gobtn" id="nk-go" ${n?'':'disabled'}>${n?'この設定ではじめる':'章を1つ以上選んでください'}</button></div></div>`+
+      (NK.wrong.size?`<p class="rev">まだ覚えていない問題 ${NK.wrong.size}問<button id="nk-rev">まだ覚えていない問題に挑戦</button><button id="nk-clr">消す</button></p>`:'');
+    return;
+  }
+  const n=NK.q.length;
+  if(NK.view==='res'){
+    box.innerHTML=`<div class="card">${ring}<p class="ask">結果</p><h2 class="big yr">${NK.score} / ${n}</h2><p class="ans">覚えた ${Math.round(NK.score/n*100)}%</p>`+
+      `<div class="act res-act"><button class="btn" id="nk-again">もう一度</button>${NK.wrong.size?`<button class="btn red" id="nk-rev2">まだ覚えていない${NK.wrong.size}問に挑戦</button>`:''}<button class="btn alt" id="nk-back">設定に戻る</button></div>`+
+      (NK.missed.length?`<p class="ask" style="margin:22px 0 4px">まだ覚えていない問題</p><ul class="miss tdmiss">${NK.missed.map(q=>`<li><span class="y">${q[0]}</span>${nkDesc(q[4])}<b>${esc(q[5])}</b></li>`).join('')}</ul>`:'<p class="goro">全部覚えた。お見事！</p>')+`</div>`;
+    return;
+  }
+  const q=NK.q[NK.i],tag=q[3]?`<span class="nkt">${q[3]}</span>`:'';
+  let h=`<div class="tdprog"><span>${NK.i+1} / ${n}問</span><span>覚えた ${NK.score}${NK.review?'・まだ覚えていない問題':''}</span></div>`+
+    `<div class="card">${ring}<p class="ask">${esc(nkCh(q[1]))}（${q[0]}）${tag}</p><h2 class="tdq">${nkDesc(q[4])}</h2>`;
+  h+=!NK.show?`<div class="act"><button class="btn" id="nk-show">答えを見る</button></div><p class="key">頭の中で答えてから、「答えを見る」を押します（スペースキーでも）</p>`:
+      `<div class="fb"><p class="ask" style="margin:0">答え</p><p class="nkans">${esc(q[5])}</p>${q[2]?`<p class="tdbk">教科書：${esc(nkCh(q[1]))}「${esc(q[2])}」</p>`:''}<div class="nk2"><button class="btn" id="nk-got">覚えた</button><button class="btn red" id="nk-still">まだ覚えていない</button></div></div>`;
+  box.innerHTML=h+`</div>`;
+}
+$('#nk').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(t.dataset.nkc){const c=t.dataset.nkc,all=NK.d.ch.map((_,i)=>i);
+    if(c==='all')NK.chs=new Set(NK.chs.size===all.length?[]:all);else{const k=+c;NK.chs.has(k)?NK.chs.delete(k):NK.chs.add(k)}
+    nkDraw();return}
+  if(t.dataset.nko){NK.order=t.dataset.nko;nkDraw();return}
+  if(t.dataset.nkn!==undefined){NK.count=+t.dataset.nkn;nkDraw();return}
+  switch(t.id){
+    case 'nk-go':nkStart(false);break;
+    case 'nk-rev':case 'nk-rev2':nkStart(true);break;
+    case 'nk-again':nkStart(NK.review&&NK.wrong.size>0);break;
+    case 'nk-clr':NK.wrong.clear();nkSave();nkDraw();break;
+    case 'nk-show':nkReveal();break;
+    case 'nk-got':nkJudge(true);nkNext();break;
+    case 'nk-still':nkJudge(false);nkNext();break;
+    case 'nk-back':nkSet();break;
+    case 'nk-retry':nkLoad();nkDraw();break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(curApp!=='nankan'||NK.view!=='q'||document.querySelector('dialog[open]')||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if((e.key===' '||e.key==='Enter')&&!NK.show&&!e.target.closest('button')){nkReveal();e.preventDefault()}
+});
+
 const tb=$('#tb');
 function list(){
   const q=$('#find').value.trim();
@@ -1975,6 +2361,7 @@ $('#find').addEventListener('input',list);
 $('#cnt').textContent=DATA.length;
 list();
 showAcct(API);
+goApp(hashApp(),false);
 start(false);
 })();
 </script>

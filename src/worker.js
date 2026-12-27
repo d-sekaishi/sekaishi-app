@@ -176,7 +176,7 @@ async function studentApi(req, env, path) {
     const byGoro = new Map(), byMode = new Map();
     let n = 0, ok = 0;
     for (const x of items) {
-      const kuni = x.mode === 'kuni'; // 国名テストはゴロではないので id がなく、モードごとの合計だけに足す
+      const kuni = x.mode === 'kuni' || x.mode === 'todai' || x.mode === 'nankan'; // 国名テスト・東大一問一答・私大難関用語はゴロではないので id がなく、モードごとの合計だけに足す
       if ((!kuni && !Number.isInteger(x.id)) || typeof x.mode !== 'string' || !x.mode || x.mode.length > 10) continue;
       const o = x.ok ? 1 : 0;
       n++; ok += o;
