@@ -59,7 +59,7 @@ body.portal:not(.gate)::before{content:"";position:fixed;inset:0;pointer-events:
 .pti{position:absolute;right:clamp(8px,2vw,14px);top:clamp(8px,2vw,12px);width:clamp(30px,8vw,52px);height:auto}
 @media(max-width:520px){.ptt{padding-right:0}.pti{top:auto;bottom:10px}} /* スマホは絵を右下に置き、名前を1行に */
 @media(max-width:360px){.ptgo{grid-template-columns:1fr}.ptb{min-height:0}.ptg{margin-top:4px}} /* 小さいスマホは1列 */
-.pt-tl{--pc:#3fb3e6}.pt-kuni{--pc:#7c7cf0}.pt-todai{--pc:#f0a030;cursor:default}.pt-kaku{--pc:#ef6fae;cursor:default}.pt-shidai{--pc:#3fd0bd;cursor:default}
+.pt-tl{--pc:#3fb3e6}.pt-kuni{--pc:#7c7cf0}.pt-todai{--pc:#f0a030}.pt-kaku{--pc:#ef6fae;cursor:default}.pt-shidai{--pc:#3fd0bd;cursor:default}
 .ptsoon{position:absolute;right:12px;top:-11px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--pc);background:#0b1a33;font-size:11.5px;font-weight:700;line-height:1.5;color:#ffd99a}
 @media(hover:hover){.ptb:not([aria-disabled]):hover{transform:translateY(-2px);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}}
 .ptb:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -68,11 +68,16 @@ body.portal:not(.gate) .acct{color:#b9c6da;margin:-12px 0 6px}
 .toportal{display:inline-flex;align-items:center;min-height:40px;margin:-10px 0 6px;padding:4px 12px 4px 4px;border:0;background:transparent;color:var(--chalk2);font:600 14px/1.2 inherit;cursor:pointer}
 @media(hover:hover){.toportal:hover{color:var(--yellow)}}
 .apph{display:none}
-body.app-kuni .ttl{display:none}
-body.app-kuni .apph{display:block;font:700 clamp(30px,6vw,44px)/1.2 "Klee One",serif;color:var(--yellow)}
+body:is(.app-kuni,.app-todai) .ttl{display:none}
+body:is(.app-kuni,.app-todai) .apph{display:block;font:700 clamp(30px,6vw,44px)/1.2 "Klee One",serif;color:var(--yellow)}
 body.app-kuni :is(.gk-card,.gk-quiz,#m-kuni,.wl,details.list,.note){display:none!important}
 body.app-goro .gk-kuni{display:none!important}
-body:is(.app-goro,.app-kuni) .motto{display:none!important} /* 名言はトップ（ポータル）だけ */
+/* 東大一問一答（app-todai）：ゴロ道場の設定・カードは使わず、#td だけを出す */
+#td{display:none}
+body.app-todai .apph{font-size:clamp(22px,6.6vw,44px);white-space:nowrap}@media(max-width:360px){body.app-todai .logo{display:none}}
+body.app-todai:not(.gate) #td{display:block}
+body.app-todai:not(.gate) :is(#set,#rev,.prog,#card,details.list,.note){display:none!important}
+body:is(.app-goro,.app-kuni,.app-todai) .motto{display:none!important} /* 名言はトップ（ポータル）だけ */
 .gate .toportal{display:none!important}
 h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance;color:var(--yellow)}
 h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
@@ -254,7 +259,7 @@ body:not(.pre) .motto{display:none}
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 9h26v30H11z" fill="#f3e2b4" stroke="#8a5a1c" stroke-width="2"/><rect x="7" y="6" width="34" height="6" rx="3" fill="#c98a35" stroke="#8a5a1c" stroke-width="2"/><rect x="7" y="36" width="34" height="6" rx="3" fill="#c98a35" stroke="#8a5a1c" stroke-width="2"/><path d="M16 18h16M16 23h10M16 28h14" stroke="#8a5a1c" stroke-width="2" stroke-linecap="round"/><path d="M30 24c3 2 3 6 0 8" fill="none" stroke="#2f7fd6" stroke-width="2"/></svg></button>
     <button class="ptb pt-kuni" data-app="kuni"><span class="ptn">03</span><span class="ptt">国名テスト</span><span class="pts">（白地図・位置クイズ）</span><span class="ptd">位置と変遷をマスター！</span><span class="ptg">地理・空間</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="26" r="16" fill="#3d8fe0"/><path d="M12 16c4 1 6 4 5 7s3 5 1 8-5 2-7 0M24 12c3 3 8 2 9 6s-3 5 0 9 4 4 2 7M22 34c2-2 5-1 6 1" fill="#56c06b" stroke="#2b8a46" stroke-width="1.2"/><path d="M36 4a7 7 0 0 1 7 7c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 7-7z" fill="#a98cff" stroke="#5b3fc4" stroke-width="1.5"/><circle cx="36" cy="11" r="2.5" fill="#fff"/></svg></button>
-    <button class="ptb pt-todai" type="button" aria-disabled="true"><span class="ptn">04</span><span class="ptt">東大一問一答</span><span class="pts">（第三問用）</span><span class="ptd">出題系統から学ぶ東大テーマ史</span><span class="ptg">実戦</span><span class="ptsoon">準備中</span>
+    <button class="ptb pt-todai" type="button" data-app="todai"><span class="ptn">04</span><span class="ptt">東大一問一答</span><span class="pts">（第三問用）</span><span class="ptd">出題系統から学ぶ東大テーマ史</span><span class="ptg">実戦</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3c3 4 4 6 0 9-4-3-3-5 0-9z" fill="#ffd15a"/><path d="M20 14h8v6h-8zM16 20h16v24H16zM8 30h8v14H8zM32 30h8v14h-8z" fill="#7a4a2a" stroke="#ffcf6a" stroke-width="1.5"/><path d="M22 26h4v5h-4zM11 35h2v4h-2zM35 35h2v4h-2zM21 44v-7a3 3 0 0 1 6 0v7" fill="#ffd77a"/></svg></button>
     <button class="ptb pt-kaku" type="button" aria-disabled="true"><span class="ptn">05</span><span class="ptt">各国史</span><span class="pts">（国ごとの通史）</span><span class="ptd">1つの国の歴史を古代から現代まで通して整理</span><span class="ptg">通史・地域</span><span class="ptsoon">準備中</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4v40" stroke="#c9d3e6" stroke-width="3" stroke-linecap="round"/><path d="M12 7h26l-5 7 5 7H12z" fill="#ef6fae" stroke="#9c2e66" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 24h20l-4 5 4 5H12z" fill="#ffd15a" stroke="#a7781a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="4" r="2.5" fill="#ffd15a"/></svg></button>
@@ -266,6 +271,7 @@ body:not(.pre) .motto{display:none}
 <div class="top"><div class="brand"><h1><img class="ttl" src="title.webp" width="960" height="172" loading="lazy" alt="世界史 年号ゴロ道場"><span class="apph">国名テスト</span></h1><img class="logo" src="logo.webp" width="96" height="96" loading="lazy" alt="だいすけ"></div><div class="tbtns"><button class="tlbtn" id="go-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>設定に戻る</button></div></div>
 <p class="acct" id="acct" hidden></p>
 <div class="notice" id="notice" role="note" hidden><span class="nlab">お知らせ</span><span id="notice-t"></span></div>
+<section class="td" id="td" aria-label="東大一問一答" aria-live="polite"></section>
 <img class="motto" src="motto.webp" width="721" height="314" alt="努力は必ず報われる。もし、報われない努力があるのなら、それは未だ努力とは呼べない。">
 <details class="set" id="set">
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
@@ -752,6 +758,26 @@ html:has(.tld[open]){overflow:hidden}
     <p class="gcnote" id="gc-note"></p>
   </div>
 </dialog>
+
+<style>
+.td .lead{margin:0 0 18px;color:var(--chalk2);font-size:14.5px;line-height:1.7}
+.td .ctl{margin-bottom:20px}
+.tdcats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.tdcats .seg{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border-radius:12px;padding:8px 14px}
+.tdcats .seg small{flex:none;font-size:12.5px;font-weight:400;opacity:.8}
+.tdcats .all{grid-column:1/-1}
+.tdtip{margin:0;padding:10px 14px;border-left:3px solid var(--yellow);background:var(--chip);border-radius:0 10px 10px 0;font-size:14px;line-height:1.7}
+.tdtip b{display:block;color:var(--yellow);font-size:12.5px}.tdtip small{display:block;margin-top:4px;color:var(--chalk2)}
+.td .card{margin-top:40px;min-height:0}
+.tdprog{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 0 0;font:600 20px/1.2 "Klee One",serif;color:var(--chalk)}
+.tdprog span:last-child{font:14px/1.4 inherit;color:var(--chalk2)}
+.tdq{margin:0 0 22px;font:600 clamp(19px,3.2vw,23px)/1.65 "Klee One",serif}
+.td .opt{font-size:16.5px}
+.tdexp{margin:10px 0 2px;line-height:1.75}
+.tdbk{margin:0 0 14px;font-size:13.5px;color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.tdmiss li{line-height:1.65}.tdmiss .y{display:inline-block;min-width:3.6em}.tdmiss b{display:block;margin-top:2px;color:var(--blue)}
+@media(max-width:520px){.tdcats{grid-template-columns:minmax(0,1fr)}}
+</style>
 <details class="list">
   <summary>ゴロ一覧（<span id="cnt"></span>個）</summary>
   <input class="find" id="find" type="search" placeholder="出来事・年号・ゴロで検索">
@@ -1962,7 +1988,7 @@ document.addEventListener('click',e=>{
     case 'go-rev':case 'go-rev2':scrollTo_='top';start(true);break;
     case 'close-gc':gcd.close();break;
     case 'gc-pull':pull();break;
-    case 'go-top':document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
+    case 'go-top':if(curApp==='todai'){tdSet();break}document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
     case 'close-tl':tld.close();break;
     case 'k-retry':start(st.review);break;
     case 'clr-rev':if(st.mode==='kuni'){KU.wrong.clear();saveKuni();if(st.review)start(false);else syncCtl();break}wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
@@ -1971,17 +1997,21 @@ document.addEventListener('click',e=>{
 const tld=$('#tld');
 /* ポータル（トップ画面）と各アプリの切りかえ。アドレスの #goro・#kuni で覚え、ブラウザの「戻る」でポータルに戻る */
 let curApp='portal';
-const hashApp=()=>{const h=location.hash.slice(1);return h==='goro'||h==='kuni'?h:'portal'};
+const hashApp=()=>{const h=location.hash.slice(1);return h==='goro'||h==='kuni'||h==='todai'?h:'portal'};
 function goApp(a,push){
   const b=document.body.classList;curApp=a;
   // ログイン中の表示は、トップでは見出しと「研究メニュー」の間（右寄せ）、各アプリでは題字の下に置く
   if(a==='portal')$('.ptmenu').before($('#acct'));else $('.top').after($('#acct'));
-  b.remove('app-goro','app-kuni');b.add('pre');
+  b.remove('app-goro','app-kuni','app-todai');b.add('pre');
   if(a==='portal')b.add('portal');
   else{
-    b.remove('portal');b.add('app-'+a);$('#set').open=true;
-    if(a==='kuni'){st.mode='kuni';if(!KU.list)loadKuni()}else if(st.mode==='kuni')st.mode='card';
-    syncCtl();
+    b.remove('portal');b.add('app-'+a);$('.apph').textContent=a==='todai'?'東大一問一答':'国名テスト';
+    if(a==='todai')tdSet();
+    else{
+      $('#set').open=true;
+      if(a==='kuni'){st.mode='kuni';if(!KU.list)loadKuni()}else if(st.mode==='kuni')st.mode='card';
+      syncCtl();
+    }
   }
   if(push)try{history.pushState({app:a==='portal'?0:a},'',a==='portal'?location.pathname+location.search:'#'+a)}catch(e){}
   scrollTo({top:0});
@@ -1996,6 +2026,7 @@ function openGc(id,era){if(gcd.open||!G[id])return;gcCur=id;if(id==='quiz')gcEra
 gcd.addEventListener('close',()=>{if(history.state&&history.state.gc)history.back();$(G[gcCur].bar).focus({preventScroll:true})});
 gcd.addEventListener('click',e=>{if(e.target===gcd)gcd.close();else if(e.target.closest('.gfx'))gcDone(true)}); // 演出中にタップするととばせる
 document.addEventListener('keydown',e=>{
+  if(curApp==='todai')return; // 東大一問一答はべつに受ける（tdKey）
   if(document.querySelector('dialog[open]')||document.body.classList.contains('pre'))return;
   if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||st.done)return;
   if(['year','event','same','kuni'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
@@ -2050,6 +2081,107 @@ function nzPick(el){const b=nzD.pages[nzK].b[+el.dataset.nb],[,,l0,l1,c,n,yr]=b,
   let k=0,ri=0,sub=[];R.forEach((r,i)=>{r.s.forEach((x,j)=>{if(k>=l0&&k<l1){ri=i;sub.push(x)}k++})});
   document.querySelectorAll('.nzbar.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
   $('#nzinfo').innerHTML=`<b>${esc(n||'（つづき）')}</b>${yr?'　'+esc(yr):''}<br>${esc(R[ri].n)}・${esc(sub.join('／'))}${c?'':'（外部勢力・植民地支配など）'}`}
+
+/* 東大一問一答（東大第3問対策・用語4択600問）。問題は todai/q.json（Word の【解答・解説】から tools/todai-docx.py で作る）で、開いたときだけ読む。
+   q.json の q は [系統, 番号, 問い, [選択肢4つ], 正解の位置, 解説, 教科書]。選択肢は毎回まぜて出す。
+   まちがえた問題（「系統-番号」）は端末の localStorage（goro-todai-wrong、ログイン中は :ID つき）だけに持ち、
+   ログイン中は解いた数と正解数だけを mode 'todai' で送る（国名テストと同じく id なし） */
+const TKEY='goro-todai-wrong'+(me?':'+me.login:'');
+const TD={d:null,busy:null,err:false,cats:new Set([1,2,3,4,5,6,7,8]),order:'rand',count:10,wrong:new Set(),view:'set',review:false,q:[],i:0,pick:null,opts:[],score:0,missed:[]};
+try{TD.wrong=new Set(JSON.parse(localStorage.getItem(TKEY)||'[]'))}catch(e){}
+const tdSave=()=>{try{localStorage.setItem(TKEY,JSON.stringify([...TD.wrong]))}catch(e){}};
+const tdId=q=>q[0]+'-'+q[1],tdBox=()=>$('#td');
+function tdLoad(){
+  TD.err=false;
+  TD.busy=TD.busy||fetch('todai/q.json',{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(d=>{TD.d=d;const has=new Set(d.q.map(tdId));TD.wrong=new Set([...TD.wrong].filter(x=>has.has(x)))})
+    .catch(()=>{TD.err=true}).then(()=>{TD.busy=null;if(curApp==='todai')tdDraw()});
+}
+function tdSet(){TD.view='set';document.body.classList.add('pre');if(!TD.d&&!TD.busy)tdLoad();tdDraw();scrollTo({top:0})}
+function tdStart(review){
+  if(!TD.d)return;
+  TD.review=review;
+  let p=TD.d.q.filter(q=>review?TD.wrong.has(tdId(q)):TD.cats.has(q[0]));
+  if(TD.order==='rand')p=shuffle(p.slice());
+  TD.q=TD.count&&!review?p.slice(0,TD.count):p;
+  TD.i=0;TD.score=0;TD.missed=[];TD.view=TD.q.length?'q':'set';
+  document.body.classList.toggle('pre',TD.view==='set');
+  tdNew();tdDraw();scrollTo({top:0});
+}
+function tdNew(){TD.pick=null;TD.opts=shuffle([0,1,2,3])}
+const tdCat=n=>TD.d.cats.find(c=>c.n===n)||{t:''};
+function tdAnswer(k){
+  const q=TD.q[TD.i];if(!q||TD.pick!==null)return;
+  const ok=TD.opts[k]===q[4];TD.pick=k;
+  if(ok){TD.score++;TD.wrong.delete(tdId(q))}else{TD.wrong.add(tdId(q));TD.missed.push(q)}
+  tdSave();
+  if(me){aq.push({mode:'todai',ok});clearTimeout(at);at=setTimeout(pushAns,3000)}
+  tdDraw();
+  const fb=$('#td .fb');if(fb)fb.scrollIntoView({block:'nearest',behavior:smooth()});
+  const nx=$('#td-nx');if(nx)nx.focus({preventScroll:true});
+}
+function tdNext(){
+  if(TD.i<TD.q.length-1){TD.i++;tdNew()}else TD.view='res';
+  tdDraw();const c=$('#td .card');if(c&&c.getBoundingClientRect().top<0)$('#td').scrollIntoView({behavior:smooth()});
+}
+function tdDraw(){
+  const box=tdBox();
+  if(!TD.d){
+    box.innerHTML=`<div class="card">${ring}${TD.err?'<p class="ask">問題を読み込めませんでした</p><h2 class="big">電波のよいところで、もう一度ためしてください。</h2><div class="act"><button class="btn" id="td-retry">もう一度読み込む</button></div>':'<p class="ask">東大一問一答</p><h2 class="big">問題を読み込んでいます…</h2>'}</div>`;
+    return;
+  }
+  const D=TD.d,cnt=n=>D.q.filter(q=>q[0]===n).length;
+  if(TD.view==='set'){
+    const all=TD.cats.size===D.cats.length,n=D.q.filter(q=>TD.cats.has(q[0])).length;
+    const one=TD.cats.size===1&&tdCat([...TD.cats][0]);
+    box.innerHTML=`<p class="lead">東大の第3問に出たテーマを8つの系統にわけた、用語の4択${D.q.length}問です。説明文にあう用語を、4つから1つ選びます。</p>`+
+      `<div class="ctl"><h2 class="sethd">▼まずはここで設定</h2>`+
+      `<div class="row"><span class="lab wl">系統（いくつでも選べます）</span><div class="tdcats">`+
+      `<button class="seg all" data-tdc="all" aria-pressed="${all}">全部<small>${D.q.length}問</small></button>`+
+      D.cats.map(c=>`<button class="seg" data-tdc="${c.n}" aria-pressed="${TD.cats.has(c.n)}">${c.n}　${esc(c.t)}<small>${cnt(c.n)}問</small></button>`).join('')+`</div></div>`+
+      (one?`<p class="tdtip"><b>覚え方のポイント</b>${esc(one.tip||'')}<small>第3問に出た年度：${esc(one.y||'')}</small></p>`:'')+
+      `<div class="row"><span class="lab">出題順</span><button class="seg" data-tdo="rand" aria-pressed="${TD.order==='rand'}">ランダム</button><button class="seg" data-tdo="num" aria-pressed="${TD.order==='num'}">番号順</button></div>`+
+      `<div class="row"><span class="lab">問題数</span>${[10,20,0].map(c=>`<button class="seg" data-tdn="${c}" aria-pressed="${TD.count===c}">${c?c+'問':'全部'}</button>`).join('')}</div>`+
+      `<div class="row go"><button class="btn gobtn" id="td-go" ${n?'':'disabled'}>${n?'この設定ではじめる':'系統を1つ以上選んでください'}</button></div></div>`+
+      (TD.wrong.size?`<p class="rev">まだ覚えていない問題 ${TD.wrong.size}問<button id="td-rev">まだ覚えていない問題に挑戦</button><button id="td-clr">消す</button></p>`:'');
+    return;
+  }
+  const n=TD.q.length;
+  if(TD.view==='res'){
+    box.innerHTML=`<div class="card">${ring}<p class="ask">結果</p><h2 class="big yr">${TD.score} / ${n}</h2><p class="ans">正答率 ${Math.round(TD.score/n*100)}%</p>`+
+      `<div class="act res-act"><button class="btn" id="td-again">もう一度</button>${TD.wrong.size?`<button class="btn red" id="td-rev2">まだ覚えていない${TD.wrong.size}問に挑戦</button>`:''}<button class="btn alt" id="td-back">設定に戻る</button></div>`+
+      (TD.missed.length?`<p class="ask" style="margin:22px 0 4px">まちがえた問題</p><ul class="miss tdmiss">${TD.missed.map(q=>`<li><span class="y">${tdId(q)}</span>${esc(q[2])}<b>正解：${esc(q[3][q[4]])}</b></li>`).join('')}</ul>`:'<p class="goro">全問正解。お見事！</p>')+`</div>`;
+    return;
+  }
+  const q=TD.q[TD.i],done=TD.pick!==null,right=done&&TD.opts[TD.pick]===q[4];
+  box.innerHTML=`<div class="tdprog"><span>${TD.i+1} / ${n}問</span><span>正解 ${TD.score}${TD.review?'・まだ覚えていない問題':''}</span></div>`+
+    `<div class="card">${ring}<p class="ask">${q[0]}　${esc(tdCat(q[0]).t)}（${tdId(q)}）</p><h2 class="tdq">${esc(q[2])}</h2>`+
+    `<div class="opts">${TD.opts.map((o,k)=>`<button class="opt ${!done?'':o===q[4]?'ok':k===TD.pick?'ng':'dim'}" data-tda="${k}" ${done?'aria-disabled="true"':''}><span class="n">${k+1}</span><span>${esc(q[3][o])}</span>${done&&o===q[4]?circle():''}</button>`).join('')}</div>`+
+    (!done?'<p class="key">数字キー 1〜4 でも答えられます</p>':`<div class="fb"><p class="verdict ${right?'ok':'ng'}">${right?'正解！':'ざんねん'}</p><p class="ans">正解：${esc(q[3][q[4]])}</p>${q[5]?`<p class="tdexp">${esc(q[5])}</p>`:''}${q[6]?`<p class="tdbk">教科書：${esc(q[6])}</p>`:''}<div class="act"><button class="btn" id="td-nx">${TD.i<n-1?'次の問題':'結果を見る'}</button></div></div>`)+`</div>`;
+}
+tdBox().addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(t.dataset.tda!==undefined){tdAnswer(+t.dataset.tda);return}
+  if(t.dataset.tdc){const c=t.dataset.tdc,all=TD.d.cats.map(x=>x.n);
+    if(c==='all')TD.cats=new Set(TD.cats.size===all.length?[]:all);else{const k=+c;TD.cats.has(k)?TD.cats.delete(k):TD.cats.add(k)}
+    tdDraw();return}
+  if(t.dataset.tdo){TD.order=t.dataset.tdo;tdDraw();return}
+  if(t.dataset.tdn!==undefined){TD.count=+t.dataset.tdn;tdDraw();return}
+  switch(t.id){
+    case 'td-go':tdStart(false);break;
+    case 'td-rev':case 'td-rev2':tdStart(true);break;
+    case 'td-again':tdStart(TD.review&&TD.wrong.size>0);break;
+    case 'td-clr':TD.wrong.clear();tdSave();tdDraw();break;
+    case 'td-nx':tdNext();break;
+    case 'td-back':tdSet();break;
+    case 'td-retry':tdLoad();tdDraw();break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(curApp!=='todai'||TD.view!=='q'||document.querySelector('dialog[open]')||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(/^[1-4]$/.test(e.key)&&TD.pick===null){tdAnswer(+e.key-1);e.preventDefault();return}
+  if((e.key===' '||e.key==='Enter')&&TD.pick!==null&&!e.target.closest('button')){tdNext();e.preventDefault()}
+});
 
 const tb=$('#tb');
 function list(){
