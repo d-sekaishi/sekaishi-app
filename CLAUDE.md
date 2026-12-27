@@ -21,6 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `src/auth.js`：生徒のパスワード（PBKDF2）とセッション（HttpOnly クッキー、トークンは SHA-256 で保存）、管理者の認証。`ACCESS_TEAM_DOMAIN`・`ACCESS_AUD` があれば Cloudflare Access の JWT を検証し（静的アセットつき Worker では `ctx.access` が渡らないので自分で検証）、なければシークレット `ADMIN_PASSWORD`（10文字以上）でのログイン（`/admin/login`、`admin_sessions` 表、Path=/admin のクッキー）。どちらもなければ誰も入れない。
 - `public/index.html`：生徒用アプリ。起動時に `/api/data` からゴロ・年表・お知らせ・ログイン状態を読む（ログイン必須で未ログインなら 401 → ログイン画面）。データ以外のロジックは1つの `(async()=>{ … })()` の中。
 - `public/admin/qr.js`・`public/admin/xlsx.js`：QR コード（SVG）と Excel（.xlsx の読み書き）を作る自前の道具。`/admin/*.js` は管理者のログインを確かめてから配る。
+- `public/kokumei/`：国名テスト（モード `kuni`）のデータ。`kuni.json` は `[コード, 国名, 地域, 主な国なら1]` の一覧で、国名や「主な国」はここを直すだけでよい。`map.json` は地図の SVG パスで、`tools/kokumei-map.mjs` が Natural Earth から作る（手で直さない。北方領土・千島・樺太・クリミアの扱いもこのスクリプトで決めている）。どちらもモードを開いたときだけ読む。
 - `public/admin/index.html`：管理者画面（利用状況・生徒アカウント・ゴロ・年表・お知らせ/設定のタブ）。`/admin/api/*` を呼ぶ。
 
 ## データの決まり
@@ -33,3 +34,4 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 個数（ゴロ一覧の「〇個」）は `DATA.length` から出すので、手で書かない。
 - 生徒アカウント（`students` 表）は名前を持たない。ふつうは先生が Excel の「番号」列で決めた番号がそのまま ID（`login`）で、その番号で呼ぶ（`labelOf`。英数字と - _ . の2〜24文字、`LOGIN_RE`）。前の版の形（`klass` 組・`num` 番号、ID は空ならランダム）も読める。初期パスワードは `must_change=1` で、最初のログインで生徒が変えるまで `/api/data` は 403 `{mustChange}` を返す。初期パスワードは何百人分もまとめて作るので PBKDF2 の回数を少なくしている（`INITIAL_ITER`）。作成・作り直しは1リクエスト100人まで（画面が分けて送る）。
 - ログイン用紙の QR コードは `https://<ホスト>/#i=ID&p=初期パスワード`。生徒用ページが読んだらすぐ URL から消す。
+- 国名テストはゴロと別もの：`answers` には id なしの `{mode:'kuni', ok}` を送り、`st_day` と `students` の合計だけに足す。まちがえた国のリストは端末の localStorage（`goro-kuni-wrong`、ログイン中は `:ID` つき）だけに持つ。人物カードはたまらない。

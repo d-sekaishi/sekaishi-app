@@ -176,10 +176,11 @@ async function studentApi(req, env, path) {
     const byGoro = new Map(), byMode = new Map();
     let n = 0, ok = 0;
     for (const x of items) {
-      if (!Number.isInteger(x.id) || typeof x.mode !== 'string' || !x.mode || x.mode.length > 10) continue;
+      const kuni = x.mode === 'kuni'; // 国名テストはゴロではないので id がなく、モードごとの合計だけに足す
+      if ((!kuni && !Number.isInteger(x.id)) || typeof x.mode !== 'string' || !x.mode || x.mode.length > 10) continue;
       const o = x.ok ? 1 : 0;
       n++; ok += o;
-      const g = byGoro.get(x.id) || { n: 0, ok: 0 }; g.n++; g.ok += o; byGoro.set(x.id, g);
+      if (!kuni) { const g = byGoro.get(x.id) || { n: 0, ok: 0 }; g.n++; g.ok += o; byGoro.set(x.id, g); }
       const d = byMode.get(x.mode) || { n: 0, ok: 0 }; d.n++; d.ok += o; byMode.set(x.mode, d);
     }
     const st = [];
