@@ -478,6 +478,9 @@ button.te:not(.h){background:color-mix(in srgb,var(--yellow) 8%,transparent)}
 .tld::backdrop{background:rgba(0,0,0,.55)}
 .tld .tlhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 0}
 .tld h2{margin:0;font:600 24px/1.2 "Klee One",serif;color:var(--yellow)}
+.tld .tlhd2{flex-direction:column;align-items:flex-start;gap:2px} /* 年表は、上の「‹ トップへ」で閉じる（ほかの画面と同じ形） */
+.tlback{display:inline-flex;align-items:center;min-height:40px;margin:0 0 0 -4px;padding:4px 12px 4px 4px;border:0;background:transparent;color:var(--chalk2);font:600 14px/1.2 inherit;cursor:pointer}
+@media(hover:hover){.tlback:hover{color:var(--yellow)}}
 .tld .x{min-height:44px;padding:8px 18px;border-radius:22px;border:1.5px solid var(--chalk2);background:transparent;color:var(--chalk);font-weight:700}
 .tld .tlbody{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 20px 16px}
 .tld .tlw{flex:1;min-height:0;max-height:none}
@@ -708,7 +711,7 @@ html:has(.tld[open]){overflow:hidden}
 @media(max-width:600px){.tnote{max-width:calc(100vw - var(--cw,70px) - 44px)}.tlttl{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlch{padding-top:6px}.tl td{min-width:132px;width:132px}.tl th.c,.tl td.c{font-size:13px;padding-right:6px}.tl{font-size:13px}}
 </style>
 <dialog class="tld" id="tld" aria-labelledby="tld-h">
-  <div class="tlhead"><h2 id="tld-h">世紀ごとの国家・王朝 一覧年表</h2><button class="x" id="close-tl">閉じる</button></div>
+  <div class="tlhead tlhd2"><button class="tlback" id="close-tl" type="button">‹ トップへ</button><h2 id="tld-h">世紀ごとの国家・王朝 一覧年表</h2></div>
   <div class="tlbody">
   <div class="nzv" role="group" aria-label="表示の向き"><button class="seg" data-nv="v" aria-pressed="false">縦型</button><button class="seg" data-nv="h" aria-pressed="false">横型（A3）</button><button class="seg nzprb" id="nz-pr" aria-expanded="false" aria-controls="nzpr">印刷</button></div>
   <div class="tlch" role="group" aria-label="ページを選ぶ"><button class="seg" data-pg="0" aria-pressed="true">① 前6〜5世紀</button><button class="seg" data-pg="1" aria-pressed="false">② 6〜15世紀</button><button class="seg" data-pg="2" aria-pressed="false">③ 16〜18世紀</button><button class="seg" data-pg="3" aria-pressed="false">④ 19〜20世紀</button></div>
