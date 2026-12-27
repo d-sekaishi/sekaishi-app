@@ -59,7 +59,7 @@ body.portal:not(.gate)::before{content:"";position:fixed;inset:0;pointer-events:
 .pti{position:absolute;right:clamp(8px,2vw,14px);top:clamp(8px,2vw,12px);width:clamp(30px,8vw,52px);height:auto}
 @media(max-width:520px){.ptt{padding-right:0}.pti{top:auto;bottom:10px}} /* スマホは絵を右下に置き、名前を1行に */
 @media(max-width:360px){.ptgo{grid-template-columns:1fr}.ptb{min-height:0}.ptg{margin-top:4px}} /* 小さいスマホは1列 */
-.pt-tl{--pc:#3fb3e6}.pt-kuni{--pc:#7c7cf0}.pt-todai{--pc:#f0a030}.pt-kaku{--pc:#ef6fae;cursor:default}.pt-shidai{--pc:#3fd0bd;cursor:default}
+.pt-tl{--pc:#3fb3e6}.pt-kuni{--pc:#7c7cf0}.pt-todai{--pc:#f0a030}.pt-kaku{--pc:#ef6fae}.pt-shidai{--pc:#3fd0bd;cursor:default}
 .ptsoon{position:absolute;right:12px;top:-11px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--pc);background:#0b1a33;font-size:11.5px;font-weight:700;line-height:1.5;color:#ffd99a}
 @media(hover:hover){.ptb:not([aria-disabled]):hover{transform:translateY(-2px);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}}
 .ptb:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -68,16 +68,18 @@ body.portal:not(.gate) .acct{color:#b9c6da;margin:-12px 0 6px}
 .toportal{display:inline-flex;align-items:center;min-height:40px;margin:-10px 0 6px;padding:4px 12px 4px 4px;border:0;background:transparent;color:var(--chalk2);font:600 14px/1.2 inherit;cursor:pointer}
 @media(hover:hover){.toportal:hover{color:var(--yellow)}}
 .apph{display:none}
-body:is(.app-kuni,.app-todai) .ttl{display:none}
-body:is(.app-kuni,.app-todai) .apph{display:block;font:700 clamp(30px,6vw,44px)/1.2 "Klee One",serif;color:var(--yellow)}
+body:is(.app-kuni,.app-todai,.app-kaku) .ttl{display:none}
+body:is(.app-kuni,.app-todai,.app-kaku) .apph{display:block;font:700 clamp(30px,6vw,44px)/1.2 "Klee One",serif;color:var(--yellow)}
 body.app-kuni :is(.gk-card,.gk-quiz,#m-kuni,.wl,details.list,.note){display:none!important}
 body.app-goro .gk-kuni{display:none!important}
 /* 東大一問一答（app-todai）：ゴロ道場の設定・カードは使わず、#td だけを出す */
 #td{display:none}
 body.app-todai .apph{font-size:clamp(22px,6.6vw,44px);white-space:nowrap}@media(max-width:360px){body.app-todai .logo{display:none}}
 body.app-todai:not(.gate) #td{display:block}
-body.app-todai:not(.gate) :is(#set,#rev,.prog,#card,details.list,.note){display:none!important}
-body:is(.app-goro,.app-kuni,.app-todai) .motto{display:none!important} /* 名言はトップ（ポータル）だけ */
+body:is(.app-todai,.app-kaku):not(.gate) :is(#set,#rev,.prog,#card,details.list,.note){display:none!important}
+#kk{display:none}
+body.app-kaku:not(.gate) #kk{display:block}
+body:is(.app-goro,.app-kuni,.app-todai,.app-kaku) .motto{display:none!important} /* 名言はトップ（ポータル）だけ */
 .gate .toportal{display:none!important}
 h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance;color:var(--yellow)}
 h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
@@ -261,7 +263,7 @@ body:not(.pre) .motto{display:none}
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="26" r="16" fill="#3d8fe0"/><path d="M12 16c4 1 6 4 5 7s3 5 1 8-5 2-7 0M24 12c3 3 8 2 9 6s-3 5 0 9 4 4 2 7M22 34c2-2 5-1 6 1" fill="#56c06b" stroke="#2b8a46" stroke-width="1.2"/><path d="M36 4a7 7 0 0 1 7 7c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 7-7z" fill="#a98cff" stroke="#5b3fc4" stroke-width="1.5"/><circle cx="36" cy="11" r="2.5" fill="#fff"/></svg></button>
     <button class="ptb pt-todai" type="button" data-app="todai"><span class="ptn">04</span><span class="ptt">東大一問一答</span><span class="pts">（第三問用）</span><span class="ptd">出題系統から学ぶ東大テーマ史</span><span class="ptg">用語・実戦</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3c3 4 4 6 0 9-4-3-3-5 0-9z" fill="#ffd15a"/><path d="M20 14h8v6h-8zM16 20h16v24H16zM8 30h8v14H8zM32 30h8v14h-8z" fill="#7a4a2a" stroke="#ffcf6a" stroke-width="1.5"/><path d="M22 26h4v5h-4zM11 35h2v4h-2zM35 35h2v4h-2zM21 44v-7a3 3 0 0 1 6 0v7" fill="#ffd77a"/></svg></button>
-    <button class="ptb pt-kaku" type="button" aria-disabled="true"><span class="ptn">05</span><span class="ptt">各国史</span><span class="pts">（国ごとの通史）</span><span class="ptd">1つの国の歴史を古代から現代まで通して整理</span><span class="ptg">通史・地域</span><span class="ptsoon">準備中</span>
+    <button class="ptb pt-kaku" type="button" data-app="kaku"><span class="ptn">05</span><span class="ptt">各国史</span><span class="pts">（国ごとの通史）</span><span class="ptd">1つの国の歴史を古代から現代まで通して整理</span><span class="ptg">通史・地域</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4v40" stroke="#c9d3e6" stroke-width="3" stroke-linecap="round"/><path d="M12 7h26l-5 7 5 7H12z" fill="#ef6fae" stroke="#9c2e66" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 24h20l-4 5 4 5H12z" fill="#ffd15a" stroke="#a7781a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="4" r="2.5" fill="#ffd15a"/></svg></button>
     <button class="ptb pt-shidai" type="button" aria-disabled="true"><span class="ptn">06</span><span class="ptt">私大難関用語</span><span class="pts">（難関私大対策）</span><span class="ptd">難関私大で問われる細かい用語をチェック</span><span class="ptg">用語・応用</span><span class="ptsoon">準備中</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10c6-2 12-2 17 2v28c-5-4-11-4-17-2z" fill="#e8f6f4" stroke="#1f7d74" stroke-width="2" stroke-linejoin="round"/><path d="M40 10c-6-2-12-2-17 2v28c5-4 11-4 17-2z" fill="#f7fbfa" stroke="#1f7d74" stroke-width="2" stroke-linejoin="round"/><circle cx="33" cy="30" r="7" fill="rgba(78,215,196,.25)" stroke="#4ed7c4" stroke-width="3"/><path d="M38 35l6 6" stroke="#4ed7c4" stroke-width="4" stroke-linecap="round"/></svg></button>
@@ -272,6 +274,7 @@ body:not(.pre) .motto{display:none}
 <p class="acct" id="acct" hidden></p>
 <div class="notice" id="notice" role="note" hidden><span class="nlab">お知らせ</span><span id="notice-t"></span></div>
 <section class="td" id="td" aria-label="東大一問一答" aria-live="polite"></section>
+<section class="kk" id="kk" aria-label="各国史"></section>
 <img class="motto" src="motto.webp" width="721" height="314" alt="努力は必ず報われる。もし、報われない努力があるのなら、それは未だ努力とは呼べない。">
 <details class="set" id="set">
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
@@ -760,7 +763,7 @@ html:has(.tld[open]){overflow:hidden}
 </dialog>
 
 <style>
-.td .lead{margin:0 0 18px;color:var(--chalk2);font-size:14.5px;line-height:1.7}
+:is(.td,.kk) .lead{margin:0 0 18px;color:var(--chalk2);font-size:14.5px;line-height:1.7}
 .td .ctl{margin-bottom:20px}
 .tdcats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
 .tdcats .seg{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border-radius:12px;padding:8px 14px}
@@ -777,6 +780,16 @@ html:has(.tld[open]){overflow:hidden}
 .tdbk{margin:0 0 14px;font-size:13.5px;color:color-mix(in srgb,var(--ink) 62%,transparent)}
 .tdmiss li{line-height:1.65}.tdmiss .y{display:inline-block;min-width:3.6em}.tdmiss b{display:block;margin-top:2px;color:var(--blue)}
 @media(max-width:520px){.tdcats{grid-template-columns:minmax(0,1fr)}}
+/* 各国史（app-kaku）：国ごとのまとめプリントを、ページの画像と PDF で見せる */
+.kk{margin-top:12px}
+.kklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kklist .seg{display:grid;gap:2px;min-height:64px;padding:10px 16px;border-radius:12px;text-align:left;font-size:17px;font-weight:700}
+.kklist .seg small{font-size:12.5px;font-weight:400;color:var(--chalk2)}
+.kk h2{margin:2px 0 12px;font:600 clamp(24px,4.6vw,32px)/1.3 "Klee One",serif;color:var(--yellow)}
+.kk .act{margin:0 0 8px}.kk a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.kk .hint{margin:0 0 14px;font-size:13.5px;color:var(--chalk2)}
+.kkpg{display:block;margin:0 0 14px;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.kkpg img{display:block;width:100%;height:auto}
 </style>
 <details class="list">
   <summary>ゴロ一覧（<span id="cnt"></span>個）</summary>
@@ -1998,16 +2011,17 @@ document.addEventListener('click',e=>{
 const tld=$('#tld');
 /* ポータル（トップ画面）と各アプリの切りかえ。アドレスの #goro・#kuni で覚え、ブラウザの「戻る」でポータルに戻る */
 let curApp='portal';
-const hashApp=()=>{const h=location.hash.slice(1);return h==='goro'||h==='kuni'||h==='todai'?h:'portal'};
+const hashApp=()=>{const h=location.hash.slice(1);return ['goro','kuni','todai','kaku'].includes(h)?h:'portal'};
 function goApp(a,push){
   const b=document.body.classList;curApp=a;
   // ログイン中の表示は、トップでは見出しと「研究メニュー」の間（右寄せ）、各アプリでは題字の下に置く
   if(a==='portal')$('.ptmenu').before($('#acct'));else $('.top').after($('#acct'));
-  b.remove('app-goro','app-kuni','app-todai');b.add('pre');
+  b.remove('app-goro','app-kuni','app-todai','app-kaku');b.add('pre');
   if(a==='portal')b.add('portal');
   else{
-    b.remove('portal');b.add('app-'+a);$('.apph').textContent=a==='todai'?'東大一問一答':'国名テスト';
+    b.remove('portal');b.add('app-'+a);$('.apph').textContent={todai:'東大一問一答',kaku:'各国史'}[a]||'国名テスト';
     if(a==='todai')tdSet();
+    else if(a==='kaku')kkDraw(null);
     else{
       $('#set').open=true;
       if(a==='kuni'){st.mode='kuni';if(!KU.list)loadKuni()}else if(st.mode==='kuni')st.mode='card';
@@ -2020,7 +2034,7 @@ function goApp(a,push){
 function openTl(){if(tld.open)return;tld.showModal();nzView(nzVw);try{history.pushState({tl:1},'')}catch(e){}}
 tld.addEventListener('close',()=>{nzPr(false);if(history.state&&history.state.tl)history.back();if(curApp==='portal')$('.pt-tl').focus({preventScroll:true})});
 tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
-addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close();const a=hashApp();if(a!==curApp)goApp(a,false)});
+addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close();const a=hashApp();if(a!==curApp)goApp(a,false);else if(a==='kaku')kkDraw(history.state&&history.state.kk||null)});
 const gcd=$('#gcd');
 // 人物ガチャは、指定がなければ今回せる時代→カードのある時代の順に選ぶ
 function openGc(id,era){if(gcd.open||!G[id])return;gcCur=id;if(id==='quiz')gcEra=GERAS.includes(era)?era:ERAS.find(eUse)||ERAS.find(e=>eraLeft(e))||ERAS[0];pulling=false;clearTimeout(gcT);$('#gc-stage').innerHTML='';gcShow=null;gcFresh=null;drawGc();gcd.showModal();try{history.pushState({gc:1},'')}catch(e){}}
@@ -2182,6 +2196,21 @@ document.addEventListener('keydown',e=>{
   if(curApp!=='todai'||TD.view!=='q'||document.querySelector('dialog[open]')||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(/^[1-4]$/.test(e.key)&&TD.pick===null){tdAnswer(+e.key-1);e.preventDefault();return}
   if((e.key===' '||e.key==='Enter')&&TD.pick!==null&&!e.target.closest('button')){tdNext();e.preventDefault()}
+});
+
+/* 各国史：国ごとのまとめプリント。kakkoku/<id>.pdf と、そのページの画像 kakkoku/<id>-<ページ>.webp（幅1406px）を置き、ここに1行足す */
+const KAKU=[{id:'uk',n:'イギリス',t:'イギリス史',pages:2}];
+function kkDraw(id){
+  const k=KAKU.find(x=>x.id===id),box=$('#kk');
+  if(!k){box.innerHTML=`<p class="lead">国ごとの歴史を、古代から現代まで通してまとめたプリントです。国を選んでください。</p><div class="kklist">${KAKU.map(x=>`<button class="seg" data-kk="${x.id}">${esc(x.t)}<small>${x.pages}ページ</small></button>`).join('')}</div>`;return}
+  box.innerHTML=`<button class="tlback" id="kk-back" type="button">‹ 国の一覧</button><h2>${esc(k.t)}</h2>`+
+    `<div class="act"><a class="btn" href="kakkoku/${k.id}.pdf" target="_blank" rel="noopener">PDFで開く（拡大・印刷）</a></div><p class="hint">ページをタップすると、大きな画像で開きます。</p>`+
+    Array.from({length:k.pages},(_,i)=>`<a class="kkpg" href="kakkoku/${k.id}-${i+1}.webp" target="_blank" rel="noopener"><img src="kakkoku/${k.id}-${i+1}.webp" width="1406" height="1988" loading="lazy" decoding="async" alt="${esc(k.t)}のまとめプリント ${i+1}ページ"></a>`).join('');
+}
+$('#kk').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.kk){kkDraw(t.dataset.kk);try{history.pushState({app:'kaku',kk:t.dataset.kk},'','#kaku')}catch(e){}scrollTo({top:0});return}
+  if(t.id==='kk-back'){if(history.state&&history.state.kk)history.back();else kkDraw(null);scrollTo({top:0})}
 });
 
 const tb=$('#tb');
