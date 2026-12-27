@@ -1505,12 +1505,12 @@ try{KU.wrong=new Set(JSON.parse(localStorage.getItem(KKEY)||'[]'))}catch(e){}
 $('#kg').innerHTML=['all',...KREG].map(r=>`<button class="seg" data-kreg="${r}" aria-pressed="true">${r==='all'?'全部':r}</button>`).join('');
 const saveKuni=()=>{try{localStorage.setItem(KKEY,JSON.stringify([...KU.wrong]))}catch(e){}};
 function loadKuni(){
-  const get=f=>fetch('kokumei/'+f).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  const get=f=>fetch('kokumei/'+f,{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
   KU.err=false;
   KU.busy=KU.busy||Promise.all([get('kuni.json'),get('map.json')]).then(([l,m])=>{
     KU.map=m;KU.list=l.map(([c,n,r,main])=>({c,n,r,main:!!main,...m[c]}));
     const has=new Set(l.map(x=>x[0]));KU.wrong=new Set([...KU.wrong].filter(c=>has.has(c)));
-  }).catch(()=>{KU.err=true}).then(()=>{KU.busy=null;if(st.mode!=='kuni')return;if(KU.err)render();else start(st.review)});
+  }).catch(()=>{KU.err=true}).then(()=>{KU.busy=null;if(st.mode!=='kuni')return;if(document.body.classList.contains('pre'))syncCtl();else if(KU.err)render();else start(st.review)});
 }
 function startKuni(){
   st.q=[];st.i=0;st.score=0;st.missed=[];st.res=[];st.done=false;
