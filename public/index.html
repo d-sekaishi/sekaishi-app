@@ -59,7 +59,7 @@ body.portal:not(.gate)::before{content:"";position:fixed;inset:0;pointer-events:
 .pti{position:absolute;right:clamp(8px,2vw,14px);top:clamp(8px,2vw,12px);width:clamp(30px,8vw,52px);height:auto}
 @media(max-width:520px){.ptt{padding-right:0}.pti{top:auto;bottom:10px}} /* スマホは絵を右下に置き、名前を1行に */
 @media(max-width:360px){.ptgo{grid-template-columns:1fr}.ptb{min-height:0}.ptg{margin-top:4px}} /* 小さいスマホは1列 */
-.pt-tl{--pc:#3fb3e6}.pt-kuni{--pc:#7c7cf0}.pt-todai{--pc:#f0a030}.pt-kaku{--pc:#ef6fae}.pt-shidai{--pc:#3fd0bd}
+.pt-tl{--pc:#3fb3e6}.pt-kuni{--pc:#7c7cf0}.pt-todai{--pc:#f0a030}.pt-kaku{--pc:#ef6fae}.pt-shidai{--pc:#3fd0bd}.pt-reki{--pc:#ef5b5b;cursor:default}
 .ptsoon{position:absolute;right:12px;top:-11px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--pc);background:#0b1a33;font-size:11.5px;font-weight:700;line-height:1.5;color:#ffd99a}
 @media(hover:hover){.ptb:not([aria-disabled]):hover{transform:translateY(-2px);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}}
 .ptb:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -255,7 +255,7 @@ body:not(.pre) .motto{display:none}
 <path d="M44 62h32l7 14a7 7 0 0 1-6 10H43a7 7 0 0 1-6-10z" fill="url(#pg-sea)"/><path d="M50 68c4 2 7-1 10 2s1 7 5 8M68 64c2 3 6 2 8 6" fill="none" stroke="#6fdc8c" stroke-width="3" stroke-linecap="round"/>
 <circle cx="58" cy="17" r="2.5" fill="#cdefff"/><circle cx="66" cy="11" r="1.8" fill="#cdefff"/>
 <path d="M14 92h92l-8 10 8 10H14l8-10z" fill="url(#pg-gold)"/><text x="60" y="106" text-anchor="middle" font-size="13" font-weight="800" fill="#3b2406" font-family="Zen Kaku Gothic New,sans-serif" letter-spacing="1">OGA LAB</text></svg><h1 id="pt-h">キミのスマホが、<br>世界史の研究室になる。</h1></header>
-  <h2 class="ptmenu">【研究メニュー】6大ラボ</h2>
+  <h2 class="ptmenu">【研究メニュー】7大ラボ</h2>
   <nav class="ptgo" aria-label="研究メニュー">
     <button class="ptb pt-goro" data-app="goro"><span class="ptn">01</span><span class="ptt">ゴロ道場</span><span class="pts">（暗記・問題）</span><span class="ptd">リズムで覚える年号と重要語句</span><span class="ptg">基礎・暗記</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="7" width="30" height="22" rx="3" fill="#e9f6ee" stroke="#1d6b4c" stroke-width="2"/><rect x="5" y="12" width="30" height="22" rx="3" fill="#f7fbf8" stroke="#1d6b4c" stroke-width="2"/><rect x="9" y="16" width="9" height="7" rx="1" fill="#2fbf87"/><path d="M21 17h10M21 21h10M9 27h22" stroke="#1d6b4c" stroke-width="2" stroke-linecap="round"/><path d="M8 38h32l-4 4H12zM20 34h8v5h-8z" fill="#1b1b1b"/></svg></button>
@@ -269,6 +269,8 @@ body:not(.pre) .motto{display:none}
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4v40" stroke="#c9d3e6" stroke-width="3" stroke-linecap="round"/><path d="M12 7h26l-5 7 5 7H12z" fill="#ef6fae" stroke="#9c2e66" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 24h20l-4 5 4 5H12z" fill="#ffd15a" stroke="#a7781a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="4" r="2.5" fill="#ffd15a"/></svg></button>
     <button class="ptb pt-shidai" type="button" data-app="nankan"><span class="ptn">06</span><span class="ptt">私大難関用語</span><span class="pts">（難関私大対策）</span><span class="ptd">難関私大で問われる細かい用語をチェック</span><span class="ptg">用語・応用</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10c6-2 12-2 17 2v28c-5-4-11-4-17-2z" fill="#e8f6f4" stroke="#1f7d74" stroke-width="2" stroke-linejoin="round"/><path d="M40 10c-6-2-12-2-17 2v28c5-4 11-4 17-2z" fill="#f7fbfa" stroke="#1f7d74" stroke-width="2" stroke-linejoin="round"/><circle cx="33" cy="30" r="7" fill="rgba(78,215,196,.25)" stroke="#4ed7c4" stroke-width="3"/><path d="M38 35l6 6" stroke="#4ed7c4" stroke-width="4" stroke-linecap="round"/></svg></button>
+    <button class="ptb pt-reki" type="button" aria-disabled="true"><span class="ptn">07</span><span class="ptt">歴史総合</span><span class="pts">（近現代の日本と世界）</span><span class="ptd">日本と世界のつながりから近現代をとらえる</span><span class="ptg">近現代・つながり</span><span class="ptsoon">準備中</span>
+      <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="24" r="15" fill="#2d6fd6" stroke="#bfe0ff" stroke-width="2"/><path d="M8 19c5 2 8-1 12 1s4 6 9 5M10 31c4-2 7 0 10-1" fill="none" stroke="#9fe39a" stroke-width="3" stroke-linecap="round"/><rect x="24" y="22" width="20" height="14" rx="2" fill="#fff" stroke="#c9d3e6" stroke-width="1.5"/><circle cx="34" cy="29" r="4" fill="#ef5b5b"/></svg></button>
   </nav>
 </section>
 <button class="toportal" id="go-portal" type="button">‹ トップへ</button>
