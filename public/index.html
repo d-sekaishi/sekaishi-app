@@ -801,6 +801,7 @@ html:has(.tld[open]){overflow:hidden}
 .rkgo{display:grid;gap:12px;max-width:560px}
 .rkgo .seg{position:relative;display:grid;gap:4px;min-height:84px;padding:14px 18px;border-radius:14px;text-align:left;font-size:19px;font-weight:700}
 .rkgo .seg small{font-size:13.5px;font-weight:400;color:var(--chalk2)}
+.rkgo a.seg{text-decoration:none;color:inherit}.rkgo .seg.sub{min-height:0;font-size:16px}
 .rkgo .seg[aria-disabled]{opacity:.6;cursor:default}.rkgo .seg:has(.soon){padding-right:84px}
 .rkgo .soon{position:absolute;top:12px;right:14px;padding:1px 10px;border-radius:10px;background:var(--chip);color:var(--chalk);font-size:12px;font-weight:700}
 .kklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -2360,7 +2361,7 @@ const NK=selfQuiz({p:'nk',key:'goro-nankan-wrong',url:'nankan/q.json',mode:'nank
 
 /* 歴史総合：「一問一答」（rekishi/q.json、先生の【解答】PDF から tools/reki-pdf.py で作る）と「歴史総合プリント（日本史分野）」。
    プリントは PDF を置いて REKI.print にその場所を書く（null のあいだは「準備中」）。一問一答を開いているあいだは body に rkqa */
-const REKI={print:null}; // print：'rekishi/print.pdf' のように PDF の置き場所
+const REKI={print:'rekishi/print.pdf',ans:'rekishi/print-ans.pdf'}; // まとめプリント（空欄）と答え入りの PDF。null なら「準備中」
 const RQ=selfQuiz({p:'rq',key:'goro-reki-wrong',url:'rekishi/q.json',mode:'reki',name:'歴史総合 一問一答',chw:'回',bk:'単元',chName:(i,t)=>`No.${i+1}　${t}`,back:'歴史総合',
   on:()=>curApp==='reki'&&document.body.classList.contains('rkqa'),toMenu:()=>{if(history.state&&history.state.rk)history.back();else rkDraw();scrollTo({top:0})},
   lead:D=>`歴史総合（日本史分野）の一問一答${D.q.length}問です。教科書の順に${D.ch.length}回にわかれています。問いを読んで、答えを言えるか確かめます。`});
@@ -2370,7 +2371,8 @@ function rkDraw(){
   const soon='<span class="soon">準備中</span>';
   $('#rk').innerHTML=`<p class="lead">近現代の日本と世界のつながりを学ぶ「歴史総合」のコーナーです。</p><div class="rkgo">`+
     `<button class="seg" id="rk-qa" type="button">一問一答<small>歴史総合（日本史分野）の大事な用語を、一問一答で確かめる</small></button>`+
-    (REKI.print?`<a class="seg" href="${REKI.print}" target="_blank" rel="noopener" style="text-decoration:none">歴史総合プリント（日本史分野）<small>PDF を開いて、印刷できます</small></a>`:
+    (REKI.print?`<a class="seg" href="${REKI.print}" target="_blank" rel="noopener">歴史総合プリント（日本史分野）<small>まとめプリント（16ページ）の PDF を開いて、印刷できます</small></a>`+
+      (REKI.ans?`<a class="seg sub" href="${REKI.ans}" target="_blank" rel="noopener">答え入りのプリント<small>答え合わせ用。空欄に答えが入っています</small></a>`:''):
       `<button class="seg" type="button" aria-disabled="true">歴史総合プリント（日本史分野）<small>PDF を開いて、印刷できます</small>${soon}</button>`)+`</div>`;
 }
 $('#rk').addEventListener('click',e=>{
