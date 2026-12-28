@@ -59,7 +59,7 @@ body.portal:not(.gate)::before{content:"";position:fixed;inset:0;pointer-events:
 .pti{position:absolute;right:clamp(8px,2vw,14px);top:clamp(8px,2vw,12px);width:clamp(30px,8vw,52px);height:auto}
 @media(max-width:520px){.ptt{padding-right:0}.pti{top:auto;bottom:10px}} /* スマホは絵を右下に置き、名前を1行に */
 @media(max-width:360px){.ptgo{grid-template-columns:1fr}.ptb{min-height:0}.ptg{margin-top:4px}} /* 小さいスマホは1列 */
-.pt-tl{--pc:#3fb3e6}.pt-kuni{--pc:#7c7cf0}.pt-todai{--pc:#f0a030}.pt-kaku{--pc:#ef6fae}.pt-shidai{--pc:#3fd0bd}.pt-reki{--pc:#ef5b5b;cursor:default}
+.pt-tl{--pc:#3fb3e6}.pt-kuni{--pc:#7c7cf0}.pt-todai{--pc:#f0a030}.pt-kaku{--pc:#ef6fae}.pt-shidai{--pc:#3fd0bd}.pt-reki{--pc:#ef5b5b}
 .ptsoon{position:absolute;right:12px;top:-11px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--pc);background:#0b1a33;font-size:11.5px;font-weight:700;line-height:1.5;color:#ffd99a}
 @media(hover:hover){.ptb:not([aria-disabled]):hover{transform:translateY(-2px);box-shadow:0 0 26px color-mix(in srgb,var(--pc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}}
 .ptb:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -68,20 +68,22 @@ body.portal:not(.gate) .acct{color:#b9c6da;margin:-12px 0 6px}
 .toportal{display:inline-flex;align-items:center;min-height:40px;margin:-10px 0 6px;padding:4px 12px 4px 4px;border:0;background:transparent;color:var(--chalk2);font:600 14px/1.2 inherit;cursor:pointer}
 @media(hover:hover){.toportal:hover{color:var(--yellow)}}
 .apph{display:none}
-body:is(.app-kuni,.app-todai,.app-kaku,.app-nankan) .ttl{display:none}
-body:is(.app-kuni,.app-todai,.app-kaku,.app-nankan) .apph{display:block;font:700 clamp(30px,6vw,44px)/1.2 "Klee One",serif;color:var(--yellow)}
+body:is(.app-kuni,.app-todai,.app-kaku,.app-nankan,.app-reki) .ttl{display:none}
+body:is(.app-kuni,.app-todai,.app-kaku,.app-nankan,.app-reki) .apph{display:block;font:700 clamp(30px,6vw,44px)/1.2 "Klee One",serif;color:var(--yellow)}
 body.app-kuni :is(.gk-card,.gk-quiz,#m-kuni,.wl,details.list,.note){display:none!important}
 body.app-goro .gk-kuni{display:none!important}
 /* 東大一問一答（app-todai）：ゴロ道場の設定・カードは使わず、#td だけを出す */
 #td{display:none}
 body:is(.app-todai,.app-nankan) .apph{font-size:clamp(22px,6.6vw,44px);white-space:nowrap}@media(max-width:360px){body:is(.app-todai,.app-nankan) .logo{display:none}}
 body.app-todai:not(.gate) #td{display:block}
-body:is(.app-todai,.app-kaku,.app-nankan):not(.gate) :is(#set,#rev,.prog,#card,details.list,.note){display:none!important}
+body:is(.app-todai,.app-kaku,.app-nankan,.app-reki):not(.gate) :is(#set,#rev,.prog,#card,details.list,.note){display:none!important}
 #nk{display:none}
+#rk{display:none}
+body.app-reki:not(.gate) #rk{display:block}
 body.app-nankan:not(.gate) #nk{display:block}
 #kk{display:none}
 body.app-kaku:not(.gate) #kk{display:block}
-body:is(.app-goro,.app-kuni,.app-todai,.app-kaku,.app-nankan) .motto{display:none!important} /* 名言はトップ（ポータル）だけ */
+body:is(.app-goro,.app-kuni,.app-todai,.app-kaku,.app-nankan,.app-reki) .motto{display:none!important} /* 名言はトップ（ポータル）だけ */
 .gate .toportal{display:none!important}
 h1{font:600 clamp(30px,5vw,46px)/1.1 "Klee One",serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance;color:var(--yellow)}
 h1,.big,.cev,.ask,.sub{word-break:auto-phrase}
@@ -269,7 +271,7 @@ body:not(.pre) .motto{display:none}
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4v40" stroke="#c9d3e6" stroke-width="3" stroke-linecap="round"/><path d="M12 7h26l-5 7 5 7H12z" fill="#ef6fae" stroke="#9c2e66" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 24h20l-4 5 4 5H12z" fill="#ffd15a" stroke="#a7781a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="4" r="2.5" fill="#ffd15a"/></svg></button>
     <button class="ptb pt-shidai" type="button" data-app="nankan"><span class="ptn">06</span><span class="ptt">私大難関用語</span><span class="pts">（難関私大対策）</span><span class="ptd">難関私大で問われる細かい用語をチェック</span><span class="ptg">用語・応用</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10c6-2 12-2 17 2v28c-5-4-11-4-17-2z" fill="#e8f6f4" stroke="#1f7d74" stroke-width="2" stroke-linejoin="round"/><path d="M40 10c-6-2-12-2-17 2v28c5-4 11-4 17-2z" fill="#f7fbfa" stroke="#1f7d74" stroke-width="2" stroke-linejoin="round"/><circle cx="33" cy="30" r="7" fill="rgba(78,215,196,.25)" stroke="#4ed7c4" stroke-width="3"/><path d="M38 35l6 6" stroke="#4ed7c4" stroke-width="4" stroke-linecap="round"/></svg></button>
-    <button class="ptb pt-reki" type="button" aria-disabled="true"><span class="ptn">07</span><span class="ptt">歴史総合</span><span class="pts">（近現代の日本と世界）</span><span class="ptd">日本と世界のつながりから近現代をとらえる</span><span class="ptg">近現代・つながり</span><span class="ptsoon">準備中</span>
+    <button class="ptb pt-reki" type="button" data-app="reki"><span class="ptn">07</span><span class="ptt">歴史総合</span><span class="pts">（近現代の日本と世界）</span><span class="ptd">日本と世界のつながりから近現代をとらえる</span><span class="ptg">近現代・つながり</span>
       <svg class="pti" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="24" r="15" fill="#2d6fd6" stroke="#bfe0ff" stroke-width="2"/><path d="M8 19c5 2 8-1 12 1s4 6 9 5M10 31c4-2 7 0 10-1" fill="none" stroke="#9fe39a" stroke-width="3" stroke-linecap="round"/><rect x="24" y="22" width="20" height="14" rx="2" fill="#fff" stroke="#c9d3e6" stroke-width="1.5"/><circle cx="34" cy="29" r="4" fill="#ef5b5b"/></svg></button>
   </nav>
 </section>
@@ -280,6 +282,7 @@ body:not(.pre) .motto{display:none}
 <section class="td" id="td" aria-label="東大一問一答" aria-live="polite"></section>
 <section class="kk" id="kk" aria-label="各国史"></section>
 <section class="td" id="nk" aria-label="私大難関用語" aria-live="polite"></section>
+<section class="kk" id="rk" aria-label="歴史総合"></section>
 <img class="motto" src="motto.webp" width="721" height="314" alt="努力は必ず報われる。もし、報われない努力があるのなら、それは未だ努力とは呼べない。">
 <details class="set" id="set">
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
@@ -790,6 +793,11 @@ html:has(.tld[open]){overflow:hidden}
 .nkans{margin:4px 0 2px;font:600 clamp(24px,4.6vw,32px)/1.35 "Klee One",serif;color:var(--blue)}
 .nk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nk2 .btn{width:100%}
 .kk{margin-top:12px}
+.rkgo{display:grid;gap:12px;max-width:560px}
+.rkgo .seg{position:relative;display:grid;gap:4px;min-height:84px;padding:14px 18px;border-radius:14px;text-align:left;font-size:19px;font-weight:700}
+.rkgo .seg small{font-size:13.5px;font-weight:400;color:var(--chalk2)}
+.rkgo .seg[aria-disabled]{opacity:.6;cursor:default}.rkgo .seg:has(.soon){padding-right:84px}
+.rkgo .soon{position:absolute;top:12px;right:14px;padding:1px 10px;border-radius:10px;background:var(--chip);color:var(--chalk);font-size:12px;font-weight:700}
 .kklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .kklist .seg{display:grid;align-content:start;gap:2px;min-height:64px;padding:10px 16px;border-radius:12px;text-align:left;font-size:17px;font-weight:700}
 .kklist .seg small{font-size:12.5px;font-weight:400;color:var(--chalk2)}
@@ -2019,16 +2027,17 @@ document.addEventListener('click',e=>{
 const tld=$('#tld');
 /* ポータル（トップ画面）と各アプリの切りかえ。アドレスの #goro・#kuni で覚え、ブラウザの「戻る」でポータルに戻る */
 let curApp='portal';
-const hashApp=()=>{const h=location.hash.slice(1);return ['goro','kuni','todai','kaku','nankan'].includes(h)?h:'portal'};
+const hashApp=()=>{const h=location.hash.slice(1);return ['goro','kuni','todai','kaku','nankan','reki'].includes(h)?h:'portal'};
 function goApp(a,push){
   const b=document.body.classList;curApp=a;
   // ログイン中の表示は、トップでは見出しと「研究メニュー」の間（右寄せ）、各アプリでは題字の下に置く
   if(a==='portal')$('.ptmenu').before($('#acct'));else $('.top').after($('#acct'));
-  b.remove('app-goro','app-kuni','app-todai','app-kaku','app-nankan');b.add('pre');
+  b.remove('app-goro','app-kuni','app-todai','app-kaku','app-nankan','app-reki');b.add('pre');
   if(a==='portal')b.add('portal');
   else{
-    b.remove('portal');b.add('app-'+a);$('.apph').textContent={todai:'東大一問一答',kaku:'各国史',nankan:'私大難関用語'}[a]||'国名テスト';
+    b.remove('portal');b.add('app-'+a);$('.apph').textContent={todai:'東大一問一答',kaku:'各国史',nankan:'私大難関用語',reki:'歴史総合'}[a]||'国名テスト';
     if(a==='todai')tdSet();
+    else if(a==='reki')rkDraw();
     else if(a==='nankan')nkSet();
     else if(a==='kaku')kkDraw(null);
     else{
@@ -2339,6 +2348,16 @@ document.addEventListener('keydown',e=>{
   if(curApp!=='nankan'||NK.view!=='q'||document.querySelector('dialog[open]')||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;
   if((e.key===' '||e.key==='Enter')&&!NK.show&&!e.target.closest('button')){nkReveal();e.preventDefault()}
 });
+
+/* 歴史総合：「一問一答」と「歴史総合プリント（日本史分野）」の印刷。中身が届いたら REKI に置き場所を書く（null のあいだは「準備中」） */
+const REKI={qa:null,print:null}; // print：'rekishi/print.pdf' のように PDF の置き場所
+function rkDraw(){
+  const soon='<span class="soon">準備中</span>';
+  $('#rk').innerHTML=`<p class="lead">近現代の日本と世界のつながりを学ぶ「歴史総合」のコーナーです。</p><div class="rkgo">`+
+    `<button class="seg" id="rk-qa" type="button" ${REKI.qa?'':'aria-disabled="true"'}>一問一答<small>歴史総合の大事な用語を、一問一答で確かめる</small>${REKI.qa?'':soon}</button>`+
+    (REKI.print?`<a class="seg" href="${REKI.print}" target="_blank" rel="noopener" style="text-decoration:none">歴史総合プリント（日本史分野）を印刷<small>PDF を開いて、印刷できます</small></a>`:
+      `<button class="seg" type="button" aria-disabled="true">歴史総合プリント（日本史分野）を印刷<small>PDF を開いて、印刷できます</small>${soon}</button>`)+`</div>`;
+}
 
 const tb=$('#tb');
 function list(){
