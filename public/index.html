@@ -2372,7 +2372,7 @@ function rkDraw(){
   $('#rk').innerHTML=`<p class="lead">近現代の日本と世界のつながりを学ぶ「歴史総合」のコーナーです。</p><div class="rkgo">`+
     `<button class="seg" id="rk-qa" type="button">一問一答<small>歴史総合（日本史分野）の大事な用語を、一問一答で確かめる</small></button>`+
     (REKI.print?`<a class="seg" href="${REKI.print}" target="_blank" rel="noopener">歴史総合プリント（日本史分野）<small>まとめプリント（16ページ）の PDF を開いて、印刷できます</small></a>`+
-      (REKI.ans?`<a class="seg sub" href="${REKI.ans}" target="_blank" rel="noopener">答え入りのプリント<small>答え合わせ用。空欄に答えが入っています</small></a>`:''):
+      (REKI.ans?`<a class="seg sub" href="${REKI.ans}" target="_blank" rel="noopener">歴史総合プリント解答入り（日本史分野）<small>答え合わせ用。空欄に答えが入っています</small></a>`:''):
       `<button class="seg" type="button" aria-disabled="true">歴史総合プリント（日本史分野）<small>PDF を開いて、印刷できます</small>${soon}</button>`)+`</div>`;
 }
 $('#rk').addEventListener('click',e=>{
