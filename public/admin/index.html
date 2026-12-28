@@ -274,7 +274,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmtG=g=>esc(g).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const pct=(ok,n)=>n?Math.round(ok/n*100)+'%':'—';
 const day=ms=>{if(!ms)return '—';const d=new Date(ms);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
-const MODE={card:'年号暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？',kuni:'国名テスト',todai:'東大一問一答',nankan:'私大難関用語'};
+const MODE={card:'年号暗記カード',year:'出来事→年号',event:'年号→出来事',sortr:'並べ替え（地域ごと）',sortx:'並べ替え（地域をまたぐ）',same:'同時代はどれ？',kuni:'国名テスト',todai:'東大一問一答',nankan:'私大難関用語',reki:'歴史総合'};
 let META={eras:[],regions:[]};
 
 async function api(path,opt={}){

@@ -79,7 +79,9 @@ body.app-todai:not(.gate) #td{display:block}
 body:is(.app-todai,.app-kaku,.app-nankan,.app-reki):not(.gate) :is(#set,#rev,.prog,#card,details.list,.note){display:none!important}
 #nk{display:none}
 #rk{display:none}
-body.app-reki:not(.gate) #rk{display:block}
+body.app-reki:not(.gate):not(.rkqa) #rk{display:block}
+#rq{display:none}
+body.app-reki.rkqa:not(.gate) #rq{display:block}
 body.app-nankan:not(.gate) #nk{display:block}
 #kk{display:none}
 body.app-kaku:not(.gate) #kk{display:block}
@@ -283,6 +285,7 @@ body:not(.pre) .motto{display:none}
 <section class="kk" id="kk" aria-label="各国史"></section>
 <section class="td" id="nk" aria-label="私大難関用語" aria-live="polite"></section>
 <section class="kk" id="rk" aria-label="歴史総合"></section>
+<section class="td" id="rq" aria-label="歴史総合 一問一答" aria-live="polite"></section>
 <img class="motto" src="motto.webp" width="721" height="314" alt="努力は必ず報われる。もし、報われない努力があるのなら、それは未だ努力とは呼べない。">
 <details class="set" id="set">
 <summary><span class="sk">出題の設定</span><span id="sum"></span></summary>
@@ -793,6 +796,8 @@ html:has(.tld[open]){overflow:hidden}
 .nkans{margin:4px 0 2px;font:600 clamp(24px,4.6vw,32px)/1.35 "Klee One",serif;color:var(--blue)}
 .nk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nk2 .btn{width:100%}
 .kk{margin-top:12px}
+.nkr{display:block;margin-top:2px;font-size:14px;font-weight:400;color:#5b625f}
+.rqback{margin:0 0 12px}
 .rkgo{display:grid;gap:12px;max-width:560px}
 .rkgo .seg{position:relative;display:grid;gap:4px;min-height:84px;padding:14px 18px;border-radius:14px;text-align:left;font-size:19px;font-weight:700}
 .rkgo .seg small{font-size:13.5px;font-weight:400;color:var(--chalk2)}
@@ -2018,7 +2023,7 @@ document.addEventListener('click',e=>{
     case 'go-rev':case 'go-rev2':scrollTo_='top';start(true);break;
     case 'close-gc':gcd.close();break;
     case 'gc-pull':pull();break;
-    case 'go-top':if(curApp==='todai'){tdSet();break}if(curApp==='nankan'){nkSet();break}document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
+    case 'go-top':if(curApp==='todai'){tdSet();break}if(curApp==='nankan'){NK.set();break}if(curApp==='reki'){RQ.set();break}document.body.classList.add('pre');$('#set').open=true;scrollTo({top:0,behavior:smooth()});break;
     case 'close-tl':tld.close();break;
     case 'k-retry':start(st.review);break;
     case 'clr-rev':if(st.mode==='kuni'){KU.wrong.clear();saveKuni();if(st.review)start(false);else syncCtl();break}wrong.clear();saveWrong();if(st.review)start(false);else syncCtl();break;
@@ -2032,14 +2037,14 @@ function goApp(a,push){
   const b=document.body.classList;curApp=a;
   // ログイン中の表示は、トップでは見出しと「研究メニュー」の間（右寄せ）、各アプリでは題字の下に置く
   if(a==='portal')$('.ptmenu').before($('#acct'));else $('.top').after($('#acct'));
-  b.remove('app-goro','app-kuni','app-todai','app-kaku','app-nankan','app-reki');b.add('pre');
+  b.remove('app-goro','app-kuni','app-todai','app-kaku','app-nankan','app-reki','rkqa');b.add('pre');
   if(a==='portal')b.add('portal');
   else{
     b.remove('portal');b.add('app-'+a);$('.apph').textContent={todai:'東大一問一答',kaku:'各国史',nankan:'私大難関用語',reki:'歴史総合'}[a]||'国名テスト';
     if(a==='todai')tdSet();
-    else if(a==='reki')rkDraw();
-    else if(a==='nankan')nkSet();
+    else if(a==='nankan')NK.set();
     else if(a==='kaku')kkDraw(null);
+    else if(a==='reki'){if(!push&&history.state&&history.state.rk)rkQa();else rkDraw()}
     else{
       $('#set').open=true;
       if(a==='kuni'){st.mode='kuni';if(!KU.list)loadKuni()}else if(st.mode==='kuni')st.mode='card';
@@ -2052,14 +2057,14 @@ function goApp(a,push){
 function openTl(){if(tld.open)return;tld.showModal();nzView(nzVw);try{history.pushState({tl:1},'')}catch(e){}}
 tld.addEventListener('close',()=>{nzPr(false);if(history.state&&history.state.tl)history.back();if(curApp==='portal')$('.pt-tl').focus({preventScroll:true})});
 tld.addEventListener('click',e=>{if(e.target===tld)tld.close()});
-addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close();const a=hashApp();if(a!==curApp)goApp(a,false);else if(a==='kaku')kkDraw(history.state&&history.state.kk||null)});
+addEventListener('popstate',()=>{if(tld.open)tld.close();if(gcd.open)gcd.close();const a=hashApp();if(a!==curApp)goApp(a,false);else if(a==='kaku')kkDraw(history.state&&history.state.kk||null);else if(a==='reki'){if(history.state&&history.state.rk)rkQa();else{rkDraw();scrollTo({top:0})}}});
 const gcd=$('#gcd');
 // 人物ガチャは、指定がなければ今回せる時代→カードのある時代の順に選ぶ
 function openGc(id,era){if(gcd.open||!G[id])return;gcCur=id;if(id==='quiz')gcEra=GERAS.includes(era)?era:ERAS.find(eUse)||ERAS.find(e=>eraLeft(e))||ERAS[0];pulling=false;clearTimeout(gcT);$('#gc-stage').innerHTML='';gcShow=null;gcFresh=null;drawGc();gcd.showModal();try{history.pushState({gc:1},'')}catch(e){}}
 gcd.addEventListener('close',()=>{if(history.state&&history.state.gc)history.back();$(G[gcCur].bar).focus({preventScroll:true})});
 gcd.addEventListener('click',e=>{if(e.target===gcd)gcd.close();else if(e.target.closest('.gfx'))gcDone(true)}); // 演出中にタップするととばせる
 document.addEventListener('keydown',e=>{
-  if(curApp==='todai'||curApp==='nankan')return; // 東大一問一答・私大難関用語はべつに受ける
+  if(curApp==='todai'||curApp==='nankan'||curApp==='reki')return; // 東大一問一答・私大難関用語・歴史総合はべつに受ける
   if(document.querySelector('dialog[open]')||document.body.classList.contains('pre'))return;
   if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||st.done)return;
   if(['year','event','same','kuni'].includes(st.mode)&&/^[1-4]$/.test(e.key)&&st.pick===null){answer(+e.key-1);e.preventDefault();return}
@@ -2252,112 +2257,126 @@ $('#kk').addEventListener('click',e=>{
   if(t.id==='kk-back'){if(history.state&&history.state.kk)history.back();else kkDraw(null);scrollTo({top:0})}
 });
 
-/* 私大難関用語（早慶の難関用語551問、『詳説世界史』の章順）。問題は nankan/q.json（先生の PDF から tools/nankan-pdf.py で作る）で、開いたときだけ読む。
-   q.json の q は [番号, 章の位置, 節, 早慶, 説明, 用語]。説明の (27) は27番の用語に置きかえて出す。
-   答えは自分で考えてから「答えを見る」で確かめ、覚えたかどうかを自分で決める。
-   まちがえた問題（番号）は端末の localStorage（goro-nankan-wrong、ログイン中は :ID つき）に持ち、ログイン中は mode 'nankan' で数だけ送る */
-const NKEY='goro-nankan-wrong'+(me?':'+me.login:'');
-const NK={d:null,busy:null,err:false,chs:null,order:'rand',count:10,wrong:new Set(),view:'set',review:false,q:[],i:0,show:false,score:0,missed:[]};
-try{NK.wrong=new Set(JSON.parse(localStorage.getItem(NKEY)||'[]'))}catch(e){}
-const nkSave=()=>{try{localStorage.setItem(NKEY,JSON.stringify([...NK.wrong]))}catch(e){}};
-const nkCh=i=>NK.d.ch[i].replace(/（.*）$/,'');
-function nkLoad(){
-  NK.err=false;
-  NK.busy=NK.busy||fetch('nankan/q.json',{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
-    .then(d=>{NK.d=d;NK.by=new Map(d.q.map(q=>[q[0],q]));if(!NK.chs)NK.chs=new Set(d.ch.map((_,i)=>i));NK.wrong=new Set([...NK.wrong].filter(n=>NK.by.has(n)))})
-    .catch(()=>{NK.err=true}).then(()=>{NK.busy=null;if(curApp==='nankan')nkDraw()});
-}
-function nkSet(){NK.view='set';document.body.classList.add('pre');if(!NK.d&&!NK.busy)nkLoad();nkDraw();scrollTo({top:0})}
-function nkStart(review){
-  if(!NK.d)return;
-  NK.review=review;
-  let p=NK.d.q.filter(q=>review?NK.wrong.has(q[0]):NK.chs.has(q[1]));
-  if(NK.order==='rand')p=shuffle(p.slice());
-  NK.q=NK.count&&!review?p.slice(0,NK.count):p;
-  NK.i=0;NK.score=0;NK.missed=[];NK.view=NK.q.length?'q':'set';
-  document.body.classList.toggle('pre',NK.view==='set');
-  nkNew();nkDraw();scrollTo({top:0});
-}
-function nkNew(){NK.show=false}
-const nkDesc=s=>esc(s).replace(/\((\d+)\)/g,(m,n)=>{const r=NK.by.get(+n);return r?'「'+esc(r[5])+'」':m});
-function nkJudge(ok){
-  const q=NK.q[NK.i];if(!q)return;
-  if(ok){NK.score++;NK.wrong.delete(q[0])}else{NK.wrong.add(q[0]);NK.missed.push(q)}
-  nkSave();
-  if(me){aq.push({mode:'nankan',ok});clearTimeout(at);at=setTimeout(pushAns,3000)}
-}
-function nkReveal(){if(NK.show)return;NK.show=true;nkDraw();const fb=$('#nk .fb');if(fb)fb.scrollIntoView({block:'nearest',behavior:smooth()});const b=$('#nk-got');if(b)b.focus({preventScroll:true})}
-function nkNext(){
-  if(NK.i<NK.q.length-1){NK.i++;nkNew()}else NK.view='res';
-  nkDraw();const c=$('#nk .card');if(c&&c.getBoundingClientRect().top<0)$('#nk').scrollIntoView({behavior:smooth()});
-}
-function nkDraw(){
-  const box=$('#nk');
-  if(!NK.d){
-    box.innerHTML=`<div class="card">${ring}${NK.err?'<p class="ask">問題を読み込めませんでした</p><h2 class="big">電波のよいところで、もう一度ためしてください。</h2><div class="act"><button class="btn" id="nk-retry">もう一度読み込む</button></div>':'<p class="ask">私大難関用語</p><h2 class="big">問題を読み込んでいます…</h2>'}</div>`;
-    return;
+/* 「自分で答える」一問一答（私大難関用語・歴史総合で共通）。説明を読んで頭の中で答え、「答えを見る」で確かめ、覚えたかどうかを自分で決める。
+   q.json は {ch:[章や回], q:[[番号, 章の位置, 節, 早慶, 説明, 用語, 読み?, 目印?]]}。目印（なければ番号）でまちがえた問題を localStorage に持つ。
+   説明の (27) は27番の用語に置きかえて出す。ログイン中は mode ごとに数だけ送る */
+function selfQuiz(c){
+  const KEY=c.key+(me?':'+me.login:''),box=$('#'+c.p),P=c.p,idOf=q=>q[7]||q[0];
+  const S={d:null,busy:null,err:false,chs:null,order:'rand',count:10,wrong:new Set(),view:'set',review:false,q:[],i:0,show:false,score:0,missed:[]};
+  try{S.wrong=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...S.wrong]))}catch(e){}};
+  const ch=i=>S.d.ch[i].replace(/（.*）$/,'');
+  function load(){
+    S.err=false;
+    S.busy=S.busy||fetch(c.url,{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(d=>{S.d=d;S.by=new Map(d.q.map(q=>[q[0],q]));if(!S.chs)S.chs=new Set(d.ch.map((_,i)=>i));const has=new Set(d.q.map(idOf));S.wrong=new Set([...S.wrong].filter(n=>has.has(n)))})
+      .catch(()=>{S.err=true}).then(()=>{S.busy=null;if(c.on())draw()});
   }
-  const D=NK.d,seg=(k,v,cur,l)=>`<button class="seg" data-${k}="${v}" aria-pressed="${cur===v}">${l}</button>`;
-  if(NK.view==='set'){
-    const all=NK.chs.size===D.ch.length,n=D.q.filter(q=>NK.chs.has(q[1])).length;
-    box.innerHTML=`<p class="lead">早稲田・慶應などの難関私大で問われる、教科書よりひとつ細かい用語${D.q.length}問です。『詳説世界史』の章の順に並んでいます。説明を読んで、あてはまる用語を答えます。</p>`+
-      `<div class="ctl"><h2 class="sethd">▼まずはここで設定</h2>`+
-      `<div class="row"><span class="lab wl">章（いくつでも選べます）</span><div class="tdcats">`+
-      `<button class="seg all" data-nkc="all" aria-pressed="${all}">全部<small>${D.q.length}問</small></button>`+
-      D.ch.map((c,i)=>`<button class="seg" data-nkc="${i}" aria-pressed="${NK.chs.has(i)}">${esc(nkCh(i))}<small>${D.q.filter(q=>q[1]===i).length}問</small></button>`).join('')+`</div></div>`+
-      `<div class="row"><span class="lab">出題順</span>${seg('nko','rand',NK.order,'ランダム')}${seg('nko','num',NK.order,'番号順')}</div>`+
-      `<div class="row"><span class="lab">問題数</span>${[10,20,0].map(c=>`<button class="seg" data-nkn="${c}" aria-pressed="${NK.count===c}">${c?c+'問':'全部'}</button>`).join('')}</div>`+
-      `<div class="row go"><button class="btn gobtn" id="nk-go" ${n?'':'disabled'}>${n?'この設定ではじめる':'章を1つ以上選んでください'}</button></div></div>`+
-      (NK.wrong.size?`<p class="rev">まだ覚えていない問題 ${NK.wrong.size}問<button id="nk-rev">まだ覚えていない問題に挑戦</button><button id="nk-clr">消す</button></p>`:'');
-    return;
+  function set(){S.view='set';document.body.classList.add('pre');if(!S.d&&!S.busy)load();draw();scrollTo({top:0})}
+  function start(review){
+    if(!S.d)return;
+    S.review=review;
+    let p=S.d.q.filter(q=>review?S.wrong.has(idOf(q)):S.chs.has(q[1]));
+    if(S.order==='rand')p=shuffle(p.slice());
+    S.q=S.count&&!review?p.slice(0,S.count):p;
+    S.i=0;S.score=0;S.missed=[];S.show=false;S.view=S.q.length?'q':'set';
+    document.body.classList.toggle('pre',S.view==='set');
+    draw();scrollTo({top:0});
   }
-  const n=NK.q.length;
-  if(NK.view==='res'){
-    box.innerHTML=`<div class="card">${ring}<p class="ask">結果</p><h2 class="big yr">${NK.score} / ${n}</h2><p class="ans">覚えた ${Math.round(NK.score/n*100)}%</p>`+
-      `<div class="act res-act"><button class="btn" id="nk-again">もう一度</button>${NK.wrong.size?`<button class="btn red" id="nk-rev2">まだ覚えていない${NK.wrong.size}問に挑戦</button>`:''}<button class="btn alt" id="nk-back">設定に戻る</button></div>`+
-      (NK.missed.length?`<p class="ask" style="margin:22px 0 4px">まだ覚えていない問題</p><ul class="miss tdmiss">${NK.missed.map(q=>`<li><span class="y">${q[0]}</span>${nkDesc(q[4])}<b>${esc(q[5])}</b></li>`).join('')}</ul>`:'<p class="goro">全部覚えた。お見事！</p>')+`</div>`;
-    return;
+  const desc=t=>esc(t).replace(/\((\d+)\)/g,(m,n)=>{const r=S.by.get(+n);return r?'「'+esc(r[5])+'」':m});
+  function judge(ok){
+    const q=S.q[S.i];if(!q)return;
+    if(ok){S.score++;S.wrong.delete(idOf(q))}else{S.wrong.add(idOf(q));S.missed.push(q)}
+    save();
+    if(me){aq.push({mode:c.mode,ok});clearTimeout(at);at=setTimeout(pushAns,3000)}
   }
-  const q=NK.q[NK.i],tag=q[3]?`<span class="nkt">${q[3]}</span>`:'';
-  let h=`<div class="tdprog"><span>${NK.i+1} / ${n}問</span><span>覚えた ${NK.score}${NK.review?'・まだ覚えていない問題':''}</span></div>`+
-    `<div class="card">${ring}<p class="ask">${esc(nkCh(q[1]))}（${q[0]}）${tag}</p><h2 class="tdq">${nkDesc(q[4])}</h2>`;
-  h+=!NK.show?`<div class="act"><button class="btn" id="nk-show">答えを見る</button></div><p class="key">頭の中で答えてから、「答えを見る」を押します（スペースキーでも）</p>`:
-      `<div class="fb"><p class="ask" style="margin:0">答え</p><p class="nkans">${esc(q[5])}</p>${q[2]?`<p class="tdbk">教科書：${esc(nkCh(q[1]))}「${esc(q[2])}」</p>`:''}<div class="nk2"><button class="btn" id="nk-got">覚えた</button><button class="btn red" id="nk-still">まだ覚えていない</button></div></div>`;
-  box.innerHTML=h+`</div>`;
+  function reveal(){if(S.show)return;S.show=true;draw();const fb=$(`#${P} .fb`);if(fb)fb.scrollIntoView({block:'nearest',behavior:smooth()});const b=$(`#${P}-got`);if(b)b.focus({preventScroll:true})}
+  function next(){
+    if(S.i<S.q.length-1){S.i++;S.show=false}else S.view='res';
+    draw();const cd=$(`#${P} .card`);if(cd&&cd.getBoundingClientRect().top<0)box.scrollIntoView({behavior:smooth()});
+  }
+  function draw(){
+    if(!S.d){
+      box.innerHTML=`<div class="card">${ring}${S.err?`<p class="ask">問題を読み込めませんでした</p><h2 class="big">電波のよいところで、もう一度ためしてください。</h2><div class="act"><button class="btn" id="${P}-retry">もう一度読み込む</button></div>`:`<p class="ask">${esc(c.name)}</p><h2 class="big">問題を読み込んでいます…</h2>`}</div>`;
+      return;
+    }
+    const D=S.d,seg=(k,v,cur,l)=>`<button class="seg" data-${k}="${v}" aria-pressed="${cur===v}">${l}</button>`;
+    if(S.view==='set'){
+      const all=S.chs.size===D.ch.length,n=D.q.filter(q=>S.chs.has(q[1])).length;
+      box.innerHTML=(c.back?`<button class="tlback rqback" id="${P}-menu" type="button">‹ ${esc(c.back)}に戻る</button>`:'')+`<p class="lead">${c.lead(D)}</p>`+
+        `<div class="ctl"><h2 class="sethd">▼まずはここで設定</h2>`+
+        `<div class="row"><span class="lab wl">${c.chw}（いくつでも選べます）</span><div class="tdcats">`+
+        `<button class="seg all" data-qc="all" aria-pressed="${all}">全部<small>${D.q.length}問</small></button>`+
+        D.ch.map((_,i)=>`<button class="seg" data-qc="${i}" aria-pressed="${S.chs.has(i)}">${esc(c.chName(i,ch(i)))}<small>${D.q.filter(q=>q[1]===i).length}問</small></button>`).join('')+`</div></div>`+
+        `<div class="row"><span class="lab">出題順</span>${seg('qo','rand',S.order,'ランダム')}${seg('qo','num',S.order,'番号順')}</div>`+
+        `<div class="row"><span class="lab">問題数</span>${[10,20,0].map(k=>`<button class="seg" data-qn="${k}" aria-pressed="${S.count===k}">${k?k+'問':'全部'}</button>`).join('')}</div>`+
+        `<div class="row go"><button class="btn gobtn" id="${P}-go" ${n?'':'disabled'}>${n?'この設定ではじめる':c.chw+'を1つ以上選んでください'}</button></div></div>`+
+        (S.wrong.size?`<p class="rev">まだ覚えていない問題 ${S.wrong.size}問<button id="${P}-rev">まだ覚えていない問題に挑戦</button><button id="${P}-clr">消す</button></p>`:'');
+      return;
+    }
+    const n=S.q.length;
+    if(S.view==='res'){
+      box.innerHTML=`<div class="card">${ring}<p class="ask">結果</p><h2 class="big yr">${S.score} / ${n}</h2><p class="ans">覚えた ${Math.round(S.score/n*100)}%</p>`+
+        `<div class="act res-act"><button class="btn" id="${P}-again">もう一度</button>${S.wrong.size?`<button class="btn red" id="${P}-rev2">まだ覚えていない${S.wrong.size}問に挑戦</button>`:''}<button class="btn alt" id="${P}-back">設定に戻る</button></div>`+
+        (S.missed.length?`<p class="ask" style="margin:22px 0 4px">まだ覚えていない問題</p><ul class="miss tdmiss">${S.missed.map(q=>`<li><span class="y">${idOf(q)}</span>${desc(q[4])}<b>${esc(q[5])}</b></li>`).join('')}</ul>`:'<p class="goro">全部覚えた。お見事！</p>')+`</div>`;
+      return;
+    }
+    const q=S.q[S.i],tag=q[3]?`<span class="nkt">${q[3]}</span>`:'';
+    let h=`<div class="tdprog"><span>${S.i+1} / ${n}問</span><span>覚えた ${S.score}${S.review?'・まだ覚えていない問題':''}</span></div>`+
+      `<div class="card">${ring}<p class="ask">${esc(ch(q[1]))}（${idOf(q)}）${tag}</p><h2 class="tdq">${desc(q[4])}</h2>`;
+    h+=!S.show?`<div class="act"><button class="btn" id="${P}-show">答えを見る</button></div><p class="key">頭の中で答えてから、「答えを見る」を押します（スペースキーでも）</p>`:
+        `<div class="fb"><p class="ask" style="margin:0">答え</p><p class="nkans">${esc(q[5])}${q[6]?`<small class="nkr">${esc(q[6])}</small>`:''}</p>${q[2]?`<p class="tdbk">${c.bk}：${esc(ch(q[1]))}「${esc(q[2])}」</p>`:''}<div class="nk2"><button class="btn" id="${P}-got">覚えた</button><button class="btn red" id="${P}-still">まだ覚えていない</button></div></div>`;
+    box.innerHTML=h+`</div>`;
+  }
+  box.addEventListener('click',e=>{
+    const t=e.target.closest('button');if(!t||t.disabled)return;
+    if(t.dataset.qc){const k=t.dataset.qc,all=S.d.ch.map((_,i)=>i);
+      if(k==='all')S.chs=new Set(S.chs.size===all.length?[]:all);else{const x=+k;S.chs.has(x)?S.chs.delete(x):S.chs.add(x)}
+      draw();return}
+    if(t.dataset.qo){S.order=t.dataset.qo;draw();return}
+    if(t.dataset.qn!==undefined){S.count=+t.dataset.qn;draw();return}
+    switch(t.id.slice(P.length+1)){
+      case 'go':start(false);break;
+      case 'rev':case 'rev2':start(true);break;
+      case 'again':start(S.review&&S.wrong.size>0);break;
+      case 'clr':S.wrong.clear();save();draw();break;
+      case 'show':reveal();break;
+      case 'got':judge(true);next();break;
+      case 'still':judge(false);next();break;
+      case 'back':set();break;
+      case 'retry':load();draw();break;
+      case 'menu':c.toMenu();break;
+    }
+  });
+  document.addEventListener('keydown',e=>{
+    if(!c.on()||S.view!=='q'||document.querySelector('dialog[open]')||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;
+    if((e.key===' '||e.key==='Enter')&&!S.show&&!e.target.closest('button')){reveal();e.preventDefault()}
+  });
+  return {S,set};
 }
-$('#nk').addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t||t.disabled)return;
-  if(t.dataset.nkc){const c=t.dataset.nkc,all=NK.d.ch.map((_,i)=>i);
-    if(c==='all')NK.chs=new Set(NK.chs.size===all.length?[]:all);else{const k=+c;NK.chs.has(k)?NK.chs.delete(k):NK.chs.add(k)}
-    nkDraw();return}
-  if(t.dataset.nko){NK.order=t.dataset.nko;nkDraw();return}
-  if(t.dataset.nkn!==undefined){NK.count=+t.dataset.nkn;nkDraw();return}
-  switch(t.id){
-    case 'nk-go':nkStart(false);break;
-    case 'nk-rev':case 'nk-rev2':nkStart(true);break;
-    case 'nk-again':nkStart(NK.review&&NK.wrong.size>0);break;
-    case 'nk-clr':NK.wrong.clear();nkSave();nkDraw();break;
-    case 'nk-show':nkReveal();break;
-    case 'nk-got':nkJudge(true);nkNext();break;
-    case 'nk-still':nkJudge(false);nkNext();break;
-    case 'nk-back':nkSet();break;
-    case 'nk-retry':nkLoad();nkDraw();break;
-  }
-});
-document.addEventListener('keydown',e=>{
-  if(curApp!=='nankan'||NK.view!=='q'||document.querySelector('dialog[open]')||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;
-  if((e.key===' '||e.key==='Enter')&&!NK.show&&!e.target.closest('button')){nkReveal();e.preventDefault()}
-});
+/* 私大難関用語（早慶の難関用語551問、『詳説世界史』の章順）。問題は nankan/q.json（先生の PDF から tools/nankan-pdf.py で作る）。早・慶の印は問題の横に出すだけ */
+const NK=selfQuiz({p:'nk',key:'goro-nankan-wrong',url:'nankan/q.json',mode:'nankan',name:'私大難関用語',chw:'章',bk:'教科書',chName:(i,t)=>t,on:()=>curApp==='nankan',
+  lead:D=>`早稲田・慶應などの難関私大で問われる、教科書よりひとつ細かい用語${D.q.length}問です。『詳説世界史』の章の順に並んでいます。説明を読んで、あてはまる用語を答えます。`});
 
-/* 歴史総合：「一問一答」と「歴史総合プリント（日本史分野）」の印刷。中身が届いたら REKI に置き場所を書く（null のあいだは「準備中」） */
-const REKI={qa:null,print:null}; // print：'rekishi/print.pdf' のように PDF の置き場所
+/* 歴史総合：「一問一答」（rekishi/q.json、先生の【解答】PDF から tools/reki-pdf.py で作る）と「歴史総合プリント（日本史分野）」。
+   プリントは PDF を置いて REKI.print にその場所を書く（null のあいだは「準備中」）。一問一答を開いているあいだは body に rkqa */
+const REKI={print:null}; // print：'rekishi/print.pdf' のように PDF の置き場所
+const RQ=selfQuiz({p:'rq',key:'goro-reki-wrong',url:'rekishi/q.json',mode:'reki',name:'歴史総合 一問一答',chw:'回',bk:'単元',chName:(i,t)=>`No.${i+1}　${t}`,back:'歴史総合',
+  on:()=>curApp==='reki'&&document.body.classList.contains('rkqa'),toMenu:()=>{if(history.state&&history.state.rk)history.back();else rkDraw();scrollTo({top:0})},
+  lead:D=>`歴史総合（日本史分野）の一問一答${D.q.length}問です。教科書の順に${D.ch.length}回にわかれています。問いを読んで、答えを言えるか確かめます。`});
+function rkQa(){document.body.classList.add('rkqa');RQ.set()}
 function rkDraw(){
+  const b=document.body.classList;b.remove('rkqa');b.add('pre');
   const soon='<span class="soon">準備中</span>';
   $('#rk').innerHTML=`<p class="lead">近現代の日本と世界のつながりを学ぶ「歴史総合」のコーナーです。</p><div class="rkgo">`+
-    `<button class="seg" id="rk-qa" type="button" ${REKI.qa?'':'aria-disabled="true"'}>一問一答<small>歴史総合の大事な用語を、一問一答で確かめる</small>${REKI.qa?'':soon}</button>`+
-    (REKI.print?`<a class="seg" href="${REKI.print}" target="_blank" rel="noopener" style="text-decoration:none">歴史総合プリント（日本史分野）を印刷<small>PDF を開いて、印刷できます</small></a>`:
-      `<button class="seg" type="button" aria-disabled="true">歴史総合プリント（日本史分野）を印刷<small>PDF を開いて、印刷できます</small>${soon}</button>`)+`</div>`;
+    `<button class="seg" id="rk-qa" type="button">一問一答<small>歴史総合（日本史分野）の大事な用語を、一問一答で確かめる</small></button>`+
+    (REKI.print?`<a class="seg" href="${REKI.print}" target="_blank" rel="noopener" style="text-decoration:none">歴史総合プリント（日本史分野）<small>PDF を開いて、印刷できます</small></a>`:
+      `<button class="seg" type="button" aria-disabled="true">歴史総合プリント（日本史分野）<small>PDF を開いて、印刷できます</small>${soon}</button>`)+`</div>`;
 }
+$('#rk').addEventListener('click',e=>{
+  if(!e.target.closest('#rk-qa'))return;
+  rkQa();try{history.pushState({app:'reki',rk:'qa'},'','#reki')}catch(e){}
+});
 
 const tb=$('#tb');
 function list(){
